@@ -177,6 +177,14 @@ function Tela() {
                 ? `largada em ${Math.ceil(-decorrido)}s · a TV está na contagem`
                 : `rodando há ${mm}:${ss} · a TV está exibindo este bloco`}
             </span>
+            <div style={{ display: "flex", gap: 10, marginLeft: "auto", flexWrap: "wrap" }}>
+              <button type="button" className="btn-stop" onClick={alternaPausa}>
+                {rodando.pausadoEm ? "Retomar treino" : "Pausar treino"}
+              </button>
+              <button type="button" className="btn-encerrar" onClick={pararBloco}>
+                Encerrar treino
+              </button>
+            </div>
 
           </div>
         )}
@@ -207,25 +215,7 @@ function Tela() {
               {treino.blocos.length} blocos · {totalEx} exercícios · {treino.duracao}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="btn-stop"
-              onClick={alternaPausa}
-              disabled={!rodando}
-              title={rodando ? undefined : "Nenhum bloco está no ar"}
-            >
-              {rodando && rodando.pausadoEm ? "Retomar treino" : "Pausar treino"}
-            </button>
-            <button
-              type="button"
-              className="btn-encerrar"
-              onClick={pararBloco}
-              disabled={!rodando}
-              title={rodando ? undefined : "Nenhum bloco está no ar"}
-            >
-              Encerrar treino
-            </button>
+          <div style={{ display: "flex", gap: 12 }}>
             <a className="btn" href="/tv" target="_blank" rel="noreferrer">Abrir a TV</a>
             <button type="button" className="btn btn-primary">Enviar para a TV</button>
           </div>
