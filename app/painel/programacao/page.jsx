@@ -3,28 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
 import { Personalizacao, useMovivel } from "../../personalizacao";
-
-// As classes abaixo são só a cor de cada bloco, não o tipo de conteúdo.
-const TIPOS = {
-  T: { nome: "CrossFit", classe: "cel-treino" },
-  P: { nome: "Hyrox", classe: "cel-prop" },
-  M: { nome: "Propaganda", classe: "cel-misto" },
-  "-": { nome: "Vazio", classe: "cel-off" },
-};
-const ORDEM = ["T", "P", "M", "-"];
-const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+import {
+  TIPOS, ORDEM, DIAS, PADRAO_GRADE, emMin, emHora, noAr,
+  lerGrade, gravarGrade, assinarGrade,
+} from "../../../lib/grade";
 
 let seq = 0;
 const novoId = () => `f-${Date.now().toString(36)}-${seq++}`;
-
-const emMin = (h) => {
-  const [a, b] = String(h).split(":").map(Number);
-  return (a || 0) * 60 + (b || 0);
-};
-const emHora = (m) => {
-  const v = Math.max(0, Math.min(1439, Math.round(m)));
-  return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
-};
 
 // Faixa invertida ou sobreposta deixa a TV sem saber o que exibir.
 function analisa(faixas) {
@@ -40,23 +25,33 @@ function analisa(faixas) {
   return problemas;
 }
 
-const INICIAIS = [
-  { id: "f1", ini: "06:00", fim: "09:00", cel: ["T", "T", "T", "T", "T", "T", "-"] },
-  { id: "f2", ini: "09:00", fim: "12:00", cel: ["P", "P", "P", "P", "P", "M", "-"] },
-  { id: "f3", ini: "12:00", fim: "15:00", cel: ["M", "M", "M", "M", "M", "P", "-"] },
-  { id: "f4", ini: "15:00", fim: "18:00", cel: ["P", "P", "P", "P", "P", "-", "-"] },
-  { id: "f5", ini: "18:00", fim: "22:00", cel: ["T", "T", "T", "T", "T", "P", "-"] },
-];
-
 function Tela() {
   const mGrade = useMovivel("grade");
   const mLado = useMovivel("lateral");
 
-  const [faixas, setFaixas] = useState(INICIAIS);
+  const [faixas, setFaixas] = useState(PADRAO_GRADE.faixas);
+  const [fallback, setFallback] = useState(PADRAO_GRADE.fallback);
+  const [agora, setAgora] = useState(null);
   const [arrasto, setArrasto] = useState(null);
   const inicio = useRef(null);
 
   const ordena = (lista) => [...lista].sort((a, b) => a.ini.localeCompare(b.ini));
+
+  useEffect(() => {
+    const g = lerGrade();
+    setFaixas(g.faixas);
+    setFallback(g.fallback);
+    setAgora(new Date());
+    const t = setInterval(() => setAgora(new Date()), 30000);
+    const fim = assinarGrade((novo) => {
+      setFaixas(novo.faixas);
+      setFallback(novo.fallback);
+    });
+    return () => {
+      clearInterval(t);
+      fim();
+    };
+  }, []);
 
   const mudaHora = (id, campo, valor) =>
     setFaixas((fs) => ordena(fs.map((f) => (f.id === id ? { ...f, [campo]: valor } : f))));
@@ -122,6 +117,16 @@ function Tela() {
   };
 
   const problemas = analisa(faixas);
+  const emCartaz = agora ? noAr(agora, { faixas, fallback }) : null;
+  const nomeEmCartaz = emCartaz
+    ? emCartaz.tipo
+      ? TIPOS[emCartaz.tipo].nome
+      : fallback === "treino"
+      ? "Treino do dia"
+      : fallback === "marca"
+      ? "Tela de marca"
+      : "Tela apagada"
+    : "";
   const qtdProblemas = Object.keys(problemas).length;
 
   const ajustaTudo = () =>
@@ -149,12 +154,18 @@ function Tela() {
             <h1 className="h1">Programação · TV Musculação</h1>
             <div className="sub">
               {faixas.length} faixas de horário · {total} blocos na semana
+              {emCartaz ? ` · agora no ar: ${nomeEmCartaz}` : ""}
             </div>
           </div>
           <div style={{ display: "flex", gap: 12 }}>
             <button type="button" className="btn">Copiar para outra TV</button>
-            <button type="button" className="btn btn-primary" disabled={qtdProblemas > 0}>
-              Salvar programação
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={qtdProblemas > 0}
+              onClick={() => gravarGrade({ faixas, fallback })}
+            >
+              Salvar e enviar às TVs
             </button>
           </div>
         </div>
@@ -273,18 +284,22 @@ function Tela() {
 
             <div className="painel">
               <div className="k" style={{ paddingBottom: 12, display: "block" }}>Fora da programação</div>
-              <label className="opt">
-                <input type="radio" name="fb" defaultChecked style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
-                <span><b>Exibir o treino do dia</b><span>Padrão quando nenhum bloco cobre o horário</span></span>
-              </label>
-              <label className="opt">
-                <input type="radio" name="fb" style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
-                <span><b>Tela de marca</b><span>Logo e horários de funcionamento</span></span>
-              </label>
-              <label className="opt">
-                <input type="radio" name="fb" style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
-                <span><b>Desligar a tela</b><span>Economiza energia com a academia fechada</span></span>
-              </label>
+              {[
+                ["treino", "Exibir o treino do dia", "Padrão quando nenhum bloco cobre o horário"],
+                ["marca", "Tela de marca", "Logo e horários de funcionamento"],
+                ["desligar", "Tela apagada", "Economiza energia com a academia fechada"],
+              ].map(([v, t, d]) => (
+                <label className="opt" key={v}>
+                  <input
+                    type="radio"
+                    name="fb"
+                    checked={fallback === v}
+                    onChange={() => setFallback(v)}
+                    style={{ marginTop: 3, accentColor: "#ff5c1a" }}
+                  />
+                  <span><b>{t}</b><span>{d}</span></span>
+                </label>
+              ))}
             </div>
 
             <div style={{ background: "rgba(255,92,26,0.1)", border: "1px solid rgba(255,92,26,0.3)", borderRadius: 18, padding: 20 }}>

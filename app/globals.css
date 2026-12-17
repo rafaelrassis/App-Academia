@@ -437,3 +437,13 @@ a { color: inherit; }
 .pub-vazio { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--muted-2); }
 .pub-vazio b { font-size: 2vw; color: var(--text); }
 .pub-vazio span { font-size: 1.2vw; }
+
+/* ---------- Telas que a grade pode pedir ---------- */
+.tv-faixa { font-size: 1.05vw; font-weight: 600; color: var(--muted-2); align-self: center; }
+.tv-marca { align-items: center; justify-content: center; text-align: center; gap: 1.6vh; }
+.tv-marca h1 { margin: 1vh 0 0; font-family: var(--cond); font-size: 6vw; font-weight: 700; text-transform: uppercase; line-height: 1; }
+.tv-marca p { margin: 0; font-size: 1.9vw; font-weight: 500; color: var(--muted); }
+.tv-marca span { font-size: 1.3vw; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.1em; }
+.tv-apagada { align-items: flex-end; justify-content: flex-end; background: #000; }
+.tv-apagada span { font-family: var(--cond); font-size: 3vw; font-weight: 600; color: #2a2d33; }
+.pub-palco.compacto { height: auto; flex: 1; border-radius: 1.2vw; }

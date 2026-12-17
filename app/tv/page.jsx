@@ -8,6 +8,8 @@ import { destravar, pronto, bip } from "../../lib/som";
 import { Personalizacao, useMovivel } from "../personalizacao";
 import { gravarAtivo } from "../../lib/estado";
 import { lerImportado, assinarImportado } from "../../lib/importado";
+import { lerGrade, assinarGrade, noAr } from "../../lib/grade";
+import Playlist from "./playlist";
 
 const CHAVE = "treino-na-tv:cache";
 const PADRAO = "musculacao";
@@ -28,6 +30,7 @@ function Tela() {
   const [segundos, setSegundos] = useState(0);
   const [somOk, setSomOk] = useState(false);
   const [importado, setImportado] = useState(null);
+  const [grade, setGrade] = useState(null);
   const ultimoBip = useRef(null);
 
   useEffect(() => {
@@ -62,6 +65,11 @@ function Tela() {
     return assinarImportado(setImportado);
   }, []);
 
+  useEffect(() => {
+    setGrade(lerGrade());
+    return assinarGrade(setGrade);
+  }, []);
+
   // O painel manda o bloco que está rodando.
   useEffect(() => {
     setAtivo(lerAtivo());
@@ -85,9 +93,20 @@ function Tela() {
   }, [ativo]);
 
   const daFranquia = importado
-    ? { id: "importado", nome: importado.nome ? "Treino da franquia" : "Importado", treino: importado }
+    ? { id: "importado", nome: "Treino da franquia", treino: importado }
     : null;
-  const alvo = ativo ? ativo.modalidadeId : daFranquia ? "importado" : PADRAO;
+
+  // O bloco iniciado pelo professor manda em tudo. Sem ele, quem decide é a grade.
+  const programado = !ativo && agora ? noAr(agora, grade) : null;
+  const padrao = daFranquia ? "importado" : PADRAO;
+  const alvo = ativo
+    ? ativo.modalidadeId
+    : programado
+    ? programado.alvo === "padrao"
+      ? padrao
+      : programado.alvo
+    : padrao;
+
   const modalidade =
     (alvo === "importado" && daFranquia) ||
     modalidades.find((m) => m.id === alvo) ||
@@ -197,6 +216,38 @@ function Tela() {
     </div>
   );
 
+  // ---- A grade mandou propaganda ----
+  if (!ativo && alvo === "propaganda") {
+    return (
+      <div className="tv pub-tv">
+        <Playlist />
+      </div>
+    );
+  }
+
+  // ---- A grade mandou tela de marca ou tela apagada ----
+  if (!ativo && (alvo === "marca" || alvo === "desligar")) {
+    if (alvo === "desligar") {
+      return (
+        <div className="tv tv-apagada">
+          <span>{agora ? hora(agora) : ""}</span>
+        </div>
+      );
+    }
+    return (
+      <div className="tv tv-marca">
+        <div className="tv-logo" style={{ width: "7vw", height: "7vw", borderRadius: "1.6vw" }}>
+          <Icone size={56} />
+        </div>
+        <h1>{academia.nome}</h1>
+        <p>Horários na recepção · bom treino</p>
+        <span>{agora ? `${hora(agora)} · ${data(agora)}` : ""}</span>
+        {selo}
+        {botaoSom}
+      </div>
+    );
+  }
+
   // ---- Largada ----
   if (bloco && (emLargada || vai)) {
     const passado = largadaTotal > 0 ? Math.min(1, (largadaTotal + segundos) / largadaTotal) : 1;
@@ -277,6 +328,11 @@ function Tela() {
 
       <div className="tv-treino" {...mTitulo.props} style={mTitulo.style}>
         <span className="tv-modalidade">{modalidade.nome}</span>
+        {programado && programado.faixa && (
+          <span className="tv-faixa">
+            programado · {programado.faixa.ini} às {programado.faixa.fim}
+          </span>
+        )}
         <h2>{treino.nome}</h2>
         <span>
           {treino.blocos.length} blocos · {treino.duracao} · aguardando o professor iniciar
