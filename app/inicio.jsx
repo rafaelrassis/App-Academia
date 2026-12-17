@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Icone from "./icone";
+import { useRouter } from "next/navigation";
 import { PAPEIS, lerPerfil, gravarPerfil, assinarPerfil } from "../lib/perfil";
 
 export default function Inicio({ papel, titulo, sub, atalhos, extra }) {
+  const router = useRouter();
   const [perfil, setPerfil] = useState(null);
   const [agora, setAgora] = useState(null);
 
@@ -34,8 +36,20 @@ export default function Inicio({ papel, titulo, sub, atalhos, extra }) {
           </span>
         </div>
         <div className="inicio-perfil">
-          <span className="proto-vivo" style={{ marginLeft: 0 }}>{PAPEIS[papel].nome}</span>
+          <span className="proto-vivo" style={{ marginLeft: 0 }}>
+            {perfil && perfil.nome ? perfil.nome : PAPEIS[papel].nome}
+          </span>
           <Link className="btn" href="/entrar">Trocar perfil</Link>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              gravarPerfil(null);
+              router.push("/app");
+            }}
+          >
+            Sair
+          </button>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Inicio from "../inicio";
+import Protegido from "../protegido";
 
 const ATALHOS = [
   { href: "/painel", nome: "Montar e disparar o treino", desc: "Blocos, modalidades, largada, pausar e encerrar" },
@@ -11,11 +12,13 @@ const ATALHOS = [
 
 export default function PaginaProfessor() {
   return (
-    <Inicio
+    <Protegido nivel="qualquer">
+      <Inicio
       papel="professor"
       titulo="Bom treino"
       sub="Tudo que você precisa durante a aula"
-      atalhos={ATALHOS}
-    />
+        atalhos={ATALHOS}
+      />
+    </Protegido>
   );
 }

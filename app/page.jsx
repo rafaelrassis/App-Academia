@@ -20,8 +20,10 @@ const grupos = [
   },
   {
     nome: "Entrada",
-    nota: "Perfis e liberação de acesso",
+    nota: "Abertura, login e liberação de acesso",
     itens: [
+      { id: "f-abertura", titulo: "Tela inicial", src: "/app", w: 1440, h: 900, vivo: true },
+      { id: "f-login", titulo: "Login", src: "/login", w: 1440, h: 900, vivo: true },
       { id: "f-entrar", titulo: "Escolher perfil", src: "/entrar", w: 1440, h: 900, vivo: true },
       { id: "f-prof", titulo: "Início · Professor", src: "/professor", w: 1440, h: 900, vivo: true },
       { id: "f-ger", titulo: "Início · Gerenciamento", src: "/gerenciamento", w: 1440, h: 900, vivo: true },
