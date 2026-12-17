@@ -18,6 +18,7 @@ export default function Painel() {
   const [salvos, setSalvos] = useState(salvosIniciais);
   const [ativaId, setAtivaId] = useState(iniciais[0].id);
   const [rodando, setRodando] = useState(null);
+  const [largada, setLargada] = useState(10);
   const [decorrido, setDecorrido] = useState(0);
 
   const mod = dados.find((m) => m.id === ativaId) || dados[0];
@@ -75,7 +76,9 @@ export default function Painel() {
       modalidadeId: mod.id,
       blocoId: bloco.id,
       nome: bloco.nome,
-      inicioEm: new Date().toISOString(),
+      largadaSeg: largada,
+      // o cronômetro só começa depois da contagem de largada
+      inicioEm: new Date(Date.now() + largada * 1000).toISOString(),
     };
     gravarAtivo(estado);
     setRodando(estado);
@@ -111,8 +114,9 @@ export default function Painel() {
   };
 
   const totalEx = treino.blocos.reduce((n, b) => n + b.itens.length, 0);
-  const mm = String(Math.floor(decorrido / 60)).padStart(2, "0");
-  const ss = String(decorrido % 60).padStart(2, "0");
+  const positivo = Math.max(0, decorrido);
+  const mm = String(Math.floor(positivo / 60)).padStart(2, "0");
+  const ss = String(positivo % 60).padStart(2, "0");
 
   return (
     <div className="app">
@@ -138,7 +142,9 @@ export default function Painel() {
           <div className="rodando-aviso">
             <b>No ar: {rodando.nome}</b>
             <span>
-              rodando há {mm}:{ss} · a TV está exibindo este bloco
+              {decorrido < 0
+                ? `largada em ${Math.ceil(-decorrido)}s · a TV está na contagem`
+                : `rodando há ${mm}:${ss} · a TV está exibindo este bloco`}
             </span>
             <button type="button" className="btn-stop" onClick={pararBloco} style={{ marginLeft: "auto" }}>
               Encerrar e voltar à visão geral
@@ -311,6 +317,21 @@ export default function Painel() {
               <div style={{ fontSize: 13, color: "#8a8f98", marginTop: 10, lineHeight: 1.5 }}>
                 Com minutos preenchidos o cronômetro é regressivo. Com 0, conta o tempo decorrido.
               </div>
+              <label style={{ display: "block", fontSize: 13, color: "#8a8f98", marginTop: 14 }}>
+                Contagem de largada
+                <select
+                  className="fld"
+                  style={{ marginTop: 6 }}
+                  value={largada}
+                  onChange={(e) => setLargada(Number(e.target.value))}
+                >
+                  <option value={0}>Sem contagem</option>
+                  <option value={3}>3 segundos</option>
+                  <option value={5}>5 segundos</option>
+                  <option value={10}>10 segundos</option>
+                  <option value={15}>15 segundos</option>
+                </select>
+              </label>
             </div>
 
             <div className="painel">

@@ -64,7 +64,7 @@ export default function TelaTV() {
     }
     const calcula = () => setSegundos((Date.now() - new Date(ativo.inicioEm).getTime()) / 1000);
     calcula();
-    const t = setInterval(calcula, 1000);
+    const t = setInterval(calcula, 250);
     return () => clearInterval(t);
   }, [ativo]);
 
@@ -72,6 +72,12 @@ export default function TelaTV() {
     modalidades.find((m) => m.id === (ativo ? ativo.modalidadeId : PADRAO)) || modalidades[0];
   const treino = modalidade.treino;
   const bloco = ativo ? treino.blocos.find((b) => b.id === ativo.blocoId) : null;
+
+  // segundos < 0 significa que o bloco ainda está na contagem de largada
+  const emLargada = bloco && segundos < 0;
+  const faltam = Math.ceil(-segundos);
+  const largadaTotal = (ativo && ativo.largadaSeg) || 0;
+  const vai = bloco && segundos >= 0 && segundos < 1.2;
 
   const regressivo = bloco && bloco.minutos > 0;
   const restante = regressivo ? bloco.minutos * 60 - segundos : 0;
@@ -111,6 +117,32 @@ export default function TelaTV() {
       Offline · exibindo o conteúdo salvo{salvoEm ? ` às ${hora(new Date(salvoEm))}` : ""}
     </div>
   );
+
+  // ---- Largada ----
+  if (bloco && (emLargada || vai)) {
+    const passado = largadaTotal > 0 ? Math.min(1, (largadaTotal + segundos) / largadaTotal) : 1;
+    return (
+      <div className="tv">
+        {cabecalho}
+        <div className="largada">
+          <div className="largada-k">
+            {bloco.nome} · {bloco.formato}
+          </div>
+          <div className={"largada-n" + (vai ? " vai" : "")} key={vai ? "vai" : faltam}>
+            {vai ? "VAI!" : faltam}
+          </div>
+          {!vai && <div className="largada-s">Prepara</div>}
+          {!vai && (
+            <div className="largada-barra">
+              <i style={{ width: `${Math.round(passado * 100)}%` }} />
+            </div>
+          )}
+        </div>
+        {rodape}
+        {selo}
+      </div>
+    );
+  }
 
   // ---- Bloco em execução ----
   if (bloco) {
