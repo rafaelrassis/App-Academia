@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de blocos · Treino na TV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; }
+.fld { background: #0F1114; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #F5F6F7; font: 500 15px 'Inter', sans-serif; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.nav { display: block; padding: 11px 14px; border-radius: 10px; color: #A7ACB4; font-size: 15px; font-weight: 500; text-decoration: none; }
+
+</style>
+</head>
+<body>
+<div style="background: #0C0D10; color: #F5F6F7; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: flex-start">
+
+  <nav style="flex: 1 1 240px; max-width: 280px; box-sizing: border-box; padding: 24px 18px; border-right: 1px solid rgba(255,255,255,0.08)">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 8px 24px">
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FF5C1A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0C0D10" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>
+      </div>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em">Treino na TV</span>
+    </div>
+    <a class="nav" href="Painel.html" style="background: rgba(255,92,26,0.14); color: #FF5C1A">Treinos</a>
+    <a class="nav" href="#">Biblioteca de exercícios</a>
+    <a class="nav" href="Programacao.html">Programação</a>
+    <a class="nav" href="#">Telas e TVs</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px">
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 20px">
+      <button type="button" style="background: #FF5C1A; border: 1px solid #FF5C1A; color: #0C0D10; font: 600 14px 'Inter', sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer">Musculação</button>
+      <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #9AA0A9; font: 600 14px 'Inter', sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer">CrossFit</button>
+      <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #9AA0A9; font: 600 14px 'Inter', sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer">Hyrox</button>
+      <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #9AA0A9; font: 600 14px 'Inter', sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer">Hero WOD</button>
+      <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #9AA0A9; font: 600 14px 'Inter', sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer">Funcional</button>
+      <button type="button" style="background: transparent; border: 1px dashed rgba(255,255,255,0.22); color: #C9CDD3; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; border-radius: 999px; cursor: pointer">+ Modalidade</button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: rgba(255,92,26,0.12); border: 1px solid rgba(255,92,26,0.35); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px">
+      <b style="font-size: 15px; font-weight: 600; color: #FFA072">No ar: Metcon</b>
+      <span style="font-size: 13px; color: #C9CDD3">rodando há 03:12 · a TV está exibindo este bloco</span>
+      <button type="button" style="margin-left: auto; background: transparent; border: 1px solid rgba(255,255,255,0.24); border-radius: 9px; color: #F5F6F7; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer">Encerrar e voltar à visão geral</button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-bottom: 24px">
+      <div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #FF5C1A">Musculação</div>
+        <h1 style="margin: 4px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 700; text-transform: uppercase">Treino B · Costas e bíceps</h1>
+        <div style="font-size: 14px; color: #8A8F98; margin-top: 6px">3 blocos · 9 exercícios · 55 min</div>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; color: #F5F6F7; font: 600 15px 'Inter', sans-serif; padding: 11px 18px; cursor: pointer">Pré-visualizar</button>
+        <button type="button" style="background: #FF5C1A; border: none; border-radius: 10px; color: #0C0D10; font: 700 15px 'Inter', sans-serif; padding: 11px 20px; cursor: pointer">Enviar para a TV</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section style="flex: 999 1 460px; min-width: 0">
+        <div style="background: #1C1F25; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 16px; margin-bottom: 16px">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 12px">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">01</span>
+            <label style="flex: 1 1 200px; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nome do bloco 1</span><input class="fld" type="text" value="Aquecimento" style="font-size: 16px; font-weight: 600; background: transparent; border-color: transparent"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Formato do bloco 1</span><select class="fld" style="width: 150px"><option>Tempo livre</option><option>Séries</option><option>AMRAP</option><option>EMOM</option><option>For time</option><option>Tabata</option><option>Estações</option></select></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Duração do bloco Aquecimento em minutos</span><input class="fld" type="number" value="8" style="width: 86px"></label>
+            <button type="button" style="background: #FF5C1A; border: none; border-radius: 9px; color: #0C0D10; font: 700 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap">▶ Iniciar na TV</button>
+            <button type="button" aria-label="Remover bloco Aquecimento" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">01</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 1 do bloco Aquecimento</span><input class="fld" type="text" value="Esteira em ritmo leve"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 1 do bloco Aquecimento</span><input class="fld" type="text" value="5 min"></label>
+            <button type="button" aria-label="Remover exercício 1 do bloco Aquecimento" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">02</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 2 do bloco Aquecimento</span><input class="fld" type="text" value="Rotação de ombro com elástico"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 2 do bloco Aquecimento</span><input class="fld" type="text" value="2 × 15"></label>
+            <button type="button" aria-label="Remover exercício 2 do bloco Aquecimento" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">03</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 3 do bloco Aquecimento</span><input class="fld" type="text" value="Remada leve na polia"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 3 do bloco Aquecimento</span><input class="fld" type="text" value="2 × 15"></label>
+            <button type="button" aria-label="Remover exercício 3 do bloco Aquecimento" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <button type="button" style="margin-top: 10px; background: transparent; border: 1px dashed rgba(255,255,255,0.22); border-radius: 9px; color: #C9CDD3; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer">+ Exercício neste bloco</button>
+        </div>
+        <div style="background: #1C1F25; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 16px; margin-bottom: 16px">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 12px">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">02</span>
+            <label style="flex: 1 1 200px; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nome do bloco 2</span><input class="fld" type="text" value="Força" style="font-size: 16px; font-weight: 600; background: transparent; border-color: transparent"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Formato do bloco 2</span><select class="fld" style="width: 150px"><option>Séries</option><option>Séries</option><option>AMRAP</option><option>EMOM</option><option>For time</option><option>Tabata</option><option>Estações</option></select></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Duração do bloco Força em minutos</span><input class="fld" type="number" value="0" style="width: 86px"></label>
+            <button type="button" style="background: #FF5C1A; border: none; border-radius: 9px; color: #0C0D10; font: 700 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap">▶ Iniciar na TV</button>
+            <button type="button" aria-label="Remover bloco Força" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">01</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 1 do bloco Força</span><input class="fld" type="text" value="Puxada frontal aberta"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 1 do bloco Força</span><input class="fld" type="text" value="4 × 10 · 90s"></label>
+            <button type="button" aria-label="Remover exercício 1 do bloco Força" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">02</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 2 do bloco Força</span><input class="fld" type="text" value="Remada curvada com barra"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 2 do bloco Força</span><input class="fld" type="text" value="4 × 10 · 90s"></label>
+            <button type="button" aria-label="Remover exercício 2 do bloco Força" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">03</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 3 do bloco Força</span><input class="fld" type="text" value="Remada baixa triângulo"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 3 do bloco Força</span><input class="fld" type="text" value="3 × 12 · 60s"></label>
+            <button type="button" aria-label="Remover exercício 3 do bloco Força" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <button type="button" style="margin-top: 10px; background: transparent; border: 1px dashed rgba(255,255,255,0.22); border-radius: 9px; color: #C9CDD3; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer">+ Exercício neste bloco</button>
+        </div>
+        <div style="background: #1C1F25; border: 1px solid #FF5C1A; border-radius: 14px; padding: 16px; margin-bottom: 16px">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 12px">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">03</span>
+            <label style="flex: 1 1 200px; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nome do bloco 3</span><input class="fld" type="text" value="Metcon" style="font-size: 16px; font-weight: 600; background: transparent; border-color: transparent"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Formato do bloco 3</span><select class="fld" style="width: 150px"><option>AMRAP</option><option>Séries</option><option>AMRAP</option><option>EMOM</option><option>For time</option><option>Tabata</option><option>Estações</option></select></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Duração do bloco Metcon em minutos</span><input class="fld" type="number" value="12" style="width: 86px"></label>
+            <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.24); border-radius: 9px; color: #F5F6F7; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap">Parar</button>
+            <button type="button" aria-label="Remover bloco Metcon" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">01</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 1 do bloco Metcon</span><input class="fld" type="text" value="Thruster 40/30 kg"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 1 do bloco Metcon</span><input class="fld" type="text" value="9 reps"></label>
+            <button type="button" aria-label="Remover exercício 1 do bloco Metcon" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">02</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 2 do bloco Metcon</span><input class="fld" type="text" value="Barra fixa"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 2 do bloco Metcon</span><input class="fld" type="text" value="12 reps"></label>
+            <button type="button" aria-label="Remover exercício 2 do bloco Metcon" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 36px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+            <span style="font-size: 13px; font-weight: 600; color: #777C85">03</span>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Exercício 3 do bloco Metcon</span><input class="fld" type="text" value="Burpee box jump"></label>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prescrição do exercício 3 do bloco Metcon</span><input class="fld" type="text" value="15 reps"></label>
+            <button type="button" aria-label="Remover exercício 3 do bloco Metcon" style="background: transparent; border: none; color: #8A8F98; cursor: pointer; font-size: 18px">×</button>
+          </div>
+          <button type="button" style="margin-top: 10px; background: transparent; border: 1px dashed rgba(255,255,255,0.22); border-radius: 9px; color: #C9CDD3; font: 600 14px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer">+ Exercício neste bloco</button>
+        </div>
+        <button type="button" style="width: 100%; background: transparent; border: 1px dashed rgba(255,255,255,0.22); border-radius: 10px; color: #C9CDD3; font: 600 15px 'Inter', sans-serif; padding: 14px 16px; cursor: pointer">+ Novo bloco</button>
+      </section>
+
+      <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="background: #15171C; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; padding-bottom: 12px">Modo de exibição</div>
+          <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="modo" checked style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Blocos lado a lado</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Todos os blocos na mesma tela</span></span></label>
+          <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="modo" style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Um bloco por vez</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Rodízio entre os blocos a cada 20s</span></span></label>
+          <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="modo" style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Modo foco</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Um exercício por vez, com cronômetro</span></span></label>
+        </div>
+
+        <div style="background: #15171C; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; padding-bottom: 6px">Blocos salvos</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <span><b style="font-size: 14px; font-weight: 600; display: block">Aquecimento padrão</b><em style="font-style: normal; font-size: 12px; color: #8A8F98; display: block; margin-top: 2px">Tempo livre · 8 min · 2 exercícios</em></span>
+            <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; color: #C9CDD3; font: 600 13px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; white-space: nowrap">Inserir</button>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <span><b style="font-size: 14px; font-weight: 600; display: block">Metcon 12 min</b><em style="font-style: normal; font-size: 12px; color: #8A8F98; display: block; margin-top: 2px">AMRAP · 12 min · 3 exercícios</em></span>
+            <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; color: #C9CDD3; font: 600 13px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; white-space: nowrap">Inserir</button>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <span><b style="font-size: 14px; font-weight: 600; display: block">Core rápido</b><em style="font-style: normal; font-size: 12px; color: #8A8F98; display: block; margin-top: 2px">Rounds · 6 min · 2 exercícios</em></span>
+            <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; color: #C9CDD3; font: 600 13px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; white-space: nowrap">Inserir</button>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <span><b style="font-size: 14px; font-weight: 600; display: block">Finalizador Tabata</b><em style="font-style: normal; font-size: 12px; color: #8A8F98; display: block; margin-top: 2px">Tabata · 4 min · 1 exercício</em></span>
+            <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; color: #C9CDD3; font: 600 13px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; white-space: nowrap">Inserir</button>
+          </div>
+          <div style="font-size: 13px; color: #8A8F98; margin-top: 12px; line-height: 1.5">Um bloco pronto pode ser reaproveitado em qualquer modalidade.</div>
+        </div>
+
+        <div style="background: rgba(255,92,26,0.1); border: 1px solid rgba(255,92,26,0.3); border-radius: 18px; padding: 20px">
+          <div style="font-size: 15px; font-weight: 600; color: #FFA072">Como a TV se comporta</div>
+          <div style="font-size: 13px; color: #C9CDD3; margin-top: 6px; line-height: 1.5">Sem bloco iniciado, a TV mostra os três blocos. Ao iniciar, a tela troca para o bloco com o cronômetro. Com minutos preenchidos ele é regressivo; com 0, conta o tempo decorrido.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

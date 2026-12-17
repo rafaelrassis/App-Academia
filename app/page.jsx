@@ -6,6 +6,7 @@ const telas = [
   { href: "/tv/foco", titulo: "TV · Modo foco", desc: "Um exercício por vez, com cronômetro de descanso." },
   { href: "/painel", titulo: "Painel do professor", desc: "Monta o treino e envia para as telas." },
   { href: "/painel/programacao", titulo: "Programação por horário", desc: "O que cada TV exibe em cada faixa da semana." },
+  { href: "/telas", titulo: "Telas do produto", desc: "Todos os desenhos de referência, inclusive os que ainda não viraram código." },
 ];
 
 export default function Home() {

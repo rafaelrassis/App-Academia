@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programação por horário · Treino na TV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; }
+.fld { background: #0F1114; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #F5F6F7; font: 500 15px 'Inter', sans-serif; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+
+</style>
+</head>
+<body>
+<div style="background: #0C0D10; color: #F5F6F7; min-height: 100vh; box-sizing: border-box; padding: 32px">
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-bottom: 24px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 700; text-transform: uppercase">Programação · TV Musculação</h1>
+      <div style="font-size: 14px; color: #8A8F98; margin-top: 6px">O que cada TV exibe em cada faixa de horário da semana</div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <button type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; color: #F5F6F7; font: 600 15px 'Inter', sans-serif; padding: 11px 18px; cursor: pointer">Copiar para outra TV</button>
+      <button type="button" style="background: #FF5C1A; border: none; border-radius: 10px; color: #0C0D10; font: 700 15px 'Inter', sans-serif; padding: 11px 20px; cursor: pointer">Salvar programação</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 999 1 560px; min-width: 0; background: #15171C; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px">
+      <div style="overflow-x: auto">
+        <div style="min-width: 640px">
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px">
+            <span></span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Seg</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Ter</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Qua</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Qui</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Sex</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Sáb</span>
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; text-align: center">Dom</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; align-items: stretch">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #9AA0A9; display: flex; flex-direction: column; justify-content: center; line-height: 1.1">06:00<span style="font-size: 15px; color: #6E737C">09:00</span></span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; align-items: stretch">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #9AA0A9; display: flex; flex-direction: column; justify-content: center; line-height: 1.1">09:00<span style="font-size: 15px; color: #6E737C">12:00</span></span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; align-items: stretch">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #9AA0A9; display: flex; flex-direction: column; justify-content: center; line-height: 1.1">12:00<span style="font-size: 15px; color: #6E737C">15:00</span></span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: rgba(255,92,26,0.14); color: #FFA072; border: 1px dashed rgba(255,92,26,0.55); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Misto</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; align-items: stretch">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #9AA0A9; display: flex; flex-direction: column; justify-content: center; line-height: 1.1">15:00<span style="font-size: 15px; color: #6E737C">18:00</span></span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; align-items: stretch">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600; color: #9AA0A9; display: flex; flex-direction: column; justify-content: center; line-height: 1.1">18:00<span style="font-size: 15px; color: #6E737C">22:00</span></span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #FF5C1A; color: #0C0D10; border: 1px solid #FF5C1A; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Treino</span>
+            <span style="background: #2A303B; color: #DDE1E7; border: 1px solid #39414F; border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Propaganda</span>
+            <span style="background: transparent; color: #8A8F98; border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center">Fechado</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; padding-top: 16px; font-size: 13px; color: #9AA0A9">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #FF5C1A"></span>Treino do dia</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #2A303B; border: 1px solid #39414F"></span>Propaganda</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px dashed rgba(255,92,26,0.55); background: rgba(255,92,26,0.14)"></span>Misto, intercalado</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.12)"></span>Academia fechada</span>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="background: #15171C; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98">Bloco selecionado</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 700; margin: 8px 0 2px">18:00 — 22:00</div>
+        <div style="font-size: 14px; color: #9AA0A9; padding-bottom: 16px">Segunda a sexta · pico da noite</div>
+        <label style="display: block; font-size: 13px; color: #8A8F98">Conteúdo<select class="fld" style="margin-top: 6px"><option>Treino do dia (A, B e C)</option><option>Propaganda</option><option>Misto, intercalado</option></select></label>
+        <label style="display: block; font-size: 13px; color: #8A8F98; margin-top: 14px">Troca de tela a cada<input class="fld" type="text" value="20 segundos" style="margin-top: 6px"></label>
+        <label style="display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; color: #DDE1E7"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #FF5C1A">Mostrar recado na faixa inferior</label>
+      </div>
+
+      <div style="background: #15171C; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8A8F98; padding-bottom: 12px">Fora da programação</div>
+        <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="fb" checked style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Exibir o treino do dia</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Padrão quando nenhum bloco cobre o horário</span></span></label>
+        <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="fb" style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Tela de marca</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Logo e horários de funcionamento</span></span></label>
+        <label style="display: flex; gap: 12px; align-items: flex-start; padding: 8px 0"><input type="radio" name="fb" style="margin-top: 3px; accent-color: #FF5C1A"><span><span style="font-size: 15px; font-weight: 600">Desligar a tela</span><span style="display: block; font-size: 13px; color: #8A8F98; margin-top: 2px">Economiza energia com a academia fechada</span></span></label>
+      </div>
+
+      <div style="background: rgba(255,92,26,0.1); border: 1px solid rgba(255,92,26,0.3); border-radius: 18px; padding: 20px">
+        <div style="font-size: 15px; font-weight: 600; color: #FFA072">Feriados e exceções</div>
+        <div style="font-size: 13px; color: #C9CDD3; margin-top: 6px; line-height: 1.5">Um dia específico pode sobrescrever a semana inteira sem alterar a grade padrão.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

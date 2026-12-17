@@ -1,0 +1,79 @@
+[
+  {
+    "arquivo": "Main.html",
+    "titulo": "TV - Treino do dia",
+    "w": 1920,
+    "h": 1080,
+    "fluida": false
+  },
+  {
+    "arquivo": "Foco.html",
+    "titulo": "TV - Modo foco",
+    "w": 1920,
+    "h": 1080,
+    "fluida": false
+  },
+  {
+    "arquivo": "Largada.html",
+    "titulo": "TV - Contagem de largada",
+    "w": 1920,
+    "h": 1080,
+    "fluida": false
+  },
+  {
+    "arquivo": "Rodando.html",
+    "titulo": "TV - Bloco em execução",
+    "w": 1920,
+    "h": 1080,
+    "fluida": false
+  },
+  {
+    "arquivo": "Painel.html",
+    "titulo": "Painel do professor",
+    "w": 1440,
+    "h": 800,
+    "fluida": true
+  },
+  {
+    "arquivo": "Blocos.html",
+    "titulo": "Editor de blocos e modalidades",
+    "w": 1440,
+    "h": 1370,
+    "fluida": true
+  },
+  {
+    "arquivo": "Jornada.html",
+    "titulo": "Jornada do produto",
+    "w": 2160,
+    "h": 1616,
+    "fluida": false
+  },
+  {
+    "arquivo": "Programacao.html",
+    "titulo": "Programação por horário",
+    "w": 1440,
+    "h": 920,
+    "fluida": true
+  },
+  {
+    "arquivo": "Offline.html",
+    "titulo": "Cache offline na TV",
+    "w": 1840,
+    "h": 980,
+    "fluida": false
+  },
+  {
+    "arquivo": "Parear.html",
+    "titulo": "TV - Pareamento",
+    "w": 1920,
+    "h": 1080,
+    "fluida": false
+  },
+  {
+    "arquivo": "TelasTVs.html",
+    "titulo": "Telas e TVs",
+    "w": 1440,
+    "h": 1000,
+    "fluida": true
+  }
+]
