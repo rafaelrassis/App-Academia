@@ -378,3 +378,5 @@ a { color: inherit; }
   margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
   color: #58d68d; border: 1px solid rgba(88, 214, 141, 0.45); border-radius: 999px; padding: 2px 7px;
 }
+.btn-stop:disabled, .btn-encerrar:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-encerrar:disabled:hover { background: transparent; color: var(--accent); }
