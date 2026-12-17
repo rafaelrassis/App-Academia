@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Nav from "../nav";
+import { PADRAO, CORES, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
+
+const TELAS = [
+  { id: "tv", nome: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080 },
+  { id: "propaganda", nome: "TV · Propaganda", src: "/tv/propaganda", w: 1920, h: 1080 },
+  { id: "foco", nome: "TV · Modo foco", src: "/tv/foco", w: 1920, h: 1080 },
+  { id: "painel", nome: "Painel do professor", src: "/painel", w: 1440, h: 1000 },
+];
+
+const COLUNAS = [
+  { v: 3, nome: "3 blocos lado a lado", desc: "Padrão, cabe o treino inteiro" },
+  { v: 2, nome: "2 colunas", desc: "Letra maior, bom para TV menor" },
+  { v: 1, nome: "Lista única", desc: "Máxima legibilidade de longe" },
+];
+
+const CRONOS = [
+  { v: "lado", nome: "Cronômetro à direita", desc: "Exercícios à esquerda" },
+  { v: "topo", nome: "Cronômetro no topo", desc: "Largura inteira, lista embaixo" },
+  { v: "cheio", nome: "Cronômetro em tela cheia", desc: "Só o tempo, visível de longe" },
+];
+
+const PARTES = [
+  ["marca", "Logo e nome da academia"],
+  ["relogio", "Relógio e data"],
+  ["recado", "Faixa de recado"],
+  ["obs", "Observações do treino"],
+];
+
+export default function Layout() {
+  const [cfg, setCfg] = useState(PADRAO);
+  const [tela, setTela] = useState(TELAS[0]);
+  const [larg, setLarg] = useState(900);
+  const palco = useRef(null);
+
+  useEffect(() => {
+    setCfg(lerConfig());
+    return assinarConfig(setCfg);
+  }, []);
+
+  useEffect(() => {
+    const medir = () => palco.current && setLarg(palco.current.clientWidth);
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, []);
+
+  // Mexer em qualquer controle já liga o modo personalizado.
+  function muda(parcial) {
+    const novo = { ...cfg, ...parcial, modo: "livre" };
+    setCfg(novo);
+    gravarConfig(novo);
+  }
+
+  function mudaParte(chave, valor) {
+    muda({ mostrar: { ...cfg.mostrar, [chave]: valor } });
+  }
+
+  function voltaPadrao() {
+    const novo = { ...PADRAO, pos: cfg.pos };
+    setCfg(novo);
+    gravarConfig(novo);
+  }
+
+  const escala = Math.min(1, larg / tela.w);
+  const personalizado = cfg.modo === "livre";
+
+  return (
+    <div className="app">
+      <Nav atual="/painel/layout" />
+      <main className="main">
+        <div className="topbar">
+          <div>
+            <h1 className="h1">Layout das telas</h1>
+            <div className="sub">
+              {personalizado ? "Usando o layout personalizado da academia" : "Usando o layout padrão"}
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <a className="btn" href={tela.src} target="_blank" rel="noreferrer">
+              Abrir esta tela
+            </a>
+            <button type="button" className="btn" onClick={voltaPadrao} disabled={!personalizado}>
+              Voltar ao padrão
+            </button>
+          </div>
+        </div>
+
+        <div className="abas-painel" role="tablist" aria-label="Telas">
+          {TELAS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={t.id === tela.id}
+              className={"aba-p" + (t.id === tela.id ? " on" : "")}
+              onClick={() => setTela(t)}
+            >
+              {t.nome}
+            </button>
+          ))}
+        </div>
+
+        <div className="cols">
+          <section className="col-main">
+            <div className="lay-palco" ref={palco}>
+              <div className="lay-moldura" style={{ height: Math.round(tela.h * escala) }}>
+                <iframe
+                  key={tela.id + cfg.modo + cfg.cor + cfg.zoom + cfg.colunas + cfg.cronometro + JSON.stringify(cfg.mostrar)}
+                  src={tela.src}
+                  title={`Prévia de ${tela.nome}`}
+                  style={{ width: tela.w, height: tela.h, transform: `scale(${escala})`, transformOrigin: "top left" }}
+                />
+              </div>
+              <div className="lay-legenda">
+                Prévia ao vivo · {tela.w} × {tela.h} · {Math.round(escala * 100)}%
+              </div>
+            </div>
+          </section>
+
+          <aside className="col-side">
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 10 }}>Cor de destaque</div>
+              <div className="cfg-cores">
+                {CORES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-label={`Usar a cor ${c}`}
+                    className={"cfg-cor" + (cfg.cor === c && personalizado ? " on" : "")}
+                    style={{ background: c }}
+                    onClick={() => muda({ cor: c })}
+                  />
+                ))}
+              </div>
+
+              <div className="k" style={{ display: "block", marginTop: 18 }}>
+                Tamanho geral: {Math.round(cfg.zoom * 100)}%
+              </div>
+              <input
+                className="cfg-range"
+                type="range"
+                min="0.8"
+                max="1.3"
+                step="0.05"
+                value={cfg.zoom}
+                aria-label="Tamanho geral"
+                onChange={(e) => muda({ zoom: Number(e.target.value) })}
+              />
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 12 }}>Mural de blocos</div>
+              {COLUNAS.map((o) => (
+                <label className="opt" key={o.v}>
+                  <input
+                    type="radio"
+                    name="col"
+                    checked={cfg.colunas === o.v}
+                    onChange={() => muda({ colunas: o.v })}
+                    style={{ marginTop: 3, accentColor: "#ff5c1a" }}
+                  />
+                  <span><b>{o.nome}</b><span>{o.desc}</span></span>
+                </label>
+              ))}
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 12 }}>Bloco em execução</div>
+              {CRONOS.map((o) => (
+                <label className="opt" key={o.v}>
+                  <input
+                    type="radio"
+                    name="cro"
+                    checked={cfg.cronometro === o.v}
+                    onChange={() => muda({ cronometro: o.v })}
+                    style={{ marginTop: 3, accentColor: "#ff5c1a" }}
+                  />
+                  <span><b>{o.nome}</b><span>{o.desc}</span></span>
+                </label>
+              ))}
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 12 }}>O que aparece na TV</div>
+              {PARTES.map(([chave, nome]) => (
+                <label className="opt" key={chave} style={{ alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={!!cfg.mostrar[chave]}
+                    onChange={(e) => mudaParte(chave, e.target.checked)}
+                    style={{ width: 18, height: 18, accentColor: "#ff5c1a" }}
+                  />
+                  <span><b style={{ fontWeight: 500 }}>{nome}</b></span>
+                </label>
+              ))}
+            </div>
+
+            <div style={{ background: "rgba(255,92,26,0.1)", border: "1px solid rgba(255,92,26,0.3)", borderRadius: 18, padding: 20 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, color: "#ffa072" }}>Mover as partes com o dedo</div>
+              <div style={{ fontSize: 13, color: "#c9cdd3", marginTop: 6, lineHeight: 1.5 }}>
+                Abra a tela e use a engrenagem no canto: lá dá para arrastar logo, blocos e cronômetro para onde quiser.
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
+}

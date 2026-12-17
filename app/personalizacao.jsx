@@ -3,8 +3,68 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const CHAVE = "treino-na-tv:config";
-const PADRAO = { modo: "padrao", cor: "#ff5c1a", zoom: 1, pos: {} };
-const CORES = ["#ff5c1a", "#3b82f6", "#22c55e", "#a855f7", "#eab308", "#f43f5e"];
+const CANAL = "treino-na-tv-config";
+
+export const PADRAO = {
+  modo: "padrao",
+  cor: "#ff5c1a",
+  zoom: 1,
+  colunas: 3,
+  cronometro: "lado",
+  mostrar: { marca: true, relogio: true, recado: true, obs: true },
+  pos: {},
+};
+export const CORES = ["#ff5c1a", "#3b82f6", "#22c55e", "#a855f7", "#eab308", "#f43f5e"];
+const CORESL = CORES;
+
+export function lerConfig() {
+  try {
+    const bruto = localStorage.getItem(CHAVE);
+    if (!bruto) return PADRAO;
+    const v = JSON.parse(bruto);
+    return { ...PADRAO, ...v, mostrar: { ...PADRAO.mostrar, ...(v.mostrar || {}) } };
+  } catch (e) {
+    return PADRAO;
+  }
+}
+
+export function gravarConfig(valor) {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(valor));
+  } catch (e) {
+    // segue só em memória
+  }
+  try {
+    const ch = new BroadcastChannel(CANAL);
+    ch.postMessage(valor);
+    ch.close();
+  } catch (e) {
+    // navegador antigo: o evento storage resolve
+  }
+}
+
+export function assinarConfig(aoMudar) {
+  const noStorage = (e) => {
+    if (e.key === CHAVE) aoMudar(lerConfig());
+  };
+  window.addEventListener("storage", noStorage);
+  let ch = null;
+  try {
+    ch = new BroadcastChannel(CANAL);
+    ch.onmessage = (e) => e.data && aoMudar(e.data);
+  } catch (e) {
+    ch = null;
+  }
+  return () => {
+    window.removeEventListener("storage", noStorage);
+    if (ch) ch.close();
+  };
+}
+
+// Vale só quando o modo é personalizado.
+export function aplicada(cfg) {
+  return cfg && cfg.modo === "livre" ? cfg : PADRAO;
+}
 
 const Ctx = createContext(null);
 
@@ -20,21 +80,13 @@ export function Personalizacao({ telaId, children }) {
   const [aberto, setAberto] = useState(false);
 
   useEffect(() => {
-    try {
-      const bruto = localStorage.getItem(CHAVE);
-      if (bruto) setCfg({ ...PADRAO, ...JSON.parse(bruto) });
-    } catch (e) {
-      // sem armazenamento: fica no padrão
-    }
+    setCfg(lerConfig());
+    return assinarConfig(setCfg);
   }, []);
 
   const grava = useCallback((novo) => {
     setCfg(novo);
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(novo));
-    } catch (e) {
-      // segue só em memória
-    }
+    gravarConfig(novo);
   }, []);
 
   // cor e tamanho valem para a página inteira
@@ -63,11 +115,7 @@ export function Personalizacao({ telaId, children }) {
 
   const salva = useCallback(() => {
     setCfg((c) => {
-      try {
-        localStorage.setItem(CHAVE, JSON.stringify(c));
-      } catch (e) {
-        // segue só em memória
-      }
+      gravarConfig(c);
       return c;
     });
   }, []);
@@ -80,6 +128,7 @@ export function Personalizacao({ telaId, children }) {
 
   const valor = {
     cfg,
+    visual: aplicada(cfg),
     editando: cfg.modo === "livre" && editando,
     livre: cfg.modo === "livre",
     pos: posDaTela,
@@ -138,7 +187,7 @@ export function Personalizacao({ telaId, children }) {
 
               <div className="cfg-k">Cor de destaque</div>
               <div className="cfg-cores">
-                {CORES.map((c) => (
+                {CORESL.map((c) => (
                   <button
                     key={c}
                     type="button"

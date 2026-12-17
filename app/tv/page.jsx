@@ -5,7 +5,7 @@ import Icone from "../icone";
 import { academia, modalidades } from "../../lib/data";
 import { lerAtivo, assinar } from "../../lib/estado";
 import { destravar, pronto, bip } from "../../lib/som";
-import { Personalizacao, useMovivel } from "../personalizacao";
+import { Personalizacao, useMovivel, useConfig } from "../personalizacao";
 import { gravarAtivo } from "../../lib/estado";
 import { lerImportado, assinarImportado } from "../../lib/importado";
 import { lerGrade, assinarGrade, noAr } from "../../lib/grade";
@@ -172,6 +172,9 @@ function Tela() {
     </button>
   );
 
+  const { visual } = useConfig();
+  const ver = visual.mostrar;
+
   const mHeader = useMovivel("header");
   const mTitulo = useMovivel("titulo");
   const mGrid = useMovivel("grid");
@@ -183,25 +186,31 @@ function Tela() {
 
   const cabecalho = (
     <header className="tv-head" {...mHeader.props} style={mHeader.style}>
-      <div className="tv-brand">
-        <div className="tv-logo">
-          <Icone size={28} />
-        </div>
-        <div>
-          <div className="tv-nome">{academia.nome}</div>
-          <div className="tv-sub">
-            {bloco ? `${modalidade.nome} · ${treino.nome}` : "Treinos publicados pelo professor"}
+      {ver.marca ? (
+        <div className="tv-brand">
+          <div className="tv-logo">
+            <Icone size={28} />
+          </div>
+          <div>
+            <div className="tv-nome">{academia.nome}</div>
+            <div className="tv-sub">
+              {bloco ? `${modalidade.nome} · ${treino.nome}` : "Treinos publicados pelo professor"}
+            </div>
           </div>
         </div>
-      </div>
-      <div>
-        <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
-        <div className="tv-data">{agora ? data(agora) : ""}</div>
-      </div>
+      ) : (
+        <span />
+      )}
+      {ver.relogio && (
+        <div>
+          <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
+          <div className="tv-data">{agora ? data(agora) : ""}</div>
+        </div>
+      )}
     </header>
   );
 
-  const rodape = (
+  const rodape = !ver.recado ? null : (
     <footer className="tv-recado" {...mRecado.props} style={mRecado.style}>
       <span className="tag-recado">Recado</span>
       <span className="recado-txt">{academia.recado}</span>
@@ -281,7 +290,7 @@ function Tela() {
     return (
       <div className="tv">
         {cabecalho}
-        <div className="rodando">
+        <div className={"rodando crono-" + (visual.cronometro || "lado")}>
           <div className="rodando-head" {...mBloco.props} style={mBloco.style}>
             <h1 className="rodando-nome">{bloco.nome}</h1>
             <div style={{ display: "flex", alignItems: "center", gap: "1.2vw" }}>
@@ -305,6 +314,7 @@ function Tela() {
             <div className="crono-v">{relogio(regressivo ? restante : segundos)}</div>
           </div>
 
+          {visual.cronometro !== "cheio" && (
           <div className="rodando-itens" {...mItens.props} style={mItens.style}>
             {bloco.itens.map((e) => (
               <div className="rodando-item" key={e.id}>
@@ -313,6 +323,7 @@ function Tela() {
               </div>
             ))}
           </div>
+          )}
         </div>
         {rodape}
         {selo}
@@ -339,7 +350,14 @@ function Tela() {
         </span>
       </div>
 
-      <div className="tv-grid" {...mGrid.props} style={mGrid.style}>
+      <div
+        className="tv-grid"
+        {...mGrid.props}
+        style={{
+          ...(mGrid.style || {}),
+          gridTemplateColumns: `repeat(${visual.colunas || 3}, minmax(0, 1fr))`,
+        }}
+      >
         {treino.blocos.map((b, bi) => (
           <section className="bloco-tv" key={b.id}>
             <div className="bloco-tv-head">
@@ -353,7 +371,7 @@ function Tela() {
                 <span className="ex-serie">{e.prescricao}</span>
               </div>
             ))}
-            {bi === treino.blocos.length - 1 && <div className="card-obs">{treino.obs}</div>}
+            {ver.obs && bi === treino.blocos.length - 1 && <div className="card-obs">{treino.obs}</div>}
           </section>
         ))}
       </div>

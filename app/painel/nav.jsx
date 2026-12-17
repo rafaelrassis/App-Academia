@@ -6,6 +6,7 @@ export default function Nav({ atual }) {
     { href: "/painel", nome: "Treinos" },
     { href: "/painel/importar", nome: "Importar PDF" },
     { href: "/painel/propaganda", nome: "Propaganda" },
+    { href: "/painel/layout", nome: "Layout das telas" },
     { href: "/tv", nome: "Telas e TVs" },
   ];
   return (
