@@ -23,4 +23,5 @@ npm run dev
 
 - **Cache offline**: `/tv` grava o conteúdo em `localStorage` e mostra um selo discreto quando `navigator.onLine` é falso. Na versão real isso vira um Service Worker com revalidação por ETag.
 - **Programação por horário**: a grade define o que cada TV exibe por faixa; fora da programação há um conteúdo padrão.
+- **Som da largada**: a TV destrava o áudio com um toque único no botão `Ativar o som da largada` (navegador bloqueia áudio sem gesto). Na versão real esse toque entra na tela de pareamento.
 - **TV antiga**: o alvo é o navegador da smart TV. Evitar APIs recentes e manter fallback de polling.

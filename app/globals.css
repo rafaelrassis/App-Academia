@@ -236,3 +236,11 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .largada-n { animation: none; }
 }
+
+/* ---------- Destravar o som na TV ---------- */
+.som-btn {
+  position: fixed; left: 2.9vw; bottom: 2.9vh; display: flex; align-items: center; gap: 0.7vw;
+  background: rgba(20, 22, 25, 0.94); border: 1px solid rgba(255, 92, 26, 0.5); color: var(--accent);
+  border-radius: 999px; padding: 1vh 1.4vw; font: 600 1.05vw Inter, sans-serif; cursor: pointer;
+}
+.som-btn:hover { background: var(--accent); color: #0c0d10; }

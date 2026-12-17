@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icone from "../icone";
 import { academia, modalidades } from "../../lib/data";
 import { lerAtivo, assinar } from "../../lib/estado";
+import { destravar, pronto, bip } from "../../lib/som";
 
 const CHAVE = "treino-na-tv:cache";
 const PADRAO = "musculacao";
@@ -22,6 +23,8 @@ export default function TelaTV() {
   const [salvoEm, setSalvoEm] = useState(null);
   const [ativo, setAtivo] = useState(null);
   const [segundos, setSegundos] = useState(0);
+  const [somOk, setSomOk] = useState(false);
+  const ultimoBip = useRef(null);
 
   useEffect(() => {
     setAgora(new Date());
@@ -83,6 +86,45 @@ export default function TelaTV() {
   const restante = regressivo ? bloco.minutos * 60 - segundos : 0;
   const acabou = regressivo && restante <= 0;
 
+  // Bipe da largada, do VAI e do fim do tempo.
+  useEffect(() => {
+    if (!bloco) {
+      ultimoBip.current = null;
+      return;
+    }
+    if (emLargada) {
+      const marca = `c${faltam}`;
+      if (ultimoBip.current !== marca) {
+        ultimoBip.current = marca;
+        bip({ freq: 880, dur: 0.1 });
+      }
+    } else if (vai) {
+      if (ultimoBip.current !== "vai") {
+        ultimoBip.current = "vai";
+        bip({ freq: 1320, dur: 0.5, vol: 0.3 });
+      }
+    } else if (acabou) {
+      if (ultimoBip.current !== "fim") {
+        ultimoBip.current = "fim";
+        [0, 220, 440].forEach((atraso) => setTimeout(() => bip({ freq: 660, dur: 0.18 }), atraso));
+      }
+    }
+  }, [bloco, emLargada, faltam, vai, acabou]);
+
+  useEffect(() => {
+    setSomOk(pronto());
+  }, []);
+
+  const botaoSom = !somOk && (
+    <button type="button" className="som-btn" onClick={() => { const ok = destravar(); setSomOk(ok); if (ok) bip({ freq: 990, dur: 0.14 }); }}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5z" />
+        <path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />
+      </svg>
+      Ativar o som da largada
+    </button>
+  );
+
   const cabecalho = (
     <header className="tv-head">
       <div className="tv-brand">
@@ -140,6 +182,7 @@ export default function TelaTV() {
         </div>
         {rodape}
         {selo}
+        {botaoSom}
       </div>
     );
   }
@@ -179,6 +222,7 @@ export default function TelaTV() {
         </div>
         {rodape}
         {selo}
+        {botaoSom}
       </div>
     );
   }
@@ -224,6 +268,7 @@ export default function TelaTV() {
 
       {rodape}
       {selo}
+      {botaoSom}
     </div>
   );
 }
