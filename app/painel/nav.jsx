@@ -2,13 +2,20 @@ import Link from "next/link";
 import Icone from "../icone";
 
 export default function Nav({ atual }) {
-  const itens = [
-    { href: "/painel", nome: "Treinos" },
-    { href: "/painel/importar", nome: "Importar PDF" },
-    { href: "/painel/propaganda", nome: "Propaganda" },
-    { href: "/painel/layout", nome: "Layout das telas" },
-    { href: "/tv", nome: "Telas e TVs" },
+  const grupos = [
+    { nome: null, itens: [{ href: "/painel", nome: "Treinos" }] },
+    {
+      nome: "Gerenciamento",
+      itens: [
+        { href: "/painel/programacao", nome: "Programação por horário" },
+        { href: "/painel/propaganda", nome: "Propaganda" },
+        { href: "/painel/importar", nome: "Importar PDF" },
+        { href: "/painel/layout", nome: "Layout das telas" },
+      ],
+    },
+    { nome: null, itens: [{ href: "/tv", nome: "Telas e TVs" }] },
   ];
+
   return (
     <nav className="side">
       <Link href="/" className="side-brand" style={{ textDecoration: "none" }}>
@@ -19,10 +26,15 @@ export default function Nav({ atual }) {
           Treino na TV
         </span>
       </Link>
-      {itens.map((i) => (
-        <Link key={i.href} href={i.href} className={"nav" + (i.href === atual ? " on" : "")}>
-          {i.nome}
-        </Link>
+      {grupos.map((g, gi) => (
+        <div key={g.nome || gi} className={g.nome ? "nav-grupo" : undefined}>
+          {g.nome && <div className="nav-k">{g.nome}</div>}
+          {g.itens.map((i) => (
+            <Link key={i.href} href={i.href} className={"nav" + (i.href === atual ? " on" : "")}>
+              {i.nome}
+            </Link>
+          ))}
+        </div>
       ))}
       <div className="side-tvs">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
