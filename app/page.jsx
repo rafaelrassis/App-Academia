@@ -61,6 +61,7 @@ const todos = grupos.flatMap((g) => g.itens);
 export default function Home() {
   const [ativo, setAtivo] = useState(todos[0].id);
   const [real, setReal] = useState(false);
+  const [modo, setModo] = useState("desktop");
   const [larguraDisp, setLarguraDisp] = useState(1200);
   const palco = useRef(null);
 
@@ -75,8 +76,11 @@ export default function Home() {
     return () => window.removeEventListener("resize", medir);
   }, []);
 
-  const escala = real ? 1 : Math.min(1, larguraDisp / tela.w);
-  const altura = Math.round(tela.h * escala);
+  const celular = modo === "celular";
+  const largura = celular ? 390 : tela.w;
+  const alto = celular ? 844 : tela.h;
+  const escala = real ? 1 : Math.min(1, larguraDisp / largura);
+  const altura = Math.round(alto * escala);
 
   return (
     <div className="proto">
@@ -114,11 +118,37 @@ export default function Home() {
           <div style={{ minWidth: 0 }}>
             <h1 className="proto-h1">{tela.titulo}</h1>
             <div className="proto-dim">
-              {tela.w} × {tela.h} · {Math.round(escala * 100)}%
+              {largura} × {alto} · {Math.round(escala * 100)}%
               {tela.vivo ? " · tela que funciona" : " · desenho de referência"}
             </div>
           </div>
           <div className="proto-acoes">
+            <div className="proto-modo" role="group" aria-label="Formato da tela">
+              <button
+                type="button"
+                className={!celular ? "on" : ""}
+                aria-pressed={!celular}
+                onClick={() => setModo("desktop")}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="13" rx="2" />
+                  <path d="M8 21h8M12 17v4" />
+                </svg>
+                Desktop
+              </button>
+              <button
+                type="button"
+                className={celular ? "on" : ""}
+                aria-pressed={celular}
+                onClick={() => setModo("celular")}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="3" />
+                  <path d="M11 18.5h2" />
+                </svg>
+                Celular
+              </button>
+            </div>
             <button type="button" className="btn" onClick={() => setReal((v) => !v)}>
               {real ? "Ajustar à janela" : "Tamanho real"}
             </button>
@@ -129,14 +159,21 @@ export default function Home() {
         </div>
 
         <div className="proto-palco" ref={palco}>
-          <div className="proto-viewport" style={{ height: altura, overflow: real ? "auto" : "hidden" }}>
+          <div
+            className={"proto-viewport" + (celular ? " celular" : "")}
+            style={{
+              height: altura,
+              width: celular ? Math.round(390 * escala) : "100%",
+              overflow: real ? "auto" : "hidden",
+            }}
+          >
             <iframe
-              key={tela.id}
+              key={tela.id + modo}
               src={tela.src}
               title={tela.titulo}
               style={{
-                width: tela.w,
-                height: tela.h,
+                width: largura,
+                height: alto,
                 transform: `scale(${escala})`,
                 transformOrigin: "top left",
               }}

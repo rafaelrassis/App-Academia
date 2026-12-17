@@ -1,5 +1,12 @@
 import "./globals.css";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0c0d10",
+};
+
 export const metadata = {
   title: "Treino na TV",
   description: "O professor cria o treino, a TV da academia exibe para os alunos.",

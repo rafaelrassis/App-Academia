@@ -558,3 +558,13 @@ a { color: inherit; }
 .bloqueio h1 { margin: 6px 0 0; font-family: var(--cond); font-size: 32px; font-weight: 700; text-transform: uppercase; }
 .bloqueio p { margin: 0; font-size: 15px; color: var(--muted-2); max-width: 44ch; line-height: 1.6; }
 .bloqueio .btn { text-decoration: none; margin-top: 4px; }
+
+/* ---------- Alternar desktop e celular ---------- */
+.proto-modo { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.proto-modo button {
+  display: flex; align-items: center; gap: 7px; background: transparent; border: none; cursor: pointer;
+  color: var(--muted); font: 600 14px Inter, sans-serif; padding: 8px 13px; border-radius: 8px;
+}
+.proto-modo button:hover { color: var(--text); }
+.proto-modo button.on { background: var(--accent); color: #0c0d10; }
+.proto-viewport.celular { margin: 0 auto; border-radius: 26px; border-width: 8px; border-color: #24272d; }
