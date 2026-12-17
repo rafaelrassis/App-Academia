@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Nav from "./nav";
 import { modalidades as iniciais, blocosSalvos as salvosIniciais, formatos } from "../../lib/data";
 import { lerAtivo, gravarAtivo, assinar } from "../../lib/estado";
+import { lerImportado, assinarImportado } from "../../lib/importado";
 import { Personalizacao, useMovivel } from "../personalizacao";
 
 let seq = 0;
@@ -32,6 +33,17 @@ function Tela() {
   useEffect(() => {
     setRodando(lerAtivo());
     return assinar(setRodando);
+  }, []);
+
+  // O treino vindo de um PDF da franquia entra como mais uma aba.
+  useEffect(() => {
+    const aplica = (imp) =>
+      setDados((ds) => {
+        const sem = ds.filter((m) => m.id !== "importado");
+        return imp ? [...sem, { id: "importado", nome: "Treino da franquia", treino: imp }] : sem;
+      });
+    aplica(lerImportado());
+    return assinarImportado(aplica);
   }, []);
 
   useEffect(() => {

@@ -7,6 +7,7 @@ import { lerAtivo, assinar } from "../../lib/estado";
 import { destravar, pronto, bip } from "../../lib/som";
 import { Personalizacao, useMovivel } from "../personalizacao";
 import { gravarAtivo } from "../../lib/estado";
+import { lerImportado, assinarImportado } from "../../lib/importado";
 
 const CHAVE = "treino-na-tv:cache";
 const PADRAO = "musculacao";
@@ -26,6 +27,7 @@ function Tela() {
   const [ativo, setAtivo] = useState(null);
   const [segundos, setSegundos] = useState(0);
   const [somOk, setSomOk] = useState(false);
+  const [importado, setImportado] = useState(null);
   const ultimoBip = useRef(null);
 
   useEffect(() => {
@@ -55,6 +57,11 @@ function Tela() {
     };
   }, []);
 
+  useEffect(() => {
+    setImportado(lerImportado());
+    return assinarImportado(setImportado);
+  }, []);
+
   // O painel manda o bloco que está rodando.
   useEffect(() => {
     setAtivo(lerAtivo());
@@ -77,8 +84,15 @@ function Tela() {
     return () => clearInterval(t);
   }, [ativo]);
 
+  const daFranquia = importado
+    ? { id: "importado", nome: importado.nome ? "Treino da franquia" : "Importado", treino: importado }
+    : null;
+  const alvo = ativo ? ativo.modalidadeId : daFranquia ? "importado" : PADRAO;
   const modalidade =
-    modalidades.find((m) => m.id === (ativo ? ativo.modalidadeId : PADRAO)) || modalidades[0];
+    (alvo === "importado" && daFranquia) ||
+    modalidades.find((m) => m.id === alvo) ||
+    daFranquia ||
+    modalidades[0];
   const treino = modalidade.treino;
   const bloco = ativo ? treino.blocos.find((b) => b.id === ativo.blocoId) : null;
 

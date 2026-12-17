@@ -380,3 +380,20 @@ a { color: inherit; }
 }
 .btn-stop:disabled, .btn-encerrar:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-encerrar:disabled:hover { background: transparent; color: var(--accent); }
+
+/* ---------- Importar PDF ---------- */
+.solta {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  background: var(--surface); border: 2px dashed rgba(255, 255, 255, 0.18); border-radius: 18px;
+  padding: 42px 24px; color: var(--muted-2);
+}
+.solta.lendo { border-color: var(--accent); color: var(--accent); }
+.solta b { font-size: 17px; font-weight: 600; color: var(--text); }
+.solta span { font-size: 14px; }
+.solta .btn-primary { margin-top: 8px; }
+.imp-topo { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 24px 0 16px; }
+.imp-bruto {
+  background: #0f1114; border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  font: 400 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #9aa0a9;
+  white-space: pre-wrap; max-height: 320px; overflow: auto; margin-top: 14px;
+}

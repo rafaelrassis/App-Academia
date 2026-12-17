@@ -23,6 +23,7 @@ const grupos = [
     itens: [
       { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100, vivo: true },
       { id: "f-prog", titulo: "Programação por horário", src: "/painel/programacao", w: 1440, h: 1000, vivo: true },
+      { id: "f-imp", titulo: "Importar treino de PDF", src: "/painel/importar", w: 1440, h: 1000, vivo: true },
       { id: "p-blocos", titulo: "Editor de blocos e modalidades", src: "/telas/Blocos.html", w: 1440, h: 1370 },
       { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
