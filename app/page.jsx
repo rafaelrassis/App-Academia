@@ -5,18 +5,11 @@ import Icone from "./icone";
 
 const grupos = [
   {
-    nome: "Protótipo funcional",
-    nota: "Rodam de verdade, com cronômetro e cache",
-    itens: [
-      { id: "f-tv", titulo: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080 },
-      { id: "f-foco", titulo: "TV · Modo foco", src: "/tv/foco", w: 1920, h: 1080 },
-      { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100 },
-    ],
-  },
-  {
     nome: "Telas da TV",
-    nota: "Desenhos de referência",
+    nota: "Desenhos e telas que rodam",
     itens: [
+      { id: "f-tv", titulo: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080, vivo: true },
+      { id: "f-foco", titulo: "TV · Modo foco", src: "/tv/foco", w: 1920, h: 1080, vivo: true },
       { id: "t-main", titulo: "Treino do dia", src: "/telas/Main.html", w: 1920, h: 1080 },
       { id: "t-foco", titulo: "Modo foco", src: "/telas/Foco.html", w: 1920, h: 1080 },
       { id: "t-larg", titulo: "Contagem de largada", src: "/telas/Largada.html", w: 1920, h: 1080 },
@@ -26,9 +19,10 @@ const grupos = [
   },
   {
     nome: "Painel do professor",
-    nota: "Desenhos de referência",
+    nota: "Onde o treino é montado e publicado",
     itens: [
-      { id: "p-painel", titulo: "Painel (primeira versão)", src: "/telas/Painel.html", w: 1440, h: 800 },
+      { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100, vivo: true },
+      { id: "f-prog", titulo: "Programação por horário", src: "/painel/programacao", w: 1440, h: 1000, vivo: true },
       { id: "p-blocos", titulo: "Editor de blocos e modalidades", src: "/telas/Blocos.html", w: 1440, h: 1370 },
       { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
@@ -89,6 +83,7 @@ export default function Home() {
                 onClick={() => setAtivo(t.id)}
               >
                 {t.titulo}
+                {t.vivo && <span className="proto-vivo">no ar</span>}
               </button>
             ))}
           </div>
@@ -101,6 +96,7 @@ export default function Home() {
             <h1 className="proto-h1">{tela.titulo}</h1>
             <div className="proto-dim">
               {tela.w} × {tela.h} · {Math.round(escala * 100)}%
+              {tela.vivo ? " · tela que funciona" : " · desenho de referência"}
             </div>
           </div>
           <div className="proto-acoes">
