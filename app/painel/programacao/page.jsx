@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
 import { Personalizacao, useMovivel } from "../../personalizacao";
 
+// As classes abaixo são só a cor de cada bloco, não o tipo de conteúdo.
 const TIPOS = {
-  T: { nome: "Treino do dia", classe: "cel-treino" },
-  P: { nome: "Propaganda", classe: "cel-prop" },
-  M: { nome: "Misto", classe: "cel-misto" },
+  T: { nome: "CrossFit", classe: "cel-treino" },
+  P: { nome: "Hyrox", classe: "cel-prop" },
+  M: { nome: "Propaganda", classe: "cel-misto" },
   "-": { nome: "Vazio", classe: "cel-off" },
 };
 const ORDEM = ["T", "P", "M", "-"];
@@ -250,9 +251,9 @@ function Tela() {
             </div>
 
             <div className="legenda">
-              <span><span className="sw cel-treino" />Treino do dia</span>
-              <span><span className="sw cel-prop" />Propaganda</span>
-              <span><span className="sw cel-misto" />Misto, intercalado</span>
+              <span><span className="sw cel-treino" />CrossFit</span>
+              <span><span className="sw cel-prop" />Hyrox</span>
+              <span><span className="sw cel-misto" />Propaganda</span>
               <span><span className="sw cel-off" />Vazio · usa o conteúdo padrão</span>
             </div>
           </section>
