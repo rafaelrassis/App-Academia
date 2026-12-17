@@ -11,7 +11,6 @@ const grupos = [
       { id: "f-tv", titulo: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080 },
       { id: "f-foco", titulo: "TV · Modo foco", src: "/tv/foco", w: 1920, h: 1080 },
       { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100 },
-      { id: "f-prog", titulo: "Programação por horário", src: "/painel/programacao", w: 1440, h: 900 },
     ],
   },
   {
@@ -31,7 +30,6 @@ const grupos = [
     itens: [
       { id: "p-painel", titulo: "Painel (primeira versão)", src: "/telas/Painel.html", w: 1440, h: 800 },
       { id: "p-blocos", titulo: "Editor de blocos e modalidades", src: "/telas/Blocos.html", w: 1440, h: 1370 },
-      { id: "p-prog", titulo: "Programação por horário", src: "/telas/Programacao.html", w: 1440, h: 920 },
       { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
   },

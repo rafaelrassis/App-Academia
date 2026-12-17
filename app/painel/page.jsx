@@ -39,8 +39,12 @@ function Tela() {
       setDecorrido(0);
       return;
     }
-    const calcula = () => setDecorrido(Math.floor((Date.now() - new Date(rodando.inicioEm).getTime()) / 1000));
+    const calcula = () => {
+      const agora = rodando.pausadoEm ? new Date(rodando.pausadoEm).getTime() : Date.now();
+      setDecorrido(Math.floor((agora - new Date(rodando.inicioEm).getTime()) / 1000));
+    };
     calcula();
+    if (rodando.pausadoEm) return;
     const t = setInterval(calcula, 1000);
     return () => clearInterval(t);
   }, [rodando]);
@@ -92,6 +96,26 @@ function Tela() {
   function pararBloco() {
     gravarAtivo(null);
     setRodando(null);
+  }
+
+  // Pausa: congela o cronômetro. Ao retomar, o início anda para a frente
+  // pelo tempo que ficou parado, então o tempo decorrido continua de onde parou.
+  function alternaPausa() {
+    if (!rodando) return;
+    if (rodando.pausadoEm) {
+      const parado = Date.now() - new Date(rodando.pausadoEm).getTime();
+      const estado = {
+        ...rodando,
+        pausadoEm: null,
+        inicioEm: new Date(new Date(rodando.inicioEm).getTime() + parado).toISOString(),
+      };
+      gravarAtivo(estado);
+      setRodando(estado);
+    } else {
+      const estado = { ...rodando, pausadoEm: new Date().toISOString() };
+      gravarAtivo(estado);
+      setRodando(estado);
+    }
   }
 
   const salvaBloco = (bloco) =>
@@ -147,13 +171,20 @@ function Tela() {
           <div className="rodando-aviso">
             <b>No ar: {rodando.nome}</b>
             <span>
-              {decorrido < 0
+              {rodando.pausadoEm
+                ? `pausado em ${mm}:${ss} · a TV mostra o tempo congelado`
+                : decorrido < 0
                 ? `largada em ${Math.ceil(-decorrido)}s · a TV está na contagem`
                 : `rodando há ${mm}:${ss} · a TV está exibindo este bloco`}
             </span>
-            <button type="button" className="btn-stop" onClick={pararBloco} style={{ marginLeft: "auto" }}>
-              Encerrar e voltar à visão geral
-            </button>
+            <div style={{ display: "flex", gap: 10, marginLeft: "auto", flexWrap: "wrap" }}>
+              <button type="button" className="btn-stop" onClick={alternaPausa}>
+                {rodando.pausadoEm ? "Retomar treino" : "Pausar treino"}
+              </button>
+              <button type="button" className="btn-encerrar" onClick={pararBloco}>
+                Encerrar treino
+              </button>
+            </div>
           </div>
         )}
 
@@ -230,7 +261,12 @@ function Tela() {
                       />
                     </label>
                     {noAr ? (
-                      <button type="button" className="btn-stop" onClick={pararBloco}>Parar</button>
+                      <>
+                        <button type="button" className="btn-stop" onClick={alternaPausa}>
+                          {rodando && rodando.pausadoEm ? "Retomar" : "Pausar"}
+                        </button>
+                        <button type="button" className="btn-encerrar" onClick={pararBloco}>Encerrar</button>
+                      </>
                     ) : (
                       <button type="button" className="btn-start" onClick={() => iniciaBloco(b)}>
                         ▶ Iniciar na TV

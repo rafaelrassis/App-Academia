@@ -4,7 +4,6 @@ import Icone from "../icone";
 export default function Nav({ atual }) {
   const itens = [
     { href: "/painel", nome: "Treinos" },
-    { href: "/painel/programacao", nome: "Programação" },
     { href: "/tv", nome: "Telas e TVs" },
   ];
   return (

@@ -67,8 +67,12 @@ function Tela() {
       setSegundos(0);
       return;
     }
-    const calcula = () => setSegundos((Date.now() - new Date(ativo.inicioEm).getTime()) / 1000);
+    const calcula = () => {
+      const agora = ativo.pausadoEm ? new Date(ativo.pausadoEm).getTime() : Date.now();
+      setSegundos((agora - new Date(ativo.inicioEm).getTime()) / 1000);
+    };
     calcula();
+    if (ativo.pausadoEm) return;
     const t = setInterval(calcula, 250);
     return () => clearInterval(t);
   }, [ativo]);
@@ -84,6 +88,7 @@ function Tela() {
   const largadaTotal = (ativo && ativo.largadaSeg) || 0;
   const vai = bloco && segundos >= 0 && segundos < 1.2;
 
+  const pausado = !!(ativo && ativo.pausadoEm);
   const regressivo = bloco && bloco.minutos > 0;
   const restante = regressivo ? bloco.minutos * 60 - segundos : 0;
   const acabou = regressivo && restante <= 0;
@@ -119,10 +124,10 @@ function Tela() {
 
   // Acabou o tempo do bloco: mostra o aviso por 5s e volta aos blocos.
   useEffect(() => {
-    if (!acabou) return;
+    if (!acabou || pausado) return;
     const t = setTimeout(() => gravarAtivo(null), 5000);
     return () => clearTimeout(t);
-  }, [acabou]);
+  }, [acabou, pausado]);
 
   const botaoSom = !somOk && (
     <button type="button" className="som-btn" onClick={() => { const ok = destravar(); setSomOk(ok); if (ok) bip({ freq: 990, dur: 0.14 }); }}>
@@ -222,9 +227,15 @@ function Tela() {
             </div>
           </div>
 
-          <div className={"crono" + (acabou ? " neutro" : "")} {...mCrono.props} style={mCrono.style}>
+          <div className={"crono" + (acabou || pausado ? " neutro" : "")} {...mCrono.props} style={mCrono.style}>
             <div className="crono-k">
-              {acabou ? "Tempo encerrado · voltando aos blocos" : regressivo ? "Tempo restante" : "Tempo decorrido"}
+              {pausado
+                ? "Treino pausado"
+                : acabou
+                ? "Tempo encerrado · voltando aos blocos"
+                : regressivo
+                ? "Tempo restante"
+                : "Tempo decorrido"}
             </div>
             <div className="crono-v">{relogio(regressivo ? restante : segundos)}</div>
           </div>
