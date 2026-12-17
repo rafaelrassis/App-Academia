@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
+import Protegido from "../../protegido";
 import { PADRAO, CORES, PALETA_FUNDO, POSICOES_RELOGIO, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
 
 const TELAS = [
@@ -32,7 +33,7 @@ const PARTES = [
 let seqL = 0;
 const novoIdL = () => `lay-${Date.now().toString(36)}-${seqL++}`;
 
-export default function Layout() {
+function TelaLayout() {
   const [cfg, setCfg] = useState(PADRAO);
   const [tela, setTela] = useState(TELAS[0]);
   const [larg, setLarg] = useState(900);
@@ -387,5 +388,13 @@ export default function Layout() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Layout() {
+  return (
+    <Protegido>
+      <TelaLayout />
+    </Protegido>
   );
 }

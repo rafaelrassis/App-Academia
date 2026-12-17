@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
+import Protegido from "../../protegido";
 import { Personalizacao, useMovivel } from "../../personalizacao";
 import {
   TIPOS, ORDEM, DIAS, PADRAO_GRADE, emMin, emHora, noAr,
@@ -326,8 +327,10 @@ function Tela() {
 
 export default function Programacao() {
   return (
+    <Protegido>
     <Personalizacao telaId="programacao">
       <Tela />
     </Personalizacao>
+    </Protegido>
   );
 }

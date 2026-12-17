@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
+import Protegido from "../../protegido";
 import { Personalizacao } from "../../personalizacao";
 import { lePdf, interpreta } from "../../../lib/lepdf";
 import { lerImportado, gravarImportado } from "../../../lib/importado";
@@ -284,8 +285,10 @@ function Tela() {
 
 export default function Importar() {
   return (
+    <Protegido>
     <Personalizacao telaId="importar">
       <Tela />
     </Personalizacao>
+    </Protegido>
   );
 }

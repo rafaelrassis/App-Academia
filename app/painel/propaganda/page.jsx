@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
+import Protegido from "../../protegido";
 import { Personalizacao } from "../../personalizacao";
 import { lerPropaganda, gravarPropaganda, assinarPropaganda } from "../../../lib/propaganda";
 
@@ -296,8 +297,10 @@ function Tela() {
 
 export default function Propaganda() {
   return (
+    <Protegido>
     <Personalizacao telaId="propaganda">
       <Tela />
     </Personalizacao>
+    </Protegido>
   );
 }

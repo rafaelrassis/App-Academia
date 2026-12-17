@@ -522,3 +522,39 @@ a { color: inherit; }
   width: 100%; height: 96px; border-radius: 10px; background-size: cover; background-position: center;
   border: 1px solid var(--line);
 }
+
+/* ---------- Entrada e páginas iniciais ---------- */
+.entrar { max-width: 760px; margin: 0 auto; padding: 72px 24px; }
+.entrar-marca { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; }
+.entrar-h1 { margin: 0; font-family: var(--cond); font-size: 40px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
+.entrar-sub { font-size: 16px; color: var(--muted-2); line-height: 1.6; margin: 10px 0 28px; }
+.entrar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.entrar-card {
+  display: block; text-align: left; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; padding: 24px; cursor: pointer; color: var(--text);
+}
+.entrar-card:hover { border-color: var(--accent); }
+.entrar-ico { display: flex; width: 54px; height: 54px; border-radius: 14px; background: var(--surface-2); color: var(--accent); align-items: center; justify-content: center; margin-bottom: 16px; }
+.entrar-card b { display: block; font-size: 20px; font-weight: 600; }
+.entrar-card > span { display: block; font-size: 14px; color: var(--muted-2); margin-top: 6px; line-height: 1.5; }
+.entrar-card em { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-top: 14px; }
+.entrar-pin { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.entrar-erro { flex: 1 1 100%; font-size: 13px; color: #ffc247; }
+.entrar-nota { font-size: 13px; color: var(--muted-2); line-height: 1.6; margin-top: 30px; }
+
+.inicio { max-width: 1000px; margin: 0 auto; padding: 28px 24px 60px; }
+.inicio-topo { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding-bottom: 28px; }
+.inicio-perfil { display: flex; align-items: center; gap: 12px; }
+.inicio-perfil .btn { text-decoration: none; }
+.inicio-h1 { margin: 0; font-family: var(--cond); font-size: 38px; font-weight: 700; text-transform: uppercase; }
+.inicio-sub { font-size: 15px; color: var(--muted-2); margin: 8px 0 26px; }
+.inicio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.inicio-card { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; color: var(--text); }
+.inicio-card:hover { border-color: var(--accent); }
+.inicio-card b { display: block; font-size: 17px; font-weight: 600; }
+.inicio-card span { display: block; font-size: 14px; color: var(--muted-2); margin-top: 6px; line-height: 1.5; }
+
+.bloqueio { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 40px 24px; }
+.bloqueio h1 { margin: 6px 0 0; font-family: var(--cond); font-size: 32px; font-weight: 700; text-transform: uppercase; }
+.bloqueio p { margin: 0; font-size: 15px; color: var(--muted-2); max-width: 44ch; line-height: 1.6; }
+.bloqueio .btn { text-decoration: none; margin-top: 4px; }

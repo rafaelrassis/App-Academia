@@ -19,6 +19,15 @@ const grupos = [
     ],
   },
   {
+    nome: "Entrada",
+    nota: "Perfis e liberação de acesso",
+    itens: [
+      { id: "f-entrar", titulo: "Escolher perfil", src: "/entrar", w: 1440, h: 900, vivo: true },
+      { id: "f-prof", titulo: "Início · Professor", src: "/professor", w: 1440, h: 900, vivo: true },
+      { id: "f-ger", titulo: "Início · Gerenciamento", src: "/gerenciamento", w: 1440, h: 900, vivo: true },
+    ],
+  },
+  {
     nome: "Painel do professor",
     nota: "Onde o treino é montado e publicado",
     itens: [
