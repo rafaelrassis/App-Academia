@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
-import { PADRAO, CORES, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
+import { PADRAO, CORES, FUNDOS, POSICOES_RELOGIO, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
 
 const TELAS = [
   { id: "tv", nome: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080 },
@@ -25,15 +25,18 @@ const CRONOS = [
 
 const PARTES = [
   ["marca", "Logo e nome da academia"],
-  ["relogio", "Relógio e data"],
   ["recado", "Faixa de recado"],
   ["obs", "Observações do treino"],
 ];
+
+let seqL = 0;
+const novoIdL = () => `lay-${Date.now().toString(36)}-${seqL++}`;
 
 export default function Layout() {
   const [cfg, setCfg] = useState(PADRAO);
   const [tela, setTela] = useState(TELAS[0]);
   const [larg, setLarg] = useState(900);
+  const [nome, setNome] = useState("");
   const palco = useRef(null);
 
   useEffect(() => {
@@ -59,8 +62,34 @@ export default function Layout() {
     muda({ mostrar: { ...cfg.mostrar, [chave]: valor } });
   }
 
+  function salvaLayout() {
+    const limpo = nome.trim();
+    if (!limpo) return;
+    const { layouts, ...resto } = cfg;
+    const novo = {
+      ...cfg,
+      modo: "livre",
+      layouts: [...(layouts || []), { id: novoIdL(), nome: limpo, em: new Date().toISOString(), cfg: { ...resto, modo: "livre" } }],
+    };
+    setCfg(novo);
+    gravarConfig(novo);
+    setNome("");
+  }
+
+  function aplicaLayout(l) {
+    const novo = { ...l.cfg, layouts: cfg.layouts, pos: cfg.pos };
+    setCfg(novo);
+    gravarConfig(novo);
+  }
+
+  function apagaLayout(id) {
+    const novo = { ...cfg, layouts: (cfg.layouts || []).filter((l) => l.id !== id) };
+    setCfg(novo);
+    gravarConfig(novo);
+  }
+
   function voltaPadrao() {
-    const novo = { ...PADRAO, pos: cfg.pos };
+    const novo = { ...PADRAO, pos: cfg.pos, layouts: cfg.layouts || [] };
     setCfg(novo);
     gravarConfig(novo);
   }
@@ -109,7 +138,10 @@ export default function Layout() {
             <div className="lay-palco" ref={palco}>
               <div className="lay-moldura" style={{ height: Math.round(tela.h * escala) }}>
                 <iframe
-                  key={tela.id + cfg.modo + cfg.cor + cfg.zoom + cfg.colunas + cfg.cronometro + JSON.stringify(cfg.mostrar)}
+                  key={
+                    tela.id + cfg.modo + cfg.cor + cfg.zoom + cfg.colunas + cfg.cronometro +
+                    cfg.fundo + cfg.relogioPos + JSON.stringify(cfg.mostrar)
+                  }
                   src={tela.src}
                   title={`Prévia de ${tela.nome}`}
                   style={{ width: tela.w, height: tela.h, transform: `scale(${escala})`, transformOrigin: "top left" }}
@@ -150,6 +182,39 @@ export default function Layout() {
                 aria-label="Tamanho geral"
                 onChange={(e) => muda({ zoom: Number(e.target.value) })}
               />
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 10 }}>Fundo das telas</div>
+              <div className="lay-fundos">
+                {FUNDOS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={"lay-fundo" + (cfg.fundo === f.id && personalizado ? " on" : "")}
+                    onClick={() => muda({ fundo: f.id })}
+                  >
+                    <span style={{ background: f.amostra }} />
+                    {f.nome}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 12 }}>Data e hora</div>
+              {POSICOES_RELOGIO.map((o) => (
+                <label className="opt" key={o.v} style={{ alignItems: "center" }}>
+                  <input
+                    type="radio"
+                    name="rel"
+                    checked={(cfg.relogioPos || "sup-dir") === o.v}
+                    onChange={() => muda({ relogioPos: o.v, mostrar: { ...cfg.mostrar, relogio: o.v !== "oculto" } })}
+                    style={{ accentColor: "#ff5c1a" }}
+                  />
+                  <span><b style={{ fontWeight: 500 }}>{o.nome}</b></span>
+                </label>
+              ))}
             </div>
 
             <div className="painel">
@@ -197,6 +262,45 @@ export default function Layout() {
                   <span><b style={{ fontWeight: 500 }}>{nome}</b></span>
                 </label>
               ))}
+            </div>
+
+            <div className="painel">
+              <div className="k" style={{ display: "block", paddingBottom: 10 }}>Salvar este layout</div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <label style={{ flex: "1 1 150px", minWidth: 0 }}>
+                  <span className="sr">Nome do layout</span>
+                  <input
+                    className="fld"
+                    value={nome}
+                    placeholder="Ex.: TV da musculação"
+                    onChange={(e) => setNome(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && salvaLayout()}
+                  />
+                </label>
+                <button type="button" className="btn btn-primary" onClick={salvaLayout} disabled={!nome.trim()}>
+                  Salvar
+                </button>
+              </div>
+
+              {(cfg.layouts || []).length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  {cfg.layouts.map((l) => (
+                    <div className="salvos-item" key={l.id}>
+                      <div>
+                        <b>{l.nome}</b>
+                        <em>
+                          {(FUNDOS.find((f) => f.id === l.cfg.fundo) || FUNDOS[0]).nome} ·{" "}
+                          {l.cfg.colunas} col · {Math.round((l.cfg.zoom || 1) * 100)}%
+                        </em>
+                      </div>
+                      <span style={{ display: "flex", gap: 8 }}>
+                        <button type="button" className="btn-ins" onClick={() => aplicaLayout(l)}>Aplicar</button>
+                        <button type="button" className="rm" aria-label={`Apagar o layout ${l.nome}`} onClick={() => apagaLayout(l.id)}>×</button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div style={{ background: "rgba(255,92,26,0.1)", border: "1px solid rgba(255,92,26,0.3)", borderRadius: 18, padding: 20 }}>

@@ -11,9 +11,53 @@ export const PADRAO = {
   zoom: 1,
   colunas: 3,
   cronometro: "lado",
+  fundo: "grafite",
+  relogioPos: "sup-dir",
   mostrar: { marca: true, relogio: true, recado: true, obs: true },
   pos: {},
+  layouts: [],
 };
+
+export const FUNDOS = [
+  {
+    id: "grafite", nome: "Grafite", amostra: "#0c0d10",
+    vars: { "--bg": "#0c0d10", "--surface": "#15171c", "--surface-2": "#1c1f25",
+            "--text": "#f5f6f7", "--muted": "#9aa0a9", "--muted-2": "#8a8f98",
+            "--line": "rgba(255,255,255,0.08)" },
+  },
+  {
+    id: "preto", nome: "Preto puro", amostra: "#000000",
+    vars: { "--bg": "#000000", "--surface": "#0d0d0d", "--surface-2": "#151515",
+            "--text": "#ffffff", "--muted": "#a3a3a3", "--muted-2": "#8f8f8f",
+            "--line": "rgba(255,255,255,0.1)" },
+  },
+  {
+    id: "carvao", nome: "Carvão", amostra: "#1e2127",
+    vars: { "--bg": "#16181d", "--surface": "#1e2127", "--surface-2": "#262a32",
+            "--text": "#f3f4f6", "--muted": "#a6acb6", "--muted-2": "#949aa4",
+            "--line": "rgba(255,255,255,0.1)" },
+  },
+  {
+    id: "marinho", nome: "Marinho", amostra: "#111a2e",
+    vars: { "--bg": "#0a1020", "--surface": "#111a2e", "--surface-2": "#182338",
+            "--text": "#f1f4fa", "--muted": "#a2abbd", "--muted-2": "#919cb0",
+            "--line": "rgba(255,255,255,0.1)" },
+  },
+  {
+    id: "claro", nome: "Claro", amostra: "#f0f1f3",
+    vars: { "--bg": "#f3f4f6", "--surface": "#ffffff", "--surface-2": "#eceef1",
+            "--text": "#14161a", "--muted": "#52585f", "--muted-2": "#5e646c",
+            "--line": "rgba(0,0,0,0.12)" },
+  },
+];
+
+export const POSICOES_RELOGIO = [
+  { v: "sup-dir", nome: "Canto superior direito" },
+  { v: "sup-esq", nome: "Canto superior esquerdo" },
+  { v: "inf-dir", nome: "Canto inferior direito" },
+  { v: "inf-esq", nome: "Canto inferior esquerdo" },
+  { v: "oculto", nome: "Não mostrar" },
+];
 export const CORES = ["#ff5c1a", "#3b82f6", "#22c55e", "#a855f7", "#eab308", "#f43f5e"];
 const CORESL = CORES;
 
@@ -22,7 +66,12 @@ export function lerConfig() {
     const bruto = localStorage.getItem(CHAVE);
     if (!bruto) return PADRAO;
     const v = JSON.parse(bruto);
-    return { ...PADRAO, ...v, mostrar: { ...PADRAO.mostrar, ...(v.mostrar || {}) } };
+    return {
+      ...PADRAO,
+      ...v,
+      mostrar: { ...PADRAO.mostrar, ...(v.mostrar || {}) },
+      layouts: v.layouts || [],
+    };
   } catch (e) {
     return PADRAO;
   }
@@ -89,11 +138,14 @@ export function Personalizacao({ telaId, children }) {
     gravarConfig(novo);
   }, []);
 
-  // cor e tamanho valem para a página inteira
+  // cor, fundo e tamanho valem para a página inteira
   useEffect(() => {
     const raiz = document.documentElement;
-    raiz.style.setProperty("--accent", cfg.modo === "livre" ? cfg.cor : "#ff5c1a");
-    document.body.style.zoom = cfg.modo === "livre" ? String(cfg.zoom) : "1";
+    const v = aplicada(cfg);
+    raiz.style.setProperty("--accent", v.cor);
+    const f = FUNDOS.find((x) => x.id === v.fundo) || FUNDOS[0];
+    Object.keys(f.vars).forEach((k) => raiz.style.setProperty(k, f.vars[k]));
+    document.body.style.zoom = String(v.zoom);
   }, [cfg]);
 
   useEffect(() => {

@@ -463,3 +463,20 @@ a { color: inherit; }
 .crono-cheio .rodando-nome { font-size: 6vw; }
 .nav-grupo { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .nav-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); padding: 0 14px 8px; }
+
+/* ---------- Fundos e relógio posicionado ---------- */
+.lay-fundos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.lay-fundo {
+  display: flex; align-items: center; gap: 8px; background: transparent; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 9px 10px;
+  color: var(--muted); font: 600 13px Inter, sans-serif; text-align: left;
+}
+.lay-fundo span { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2); flex: none; }
+.lay-fundo.on { border-color: var(--accent); color: var(--accent); }
+.tv { position: relative; }
+.tv-relogio { position: absolute; z-index: 5; }
+.tv-relogio.sup-dir { top: 2.9vh; right: 2.9vw; text-align: right; }
+.tv-relogio.sup-esq { top: 2.9vh; left: 2.9vw; text-align: left; }
+.tv-relogio.inf-dir { bottom: 2.9vh; right: 2.9vw; text-align: right; }
+.tv-relogio.inf-esq { bottom: 2.9vh; left: 2.9vw; text-align: left; }
+.tv-relogio.inf-dir .tv-data, .tv-relogio.inf-esq .tv-data { text-align: inherit; }

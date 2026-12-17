@@ -174,6 +174,8 @@ function Tela() {
 
   const { visual } = useConfig();
   const ver = visual.mostrar;
+  const posRelogio = visual.relogioPos || "sup-dir";
+  const mostraRelogio = ver.relogio && posRelogio !== "oculto";
 
   const mHeader = useMovivel("header");
   const mTitulo = useMovivel("titulo");
@@ -201,13 +203,20 @@ function Tela() {
       ) : (
         <span />
       )}
-      {ver.relogio && (
+      {mostraRelogio && posRelogio === "sup-dir" && (
         <div>
           <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
           <div className="tv-data">{agora ? data(agora) : ""}</div>
         </div>
       )}
     </header>
+  );
+
+  const relogioSolto = mostraRelogio && posRelogio !== "sup-dir" && (
+    <div className={"tv-relogio " + posRelogio}>
+      <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
+      <div className="tv-data">{agora ? data(agora) : ""}</div>
+    </div>
   );
 
   const rodape = !ver.recado ? null : (
@@ -278,6 +287,7 @@ function Tela() {
           )}
         </div>
         {rodape}
+        {relogioSolto}
         {selo}
         {botaoSom}
       </div>
@@ -326,6 +336,7 @@ function Tela() {
           )}
         </div>
         {rodape}
+        {relogioSolto}
         {selo}
         {botaoSom}
       </div>
@@ -377,6 +388,7 @@ function Tela() {
       </div>
 
       {rodape}
+      {relogioSolto}
       {selo}
       {botaoSom}
     </div>
