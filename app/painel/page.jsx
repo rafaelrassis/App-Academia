@@ -1,30 +1,126 @@
-import Nav from "./nav";
-import { treinos } from "../../lib/data";
+"use client";
 
-const treino = treinos[1];
+import { useState } from "react";
+import Nav from "./nav";
+import { modalidades as iniciais, formatos } from "../../lib/data";
+
+let seq = 0;
+const novoId = (p) => `${p}-${Date.now().toString(36)}-${seq++}`;
 
 export default function Painel() {
+  const [dados, setDados] = useState(iniciais);
+  const [ativa, setAtiva] = useState(iniciais[0].id);
+
+  const mod = dados.find((m) => m.id === ativa) || dados[0];
+  const treino = mod.treino;
+
+  function alteraTreino(fn) {
+    setDados((ds) =>
+      ds.map((m) => (m.id === mod.id ? { ...m, treino: fn(m.treino) } : m))
+    );
+  }
+
+  function alteraBloco(blocoId, fn) {
+    alteraTreino((t) => ({
+      ...t,
+      blocos: t.blocos.map((b) => (b.id === blocoId ? fn(b) : b)),
+    }));
+  }
+
+  const addBloco = () =>
+    alteraTreino((t) => ({
+      ...t,
+      blocos: [
+        ...t.blocos,
+        { id: novoId("b"), nome: "Novo bloco", formato: "Séries", itens: [{ id: novoId("i"), nome: "", prescricao: "" }] },
+      ],
+    }));
+
+  const removeBloco = (id) =>
+    alteraTreino((t) => ({ ...t, blocos: t.blocos.filter((b) => b.id !== id) }));
+
+  const addItem = (blocoId) =>
+    alteraBloco(blocoId, (b) => ({
+      ...b,
+      itens: [...b.itens, { id: novoId("i"), nome: "", prescricao: "" }],
+    }));
+
+  const removeItem = (blocoId, itemId) =>
+    alteraBloco(blocoId, (b) => ({ ...b, itens: b.itens.filter((i) => i.id !== itemId) }));
+
+  const editaItem = (blocoId, itemId, campo, valor) =>
+    alteraBloco(blocoId, (b) => ({
+      ...b,
+      itens: b.itens.map((i) => (i.id === itemId ? { ...i, [campo]: valor } : i)),
+    }));
+
+  const addModalidade = () => {
+    const id = novoId("mod");
+    setDados((ds) => [
+      ...ds,
+      {
+        id,
+        nome: "Nova modalidade",
+        treino: {
+          nome: "Novo treino",
+          duracao: "—",
+          obs: "",
+          blocos: [{ id: novoId("b"), nome: "Bloco 1", formato: "Séries", itens: [{ id: novoId("i"), nome: "", prescricao: "" }] }],
+        },
+      },
+    ]);
+    setAtiva(id);
+  };
+
+  const renomeiaModalidade = (nome) =>
+    setDados((ds) => ds.map((m) => (m.id === mod.id ? { ...m, nome } : m)));
+
+  const totalEx = treino.blocos.reduce((n, b) => n + b.itens.length, 0);
+
   return (
     <div className="app">
       <Nav atual="/painel" />
       <main className="main">
+        <div className="abas-painel" role="tablist" aria-label="Modalidades">
+          {dados.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={m.id === mod.id}
+              className={"aba-p" + (m.id === mod.id ? " on" : "")}
+              onClick={() => setAtiva(m.id)}
+            >
+              {m.nome}
+            </button>
+          ))}
+          <button type="button" className="btn-min" onClick={addModalidade}>
+            + Modalidade
+          </button>
+        </div>
+
         <div className="topbar">
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <h1 className="h1">
-                Treino {treino.letra} · {treino.grupo}
-              </h1>
-              <span
-                style={{
-                  fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em",
-                  color: "#ffc247", border: "1px solid rgba(255,194,71,0.4)", borderRadius: 999, padding: "4px 10px",
-                }}
-              >
-                Rascunho
-              </span>
-            </div>
-            <div className="sub">
-              Editado agora · {treino.exercicios.length} exercícios · ~{treino.duracao}
+          <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+            <label>
+              <span className="sr">Nome da modalidade</span>
+              <input
+                className="bloco-nome cond"
+                style={{ fontSize: 15, letterSpacing: "0.08em", color: "#ff5c1a" }}
+                value={mod.nome}
+                onChange={(e) => renomeiaModalidade(e.target.value)}
+              />
+            </label>
+            <label>
+              <span className="sr">Nome do treino</span>
+              <input
+                className="bloco-nome cond"
+                style={{ fontSize: 30, fontWeight: 700, width: "100%" }}
+                value={treino.nome}
+                onChange={(e) => alteraTreino((t) => ({ ...t, nome: e.target.value }))}
+              />
+            </label>
+            <div className="sub" style={{ paddingLeft: 8 }}>
+              {treino.blocos.length} blocos · {totalEx} exercícios · {treino.duracao}
             </div>
           </div>
           <div style={{ display: "flex", gap: 12 }}>
@@ -34,35 +130,85 @@ export default function Painel() {
         </div>
 
         <div className="cols">
-          <section className="painel col-main">
-            <div className="linha linha-head k">
-              <span>#</span><span>Exercício</span><span>Séries</span><span>Reps</span><span>Descanso</span><span />
-            </div>
-            {treino.exercicios.map((e, i) => (
-              <div className="linha" key={e.nome}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#777c85" }}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <label>
-                  <span className="sr">Exercício {i + 1}</span>
-                  <input className="fld" type="text" defaultValue={e.nome} />
-                </label>
-                <label>
-                  <span className="sr">Séries do exercício {i + 1}</span>
-                  <input className="fld" type="text" defaultValue={e.series} />
-                </label>
-                <label>
-                  <span className="sr">Repetições do exercício {i + 1}</span>
-                  <input className="fld" type="text" defaultValue={e.reps} />
-                </label>
-                <label>
-                  <span className="sr">Descanso do exercício {i + 1}</span>
-                  <input className="fld" type="text" defaultValue={e.descanso} />
-                </label>
-                <button type="button" className="rm" aria-label={`Remover exercício ${i + 1}`}>×</button>
+          <section className="col-main">
+            {treino.blocos.map((b, bi) => (
+              <div className="bloco" key={b.id}>
+                <div className="bloco-head">
+                  <span className="item-n">{String(bi + 1).padStart(2, "0")}</span>
+                  <label style={{ flex: "1 1 200px", minWidth: 0 }}>
+                    <span className="sr">Nome do bloco {bi + 1}</span>
+                    <input
+                      className="bloco-nome"
+                      style={{ width: "100%" }}
+                      value={b.nome}
+                      onChange={(e) => alteraBloco(b.id, (x) => ({ ...x, nome: e.target.value }))}
+                    />
+                  </label>
+                  <label>
+                    <span className="sr">Formato do bloco {bi + 1}</span>
+                    <select
+                      className="fld bloco-fmt"
+                      value={formatos.includes(b.formato) ? b.formato : "Tempo livre"}
+                      onChange={(e) => alteraBloco(b.id, (x) => ({ ...x, formato: e.target.value }))}
+                    >
+                      {formatos.map((f) => (
+                        <option key={f} value={f}>{f}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="rm"
+                    aria-label={`Remover bloco ${b.nome}`}
+                    onClick={() => removeBloco(b.id)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                {b.itens.map((it, ii) => (
+                  <div className="item" key={it.id}>
+                    <span className="item-n">{String(ii + 1).padStart(2, "0")}</span>
+                    <label>
+                      <span className="sr">Exercício {ii + 1} do bloco {b.nome}</span>
+                      <input
+                        className="fld"
+                        value={it.nome}
+                        placeholder="Nome do exercício"
+                        onChange={(e) => editaItem(b.id, it.id, "nome", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      <span className="sr">Prescrição do exercício {ii + 1}</span>
+                      <input
+                        className="fld"
+                        value={it.prescricao}
+                        placeholder="4 × 10 · 90s"
+                        onChange={(e) => editaItem(b.id, it.id, "prescricao", e.target.value)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="rm"
+                      aria-label={`Remover exercício ${ii + 1} do bloco ${b.nome}`}
+                      onClick={() => removeItem(b.id, it.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+
+                <div className="acoes">
+                  <button type="button" className="btn-min" onClick={() => addItem(b.id)}>
+                    + Exercício neste bloco
+                  </button>
+                </div>
               </div>
             ))}
-            <button type="button" className="add">+ Adicionar exercício</button>
+
+            <button type="button" className="add btn-bloco" onClick={addBloco}>
+              + Novo bloco
+            </button>
           </section>
 
           <aside className="col-side">
@@ -94,25 +240,31 @@ export default function Painel() {
               <div className="k" style={{ paddingBottom: 14, display: "block" }}>Modo de exibição</div>
               <label className="opt">
                 <input type="radio" name="modo" defaultChecked style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
-                <span><b>Lista de treinos</b><span>A, B e C lado a lado na tela</span></span>
+                <span><b>Blocos lado a lado</b><span>Todos os blocos do treino na mesma tela</span></span>
+              </label>
+              <label className="opt">
+                <input type="radio" name="modo" style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
+                <span><b>Um bloco por vez</b><span>Rodízio entre os blocos a cada 20s</span></span>
               </label>
               <label className="opt">
                 <input type="radio" name="modo" style={{ marginTop: 3, accentColor: "#ff5c1a" }} />
                 <span><b>Modo foco</b><span>Um exercício por vez, com cronômetro</span></span>
               </label>
-              <label style={{ display: "block", fontSize: 13, color: "#8a8f98", marginTop: 12 }}>
-                Trocar de tela a cada
-                <input className="fld" type="text" defaultValue="20 segundos" style={{ marginTop: 6 }} />
-              </label>
             </div>
 
             <div className="painel">
               <label style={{ display: "block" }}>
-                <span className="k">Recado na TV</span>
-                <input className="fld" type="text" defaultValue="Devolva as anilhas no suporte." style={{ marginTop: 10 }} />
+                <span className="k">Observação do treino</span>
+                <input
+                  className="fld"
+                  style={{ marginTop: 10 }}
+                  value={treino.obs}
+                  placeholder="Aparece no rodapé do último bloco"
+                  onChange={(e) => alteraTreino((t) => ({ ...t, obs: e.target.value }))}
+                />
               </label>
               <div style={{ fontSize: 13, color: "#8a8f98", marginTop: 10, lineHeight: 1.5 }}>
-                Aparece na faixa inferior de todas as telas ativas.
+                Protótipo: as alterações vivem só nesta aba do navegador.
               </div>
             </div>
           </aside>

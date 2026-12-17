@@ -2,22 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Icone from "../icone";
-import { academia, treinos } from "../../lib/data";
+import { academia, modalidades } from "../../lib/data";
 
 const CHAVE = "treino-na-tv:cache";
+const ATIVA = "musculacao";
 
-function formataHora(d) {
-  return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-}
-
-function formataData(d) {
-  return d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-}
+const hora = (d) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const data = (d) => d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
 export default function TelaTV() {
   const [agora, setAgora] = useState(null);
   const [online, setOnline] = useState(true);
   const [salvoEm, setSalvoEm] = useState(null);
+
+  const modalidade = modalidades.find((m) => m.id === ATIVA) || modalidades[0];
+  const treino = modalidade.treino;
 
   useEffect(() => {
     setAgora(new Date());
@@ -28,9 +27,7 @@ export default function TelaTV() {
   // Cache local: o conteúdo fica no aparelho, a tela nunca fica preta.
   useEffect(() => {
     try {
-      const bruto = localStorage.getItem(CHAVE);
-      if (bruto) setSalvoEm(JSON.parse(bruto).salvoEm);
-      const pacote = { salvoEm: new Date().toISOString(), treinos, academia };
+      const pacote = { salvoEm: new Date().toISOString(), modalidades, academia };
       localStorage.setItem(CHAVE, JSON.stringify(pacote));
       setSalvoEm(pacote.salvoEm);
     } catch (e) {
@@ -62,34 +59,43 @@ export default function TelaTV() {
           </div>
         </div>
         <div>
-          <div className="tv-hora">{agora ? formataHora(agora) : "--:--"}</div>
-          <div className="tv-data">{agora ? formataData(agora) : ""}</div>
+          <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
+          <div className="tv-data">{agora ? data(agora) : ""}</div>
         </div>
       </header>
 
+      <div className="abas" role="list" aria-label="Modalidades">
+        {modalidades.map((m) => (
+          <span className={"aba" + (m.id === modalidade.id ? " on" : "")} role="listitem" key={m.id}>
+            {m.nome}
+          </span>
+        ))}
+      </div>
+
+      <div className="tv-treino">
+        <h2>{treino.nome}</h2>
+        <span>
+          {treino.blocos.length} blocos · {treino.duracao}
+        </span>
+      </div>
+
       <div className="tv-grid">
-        {treinos.map((t) => (
-          <section className="card-treino" key={t.letra}>
-            <div className="card-head">
-              <div className="badge-letra">{t.letra}</div>
-              <div>
-                <div className="card-grupo">{t.grupo}</div>
-                <div className="card-meta">
-                  {t.exercicios.length} exercícios · {t.duracao}
-                </div>
-              </div>
+        {treino.blocos.map((b) => (
+          <section className="bloco-tv" key={b.id}>
+            <div className="bloco-tv-head">
+              <div className="bloco-tv-nome">{b.nome}</div>
+              <div className="bloco-tv-fmt">{b.formato}</div>
             </div>
-            {t.exercicios.map((e, i) => (
-              <div className="ex" key={e.nome}>
+            {b.itens.map((e, i) => (
+              <div className="ex" key={e.id}>
                 <span className="ex-n">{String(i + 1).padStart(2, "0")}</span>
                 <span className="ex-nome">{e.nome}</span>
-                <span className="ex-serie">
-                  {e.series} × {e.reps}
-                </span>
-                <span className="ex-desc">{e.descanso}</span>
+                <span className="ex-serie">{e.prescricao}</span>
               </div>
             ))}
-            <div className="card-obs">{t.obs}</div>
+            {b.id === treino.blocos[treino.blocos.length - 1].id && (
+              <div className="card-obs">{treino.obs}</div>
+            )}
           </section>
         ))}
       </div>
@@ -97,14 +103,13 @@ export default function TelaTV() {
       <footer className="tv-recado">
         <span className="tag-recado">Recado</span>
         <span className="recado-txt">{academia.recado}</span>
-        <span className="recado-hora">Atualizado às {agora ? formataHora(agora) : "--:--"}</span>
+        <span className="recado-hora">Atualizado às {agora ? hora(agora) : "--:--"}</span>
       </footer>
 
       {!online && (
         <div className="offline-selo">
           <span className="ponto" />
-          Offline · exibindo o conteúdo salvo
-          {salvoEm ? ` às ${formataHora(new Date(salvoEm))}` : ""}
+          Offline · exibindo o conteúdo salvo{salvoEm ? ` às ${hora(new Date(salvoEm))}` : ""}
         </div>
       )}
     </div>
