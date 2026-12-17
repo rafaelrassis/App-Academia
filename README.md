@@ -1,0 +1,26 @@
+# Treino na TV · App Academia
+
+Protótipo navegável: o professor monta o treino no painel e publica nas TVs da academia.
+
+## Telas
+
+| Rota | O que é |
+| --- | --- |
+| `/` | Índice do protótipo |
+| `/tv` | TV · treino do dia (A, B e C) com cache local e selo de offline |
+| `/tv/foco` | TV · modo foco, um exercício por vez com cronômetro |
+| `/painel` | Painel do professor: monta o treino e envia para as telas |
+| `/painel/programacao` | Programação por horário da semana por TV |
+
+## Rodar
+
+```bash
+npm install
+npm run dev
+```
+
+## Notas de implementação
+
+- **Cache offline**: `/tv` grava o conteúdo em `localStorage` e mostra um selo discreto quando `navigator.onLine` é falso. Na versão real isso vira um Service Worker com revalidação por ETag.
+- **Programação por horário**: a grade define o que cada TV exibe por faixa; fora da programação há um conteúdo padrão.
+- **TV antiga**: o alvo é o navegador da smart TV. Evitar APIs recentes e manter fallback de polling.
