@@ -1,7 +1,13 @@
+"use client";
+
 import Nav from "../nav";
 import { grade } from "../../../lib/data";
+import { Personalizacao, useMovivel } from "../../personalizacao";
 
-export default function Programacao() {
+function Tela() {
+  const mGrade = useMovivel("grade");
+  const mLado = useMovivel("lateral");
+
   return (
     <div className="app">
       <Nav atual="/painel/programacao" />
@@ -18,7 +24,7 @@ export default function Programacao() {
         </div>
 
         <div className="cols">
-          <section className="painel col-main">
+          <section className="painel col-main" {...mGrade.props} style={mGrade.style}>
             <div className="scroll">
               <div>
                 <div className="grade-row">
@@ -50,7 +56,7 @@ export default function Programacao() {
             </div>
           </section>
 
-          <aside className="col-side">
+          <aside className="col-side" {...mLado.props} style={mLado.style}>
             <div className="painel">
               <div className="k">Bloco selecionado</div>
               <div className="cond" style={{ fontSize: 30, fontWeight: 700, margin: "8px 0 2px" }}>18:00 — 22:00</div>
@@ -99,5 +105,13 @@ export default function Programacao() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Programacao() {
+  return (
+    <Personalizacao telaId="programacao">
+      <Tela />
+    </Personalizacao>
   );
 }

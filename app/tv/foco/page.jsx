@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { modalidades } from "../../../lib/data";
+import { Personalizacao, useMovivel } from "../../personalizacao";
 
 const treino = modalidades[0].treino;
 const BLOCO = 1;
 const ITEM = 1;
 const DESCANSO = 90;
 
-export default function TelaFoco() {
+function Tela() {
   const [resta, setResta] = useState(DESCANSO);
 
   useEffect(() => {
@@ -16,6 +17,10 @@ export default function TelaFoco() {
     const t = setInterval(() => setResta((v) => (v <= 0 ? DESCANSO : v - 1)), 1000);
     return () => clearInterval(t);
   }, []);
+
+  const mEsq = useMovivel("coluna-esquerda");
+  const mTimer = useMovivel("timer");
+  const mProx = useMovivel("proximos");
 
   const bloco = treino.blocos[BLOCO];
   const atual = bloco.itens[ITEM];
@@ -38,7 +43,7 @@ export default function TelaFoco() {
       </header>
 
       <div className="foco-grid">
-        <div className="foco-col">
+        <div className="foco-col" {...mEsq.props} style={mEsq.style}>
           <div className="foco-titulo">
             <span className="foco-n">{String(ITEM + 1).padStart(2, "0")}</span>
             <h1 className="foco-h1">{atual.nome}</h1>
@@ -65,14 +70,14 @@ export default function TelaFoco() {
         </div>
 
         <div className="foco-col">
-          <div className="timer">
+          <div className="timer" {...mTimer.props} style={mTimer.style}>
             <div className="timer-k">Descanso</div>
             <div className="timer-v">
               {mm}:{ss}
             </div>
             <div className="timer-s">entre as séries</div>
           </div>
-          <div className="proximos">
+          <div className="proximos" {...mProx.props} style={mProx.style}>
             <div className="proximos-k">A seguir neste bloco</div>
             {proximos.map((e, i) => (
               <div className="prox" key={e.id}>
@@ -86,5 +91,13 @@ export default function TelaFoco() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TelaFoco() {
+  return (
+    <Personalizacao telaId="foco">
+      <Tela />
+    </Personalizacao>
   );
 }

@@ -5,6 +5,8 @@ import Icone from "../icone";
 import { academia, modalidades } from "../../lib/data";
 import { lerAtivo, assinar } from "../../lib/estado";
 import { destravar, pronto, bip } from "../../lib/som";
+import { Personalizacao, useMovivel } from "../personalizacao";
+import { gravarAtivo } from "../../lib/estado";
 
 const CHAVE = "treino-na-tv:cache";
 const PADRAO = "musculacao";
@@ -17,7 +19,7 @@ const relogio = (s) => {
   return `${m}:${String(v % 60).padStart(2, "0")}`;
 };
 
-export default function TelaTV() {
+function Tela() {
   const [agora, setAgora] = useState(null);
   const [online, setOnline] = useState(true);
   const [salvoEm, setSalvoEm] = useState(null);
@@ -115,6 +117,13 @@ export default function TelaTV() {
     setSomOk(pronto());
   }, []);
 
+  // Acabou o tempo do bloco: mostra o aviso por 5s e volta aos blocos.
+  useEffect(() => {
+    if (!acabou) return;
+    const t = setTimeout(() => gravarAtivo(null), 5000);
+    return () => clearTimeout(t);
+  }, [acabou]);
+
   const botaoSom = !somOk && (
     <button type="button" className="som-btn" onClick={() => { const ok = destravar(); setSomOk(ok); if (ok) bip({ freq: 990, dur: 0.14 }); }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -125,8 +134,17 @@ export default function TelaTV() {
     </button>
   );
 
+  const mHeader = useMovivel("header");
+  const mTitulo = useMovivel("titulo");
+  const mGrid = useMovivel("grid");
+  const mRecado = useMovivel("recado");
+  const mBloco = useMovivel("blocoNome");
+  const mCrono = useMovivel("crono");
+  const mItens = useMovivel("itens");
+  const mLargada = useMovivel("largada");
+
   const cabecalho = (
-    <header className="tv-head">
+    <header className="tv-head" {...mHeader.props} style={mHeader.style}>
       <div className="tv-brand">
         <div className="tv-logo">
           <Icone size={28} />
@@ -146,7 +164,7 @@ export default function TelaTV() {
   );
 
   const rodape = (
-    <footer className="tv-recado">
+    <footer className="tv-recado" {...mRecado.props} style={mRecado.style}>
       <span className="tag-recado">Recado</span>
       <span className="recado-txt">{academia.recado}</span>
       <span className="recado-hora">Atualizado às {agora ? hora(agora) : "--:--"}</span>
@@ -166,7 +184,7 @@ export default function TelaTV() {
     return (
       <div className="tv">
         {cabecalho}
-        <div className="largada">
+        <div className="largada" {...mLargada.props} style={mLargada.style}>
           <div className="largada-k">
             {bloco.nome} · {bloco.formato}
           </div>
@@ -194,7 +212,7 @@ export default function TelaTV() {
       <div className="tv">
         {cabecalho}
         <div className="rodando">
-          <div className="rodando-head">
+          <div className="rodando-head" {...mBloco.props} style={mBloco.style}>
             <h1 className="rodando-nome">{bloco.nome}</h1>
             <div style={{ display: "flex", alignItems: "center", gap: "1.2vw" }}>
               <span style={{ fontSize: "1.3vw", fontWeight: 600, color: "#8a8f98" }}>
@@ -204,14 +222,14 @@ export default function TelaTV() {
             </div>
           </div>
 
-          <div className={"crono" + (acabou ? " neutro" : "")}>
+          <div className={"crono" + (acabou ? " neutro" : "")} {...mCrono.props} style={mCrono.style}>
             <div className="crono-k">
-              {acabou ? "Tempo encerrado" : regressivo ? "Tempo restante" : "Tempo decorrido"}
+              {acabou ? "Tempo encerrado · voltando aos blocos" : regressivo ? "Tempo restante" : "Tempo decorrido"}
             </div>
             <div className="crono-v">{relogio(regressivo ? restante : segundos)}</div>
           </div>
 
-          <div className="rodando-itens">
+          <div className="rodando-itens" {...mItens.props} style={mItens.style}>
             {bloco.itens.map((e) => (
               <div className="rodando-item" key={e.id}>
                 <b>{e.nome}</b>
@@ -232,22 +250,15 @@ export default function TelaTV() {
     <div className="tv">
       {cabecalho}
 
-      <div className="abas" role="list" aria-label="Modalidades">
-        {modalidades.map((m) => (
-          <span className={"aba" + (m.id === modalidade.id ? " on" : "")} role="listitem" key={m.id}>
-            {m.nome}
-          </span>
-        ))}
-      </div>
-
-      <div className="tv-treino">
+      <div className="tv-treino" {...mTitulo.props} style={mTitulo.style}>
+        <span className="tv-modalidade">{modalidade.nome}</span>
         <h2>{treino.nome}</h2>
         <span>
           {treino.blocos.length} blocos · {treino.duracao} · aguardando o professor iniciar
         </span>
       </div>
 
-      <div className="tv-grid">
+      <div className="tv-grid" {...mGrid.props} style={mGrid.style}>
         {treino.blocos.map((b, bi) => (
           <section className="bloco-tv" key={b.id}>
             <div className="bloco-tv-head">
@@ -270,5 +281,13 @@ export default function TelaTV() {
       {selo}
       {botaoSom}
     </div>
+  );
+}
+
+export default function TelaTV() {
+  return (
+    <Personalizacao telaId="tv">
+      <Tela />
+    </Personalizacao>
   );
 }

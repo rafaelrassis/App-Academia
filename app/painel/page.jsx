@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Nav from "./nav";
 import { modalidades as iniciais, blocosSalvos as salvosIniciais, formatos } from "../../lib/data";
 import { lerAtivo, gravarAtivo, assinar } from "../../lib/estado";
+import { Personalizacao, useMovivel } from "../personalizacao";
 
 let seq = 0;
 const novoId = (p) => `${p}-${Date.now().toString(36)}-${seq++}`;
@@ -13,13 +14,17 @@ const clonaBloco = (b) => ({
   itens: b.itens.map((i) => ({ ...i, id: novoId("i") })),
 });
 
-export default function Painel() {
+function Tela() {
   const [dados, setDados] = useState(iniciais);
   const [salvos, setSalvos] = useState(salvosIniciais);
   const [ativaId, setAtivaId] = useState(iniciais[0].id);
   const [rodando, setRodando] = useState(null);
   const [largada, setLargada] = useState(10);
   const [decorrido, setDecorrido] = useState(0);
+
+  const mAbas = useMovivel("abas");
+  const mLista = useMovivel("lista");
+  const mLado = useMovivel("lateral");
 
   const mod = dados.find((m) => m.id === ativaId) || dados[0];
   const treino = mod.treino;
@@ -122,7 +127,7 @@ export default function Painel() {
     <div className="app">
       <Nav atual="/painel" />
       <main className="main">
-        <div className="abas-painel" role="tablist" aria-label="Modalidades">
+        <div className="abas-painel" role="tablist" aria-label="Modalidades" {...mAbas.props} style={mAbas.style}>
           {dados.map((m) => (
             <button
               key={m.id}
@@ -185,7 +190,7 @@ export default function Painel() {
         </div>
 
         <div className="cols">
-          <section className="col-main">
+          <section className="col-main" {...mLista.props} style={mLista.style}>
             {treino.blocos.map((b, bi) => {
               const noAr = rodando && rodando.blocoId === b.id;
               return (
@@ -288,7 +293,7 @@ export default function Painel() {
             <button type="button" className="add btn-bloco" onClick={addBloco}>+ Novo bloco</button>
           </section>
 
-          <aside className="col-side">
+          <aside className="col-side" {...mLado.props} style={mLado.style}>
             <div className="painel">
               <div className="k" style={{ display: "block", paddingBottom: 6 }}>Blocos salvos</div>
               {salvos.map((s) => (
@@ -350,5 +355,13 @@ export default function Painel() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Painel() {
+  return (
+    <Personalizacao telaId="painel">
+      <Tela />
+    </Personalizacao>
   );
 }
