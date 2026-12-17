@@ -10,6 +10,7 @@ const grupos = [
     itens: [
       { id: "f-tv", titulo: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080, vivo: true },
       { id: "f-foco", titulo: "TV · Modo foco", src: "/tv/foco", w: 1920, h: 1080, vivo: true },
+      { id: "f-pubtv", titulo: "TV · Só propaganda", src: "/tv/propaganda", w: 1920, h: 1080, vivo: true },
       { id: "t-main", titulo: "Treino do dia", src: "/telas/Main.html", w: 1920, h: 1080 },
       { id: "t-foco", titulo: "Modo foco", src: "/telas/Foco.html", w: 1920, h: 1080 },
       { id: "t-larg", titulo: "Contagem de largada", src: "/telas/Largada.html", w: 1920, h: 1080 },
@@ -24,7 +25,7 @@ const grupos = [
       { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100, vivo: true },
       { id: "f-prog", titulo: "Programação por horário", src: "/painel/programacao", w: 1440, h: 1000, vivo: true },
       { id: "f-imp", titulo: "Importar treino de PDF", src: "/painel/importar", w: 1440, h: 1000, vivo: true },
-      { id: "p-blocos", titulo: "Editor de blocos e modalidades", src: "/telas/Blocos.html", w: 1440, h: 1370 },
+      { id: "f-pub", titulo: "Propaganda", src: "/painel/propaganda", w: 1440, h: 1100, vivo: true },
       { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
   },

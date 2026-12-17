@@ -397,3 +397,43 @@ a { color: inherit; }
   font: 400 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #9aa0a9;
   white-space: pre-wrap; max-height: 320px; overflow: auto; margin-top: 14px;
 }
+
+/* ---------- Propaganda: painel ---------- */
+.pub { padding: 0; overflow: hidden; }
+.pub-off { opacity: 0.55; }
+.pub-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px; }
+.pub-mini {
+  width: 76px; height: 44px; border-radius: 8px; overflow: hidden; display: flex;
+  align-items: center; justify-content: center; flex: none; color: #0c0d10;
+  font: 700 10px Inter, sans-serif; text-align: center; padding: 4px; box-sizing: border-box;
+}
+.pub-mini img { width: 100%; height: 100%; object-fit: cover; }
+.pub-ativo { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #c9cdd3; white-space: nowrap; }
+.pub-ativo input { width: 17px; height: 17px; accent-color: var(--accent); }
+.pub-ordem { display: flex; gap: 4px; }
+.pub-ordem button {
+  width: 28px; height: 28px; border-radius: 7px; background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); cursor: pointer; font-size: 13px;
+}
+.pub-ordem button:hover { color: var(--accent); border-color: var(--accent); }
+.pub-corpo {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;
+  padding: 0 16px 16px; border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 14px;
+}
+.pub-corpo .k { display: block; margin-bottom: 6px; }
+
+/* ---------- Propaganda: TV ---------- */
+.pub-tv { padding: 0; }
+.pub-palco { position: relative; width: 100%; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pub-img { width: 100%; height: 100%; object-fit: contain; }
+.pub-cartaz { text-align: center; color: #0c0d10; padding: 6vh 8vw; }
+.pub-cartaz h1 { margin: 0; font-family: var(--cond); font-size: 11vw; font-weight: 700; text-transform: uppercase; line-height: 0.95; }
+.pub-cartaz p { margin: 2.5vh 0 0; font-size: 3vw; font-weight: 600; }
+.pub-rodape { position: absolute; left: 3vw; bottom: 4vh; display: flex; align-items: center; gap: 1.6vw; }
+.pub-marca { display: flex; align-items: center; gap: 0.8vw; background: #fff; color: #0c0d10; border-radius: 999px; padding: 0.9vh 1.4vw; font-family: var(--cond); font-size: 1.6vw; font-weight: 700; text-transform: uppercase; }
+.pub-anunciante { color: rgba(12, 13, 16, 0.75); font-size: 1.3vw; font-weight: 600; }
+.pub-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 0.8vh; background: rgba(0, 0, 0, 0.25); }
+.pub-barra i { display: block; height: 100%; background: rgba(255, 255, 255, 0.85); }
+.pub-vazio { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--muted-2); }
+.pub-vazio b { font-size: 2vw; color: var(--text); }
+.pub-vazio span { font-size: 1.2vw; }
