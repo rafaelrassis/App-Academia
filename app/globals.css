@@ -487,3 +487,16 @@ a { color: inherit; }
 .marca-topo:hover { color: var(--text); }
 .marca-topo .side-logo { width: 28px; height: 28px; border-radius: 8px; }
 .marca-topo .cond { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
+
+/* ---------- Monitor das telas ---------- */
+.mon-k { font-family: var(--cond); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-2); margin: 0 0 14px; }
+.mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
+.mon-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.mon-vis { position: relative; width: 100%; background: #000; overflow: hidden; }
+.mon-vis iframe { border: 0; display: block; }
+.mon-capa { position: absolute; inset: 0; }
+.mon-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.mon-pe b { display: flex; align-items: center; font-size: 15px; font-weight: 600; }
+.mon-pe span { display: block; font-size: 13px; color: var(--muted-2); margin-top: 3px; }
+.mon-pe .btn { text-decoration: none; }
+@media (max-width: 560px) { .mon-grid { grid-template-columns: 1fr; } }

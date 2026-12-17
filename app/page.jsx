@@ -23,6 +23,7 @@ const grupos = [
     nota: "Onde o treino é montado e publicado",
     itens: [
       { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100, vivo: true },
+      { id: "f-mon", titulo: "Telas da TV ao vivo", src: "/painel/telas", w: 1440, h: 1200, vivo: true },
     ],
   },
   {

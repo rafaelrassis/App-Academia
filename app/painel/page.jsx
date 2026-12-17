@@ -235,6 +235,7 @@ function Tela() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 12 }}>
+            <Link className="btn" href="/painel/telas">Ver as telas</Link>
             <a className="btn" href="/tv" target="_blank" rel="noreferrer">Abrir a TV</a>
             <button type="button" className="btn btn-primary">Enviar para a TV</button>
           </div>
