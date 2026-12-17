@@ -23,7 +23,6 @@ const grupos = [
     nota: "Onde o treino é montado e publicado",
     itens: [
       { id: "f-painel", titulo: "Painel do professor", src: "/painel", w: 1440, h: 1100, vivo: true },
-      { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
   },
   {
@@ -34,6 +33,7 @@ const grupos = [
       { id: "f-pub", titulo: "Propaganda", src: "/painel/propaganda", w: 1440, h: 1100, vivo: true },
       { id: "f-imp", titulo: "Importar treino de PDF", src: "/painel/importar", w: 1440, h: 1000, vivo: true },
       { id: "f-lay", titulo: "Layout das telas", src: "/painel/layout", w: 1440, h: 1200, vivo: true },
+      { id: "p-tvs", titulo: "Telas e TVs", src: "/telas/TelasTVs.html", w: 1440, h: 660 },
     ],
   },
   {
