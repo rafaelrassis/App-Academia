@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Nav from "./nav";
+import Link from "next/link";
+import Icone from "../icone";
 import { modalidades as iniciais, blocosSalvos as salvosIniciais, formatos } from "../../lib/data";
 import { lerAtivo, gravarAtivo, assinar } from "../../lib/estado";
 import { lerImportado, assinarImportado } from "../../lib/importado";
@@ -160,9 +161,15 @@ function Tela() {
   const ss = String(positivo % 60).padStart(2, "0");
 
   return (
-    <div className="app">
-      <Nav atual="/painel" />
+    <div className="app sem-menu">
       <main className="main">
+        <Link href="/" className="marca-topo">
+          <span className="side-logo">
+            <Icone size={18} />
+          </span>
+          <span className="cond">Treino na TV</span>
+        </Link>
+
         <div className="abas-painel" role="tablist" aria-label="Modalidades" {...mAbas.props} style={mAbas.style}>
           {dados.map((m) => (
             <button

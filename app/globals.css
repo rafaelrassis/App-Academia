@@ -480,3 +480,10 @@ a { color: inherit; }
 .tv-relogio.inf-dir { bottom: 2.9vh; right: 2.9vw; text-align: right; }
 .tv-relogio.inf-esq { bottom: 2.9vh; left: 2.9vw; text-align: left; }
 .tv-relogio.inf-dir .tv-data, .tv-relogio.inf-esq .tv-data { text-align: inherit; }
+
+/* ---------- Painel sem menu lateral ---------- */
+.sem-menu .main { max-width: 1400px; margin: 0 auto; width: 100%; padding-top: 20px; }
+.marca-topo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted-2); padding-bottom: 18px; }
+.marca-topo:hover { color: var(--text); }
+.marca-topo .side-logo { width: 28px; height: 28px; border-radius: 8px; }
+.marca-topo .cond { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
