@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Nav from "../nav";
-import { PADRAO, CORES, FUNDOS, POSICOES_RELOGIO, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
+import { PADRAO, CORES, PALETA_FUNDO, POSICOES_RELOGIO, lerConfig, gravarConfig, assinarConfig } from "../../personalizacao";
 
 const TELAS = [
   { id: "tv", nome: "TV · Treino do dia", src: "/tv", w: 1920, h: 1080 },
@@ -37,6 +37,8 @@ export default function Layout() {
   const [tela, setTela] = useState(TELAS[0]);
   const [larg, setLarg] = useState(900);
   const [nome, setNome] = useState("");
+  const [avisoImg, setAvisoImg] = useState("");
+  const campoImg = useRef(null);
   const palco = useRef(null);
 
   useEffect(() => {
@@ -60,6 +62,24 @@ export default function Layout() {
 
   function mudaParte(chave, valor) {
     muda({ mostrar: { ...cfg.mostrar, [chave]: valor } });
+  }
+
+  function recebeFundo(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) {
+      setAvisoImg("Escolha uma imagem (JPG, PNG ou WebP).");
+      return;
+    }
+    if (f.size > 900 * 1024) {
+      setAvisoImg(`A imagem tem ${(f.size / 1024 / 1024).toFixed(1)} MB. No protótipo o limite é 0,9 MB.`);
+      return;
+    }
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      setAvisoImg("");
+      muda({ fundoImg: leitor.result, fundoArquivo: f.name });
+    };
+    leitor.readAsDataURL(f);
   }
 
   function salvaLayout() {
@@ -140,7 +160,8 @@ export default function Layout() {
                 <iframe
                   key={
                     tela.id + cfg.modo + cfg.cor + cfg.zoom + cfg.colunas + cfg.cronometro +
-                    cfg.fundo + cfg.relogioPos + JSON.stringify(cfg.mostrar)
+                    cfg.fundoCor + (cfg.fundoImg ? "img" + cfg.fundoVeu : "") + cfg.relogioPos +
+                    JSON.stringify(cfg.mostrar)
                   }
                   src={tela.src}
                   title={`Prévia de ${tela.nome}`}
@@ -186,19 +207,72 @@ export default function Layout() {
 
             <div className="painel">
               <div className="k" style={{ display: "block", paddingBottom: 10 }}>Fundo das telas</div>
-              <div className="lay-fundos">
-                {FUNDOS.map((f) => (
+
+              <div className="lay-carrossel" role="group" aria-label="Cores de fundo">
+                {PALETA_FUNDO.map((c) => (
                   <button
-                    key={f.id}
+                    key={c}
                     type="button"
-                    className={"lay-fundo" + (cfg.fundo === f.id && personalizado ? " on" : "")}
-                    onClick={() => muda({ fundo: f.id })}
-                  >
-                    <span style={{ background: f.amostra }} />
-                    {f.nome}
-                  </button>
+                    aria-label={`Fundo ${c}`}
+                    className={"lay-amostra" + (cfg.fundoCor === c && personalizado && !cfg.fundoImg ? " on" : "")}
+                    style={{ background: c }}
+                    onClick={() => muda({ fundoCor: c, fundoImg: null })}
+                  />
                 ))}
               </div>
+
+              <div className="lay-cor-livre">
+                <label>
+                  <span className="sr">Escolher uma cor exata</span>
+                  <input
+                    type="color"
+                    value={cfg.fundoCor || "#0c0d10"}
+                    onChange={(e) => muda({ fundoCor: e.target.value, fundoImg: null })}
+                  />
+                </label>
+                <span>{(cfg.fundoCor || "#0c0d10").toUpperCase()}</span>
+              </div>
+
+              <div className="k" style={{ display: "block", marginTop: 18, paddingBottom: 8 }}>Imagem de fundo</div>
+              {cfg.fundoImg ? (
+                <>
+                  <div className="lay-img-previa" style={{ backgroundImage: `url(${cfg.fundoImg})` }} />
+                  <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                    <button type="button" className="btn-min" onClick={() => campoImg.current.click()}>Trocar imagem</button>
+                    <button type="button" className="btn-min" onClick={() => muda({ fundoImg: null })}>Remover</button>
+                  </div>
+                  <div className="k" style={{ display: "block", marginTop: 16 }}>
+                    Escurecer a imagem: {Math.round((cfg.fundoVeu ?? 0.45) * 100)}%
+                  </div>
+                  <input
+                    className="cfg-range"
+                    type="range"
+                    min="0"
+                    max="0.85"
+                    step="0.05"
+                    value={cfg.fundoVeu ?? 0.45}
+                    aria-label="Escurecer a imagem de fundo"
+                    onChange={(e) => muda({ fundoVeu: Number(e.target.value) })}
+                  />
+                  <div style={{ fontSize: 12, color: "#8a8f98", lineHeight: 1.45, marginTop: 6 }}>
+                    Sem escurecer, o texto da TV some sobre a foto.
+                  </div>
+                </>
+              ) : (
+                <button type="button" className="add" onClick={() => campoImg.current.click()}>
+                  + Importar imagem
+                </button>
+              )}
+              <input
+                ref={campoImg}
+                type="file"
+                accept="image/*"
+                className="sr"
+                onChange={(e) => recebeFundo(e.target.files && e.target.files[0])}
+              />
+              {avisoImg && (
+                <div style={{ fontSize: 13, color: "#ffc247", marginTop: 10, lineHeight: 1.45 }}>{avisoImg}</div>
+              )}
             </div>
 
             <div className="painel">
@@ -289,7 +363,7 @@ export default function Layout() {
                       <div>
                         <b>{l.nome}</b>
                         <em>
-                          {(FUNDOS.find((f) => f.id === l.cfg.fundo) || FUNDOS[0]).nome} ·{" "}
+                          {l.cfg.fundoImg ? "fundo com imagem" : (l.cfg.fundoCor || "#0c0d10").toUpperCase()} ·{" "}
                           {l.cfg.colunas} col · {Math.round((l.cfg.zoom || 1) * 100)}%
                         </em>
                       </div>

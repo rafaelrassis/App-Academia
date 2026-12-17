@@ -12,6 +12,9 @@ export const PADRAO = {
   colunas: 3,
   cronometro: "lado",
   fundo: "grafite",
+  fundoCor: "#0c0d10",
+  fundoImg: null,
+  fundoVeu: 0.45,
   relogioPos: "sup-dir",
   mostrar: { marca: true, relogio: true, recado: true, obs: true },
   pos: {},
@@ -50,6 +53,60 @@ export const FUNDOS = [
             "--line": "rgba(0,0,0,0.12)" },
   },
 ];
+
+// Paleta larga do carrossel: neutros e matizes em três claridades.
+function hsl(h, s, l) {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    const v = l / 100 - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+    return Math.round(255 * v).toString(16).padStart(2, "0");
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+export const PALETA_FUNDO = (() => {
+  const cores = ["#000000", "#0c0d10", "#16181d", "#1e2127", "#2a2d33", "#3a3f47", "#f3f4f6", "#ffffff"];
+  [7, 13, 22].forEach((l) => {
+    for (let h = 0; h < 360; h += 15) cores.push(hsl(h, 42, l));
+  });
+  return cores;
+})();
+
+function paraRgb(hex) {
+  const v = String(hex || "#000000").replace("#", "");
+  const n = v.length === 3 ? v.split("").map((c) => c + c).join("") : v;
+  return [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) || 0);
+}
+const canal = (c) => {
+  const v = c / 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+};
+function mistura(hex, alvo, p) {
+  const a = paraRgb(hex);
+  const b = paraRgb(alvo);
+  return (
+    "#" +
+    a.map((v, i) => Math.round(v + (b[i] - v) * p).toString(16).padStart(2, "0")).join("")
+  );
+}
+
+// A partir da cor de fundo, deriva cartões, texto e linhas com contraste.
+export function varsDoFundo(hex) {
+  const [r, g, b] = paraRgb(hex);
+  const lum = 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+  const claro = lum > 0.32;
+  const alvo = claro ? "#000000" : "#ffffff";
+  return {
+    "--bg": hex,
+    "--surface": mistura(hex, alvo, claro ? 0.05 : 0.07),
+    "--surface-2": mistura(hex, alvo, claro ? 0.1 : 0.13),
+    "--text": claro ? "#14161a" : "#f5f6f7",
+    "--muted": claro ? "#4b5157" : "#9aa0a9",
+    "--muted-2": claro ? "#565c63" : "#8a8f98",
+    "--line": claro ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.1)",
+  };
+}
 
 export const POSICOES_RELOGIO = [
   { v: "sup-dir", nome: "Canto superior direito" },
@@ -143,8 +200,17 @@ export function Personalizacao({ telaId, children }) {
     const raiz = document.documentElement;
     const v = aplicada(cfg);
     raiz.style.setProperty("--accent", v.cor);
-    const f = FUNDOS.find((x) => x.id === v.fundo) || FUNDOS[0];
-    Object.keys(f.vars).forEach((k) => raiz.style.setProperty(k, f.vars[k]));
+    const vars = varsDoFundo(v.fundoCor || "#0c0d10");
+    Object.keys(vars).forEach((k) => raiz.style.setProperty(k, vars[k]));
+    if (v.fundoImg) {
+      const veu = typeof v.fundoVeu === "number" ? v.fundoVeu : 0.45;
+      document.body.style.backgroundImage = `linear-gradient(rgba(0,0,0,${veu}), rgba(0,0,0,${veu})), url(${v.fundoImg})`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+      document.body.style.backgroundAttachment = "fixed";
+    } else {
+      document.body.style.backgroundImage = "";
+    }
     document.body.style.zoom = String(v.zoom);
   }, [cfg]);
 
