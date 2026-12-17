@@ -3,20 +3,25 @@
 import { useEffect, useState } from "react";
 import Icone from "../icone";
 import { academia, modalidades } from "../../lib/data";
+import { lerAtivo, assinar } from "../../lib/estado";
 
 const CHAVE = "treino-na-tv:cache";
-const ATIVA = "musculacao";
+const PADRAO = "musculacao";
 
 const hora = (d) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const data = (d) => d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const relogio = (s) => {
+  const v = Math.max(0, Math.floor(s));
+  const m = String(Math.floor(v / 60)).padStart(2, "0");
+  return `${m}:${String(v % 60).padStart(2, "0")}`;
+};
 
 export default function TelaTV() {
   const [agora, setAgora] = useState(null);
   const [online, setOnline] = useState(true);
   const [salvoEm, setSalvoEm] = useState(null);
-
-  const modalidade = modalidades.find((m) => m.id === ATIVA) || modalidades[0];
-  const treino = modalidade.treino;
+  const [ativo, setAtivo] = useState(null);
+  const [segundos, setSegundos] = useState(0);
 
   useEffect(() => {
     setAgora(new Date());
@@ -24,7 +29,6 @@ export default function TelaTV() {
     return () => clearInterval(t);
   }, []);
 
-  // Cache local: o conteúdo fica no aparelho, a tela nunca fica preta.
   useEffect(() => {
     try {
       const pacote = { salvoEm: new Date().toISOString(), modalidades, academia };
@@ -46,23 +50,111 @@ export default function TelaTV() {
     };
   }, []);
 
-  return (
-    <div className="tv">
-      <header className="tv-head">
-        <div className="tv-brand">
-          <div className="tv-logo">
-            <Icone size={28} />
-          </div>
-          <div>
-            <div className="tv-nome">{academia.nome}</div>
-            <div className="tv-sub">Treinos publicados pelo professor</div>
-          </div>
+  // O painel manda o bloco que está rodando.
+  useEffect(() => {
+    setAtivo(lerAtivo());
+    return assinar(setAtivo);
+  }, []);
+
+  // Cronômetro do bloco em execução.
+  useEffect(() => {
+    if (!ativo || !ativo.inicioEm) {
+      setSegundos(0);
+      return;
+    }
+    const calcula = () => setSegundos((Date.now() - new Date(ativo.inicioEm).getTime()) / 1000);
+    calcula();
+    const t = setInterval(calcula, 1000);
+    return () => clearInterval(t);
+  }, [ativo]);
+
+  const modalidade =
+    modalidades.find((m) => m.id === (ativo ? ativo.modalidadeId : PADRAO)) || modalidades[0];
+  const treino = modalidade.treino;
+  const bloco = ativo ? treino.blocos.find((b) => b.id === ativo.blocoId) : null;
+
+  const regressivo = bloco && bloco.minutos > 0;
+  const restante = regressivo ? bloco.minutos * 60 - segundos : 0;
+  const acabou = regressivo && restante <= 0;
+
+  const cabecalho = (
+    <header className="tv-head">
+      <div className="tv-brand">
+        <div className="tv-logo">
+          <Icone size={28} />
         </div>
         <div>
-          <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
-          <div className="tv-data">{agora ? data(agora) : ""}</div>
+          <div className="tv-nome">{academia.nome}</div>
+          <div className="tv-sub">
+            {bloco ? `${modalidade.nome} · ${treino.nome}` : "Treinos publicados pelo professor"}
+          </div>
         </div>
-      </header>
+      </div>
+      <div>
+        <div className="tv-hora">{agora ? hora(agora) : "--:--"}</div>
+        <div className="tv-data">{agora ? data(agora) : ""}</div>
+      </div>
+    </header>
+  );
+
+  const rodape = (
+    <footer className="tv-recado">
+      <span className="tag-recado">Recado</span>
+      <span className="recado-txt">{academia.recado}</span>
+      <span className="recado-hora">Atualizado às {agora ? hora(agora) : "--:--"}</span>
+    </footer>
+  );
+
+  const selo = !online && (
+    <div className="offline-selo">
+      <span className="ponto" />
+      Offline · exibindo o conteúdo salvo{salvoEm ? ` às ${hora(new Date(salvoEm))}` : ""}
+    </div>
+  );
+
+  // ---- Bloco em execução ----
+  if (bloco) {
+    const indice = treino.blocos.findIndex((b) => b.id === bloco.id) + 1;
+    return (
+      <div className="tv">
+        {cabecalho}
+        <div className="rodando">
+          <div className="rodando-head">
+            <h1 className="rodando-nome">{bloco.nome}</h1>
+            <div style={{ display: "flex", alignItems: "center", gap: "1.2vw" }}>
+              <span style={{ fontSize: "1.3vw", fontWeight: 600, color: "#8a8f98" }}>
+                Bloco {indice} de {treino.blocos.length}
+              </span>
+              <span className="rodando-fmt">{bloco.formato}</span>
+            </div>
+          </div>
+
+          <div className={"crono" + (acabou ? " neutro" : "")}>
+            <div className="crono-k">
+              {acabou ? "Tempo encerrado" : regressivo ? "Tempo restante" : "Tempo decorrido"}
+            </div>
+            <div className="crono-v">{relogio(regressivo ? restante : segundos)}</div>
+          </div>
+
+          <div className="rodando-itens">
+            {bloco.itens.map((e) => (
+              <div className="rodando-item" key={e.id}>
+                <b>{e.nome}</b>
+                <span>{e.prescricao}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {rodape}
+        {selo}
+      </div>
+    );
+  }
+
+  // ---- Visão geral: todos os blocos do treino ----
+  return (
+    <div className="tv">
+      {cabecalho}
 
       <div className="abas" role="list" aria-label="Modalidades">
         {modalidades.map((m) => (
@@ -75,12 +167,12 @@ export default function TelaTV() {
       <div className="tv-treino">
         <h2>{treino.nome}</h2>
         <span>
-          {treino.blocos.length} blocos · {treino.duracao}
+          {treino.blocos.length} blocos · {treino.duracao} · aguardando o professor iniciar
         </span>
       </div>
 
       <div className="tv-grid">
-        {treino.blocos.map((b) => (
+        {treino.blocos.map((b, bi) => (
           <section className="bloco-tv" key={b.id}>
             <div className="bloco-tv-head">
               <div className="bloco-tv-nome">{b.nome}</div>
@@ -93,25 +185,13 @@ export default function TelaTV() {
                 <span className="ex-serie">{e.prescricao}</span>
               </div>
             ))}
-            {b.id === treino.blocos[treino.blocos.length - 1].id && (
-              <div className="card-obs">{treino.obs}</div>
-            )}
+            {bi === treino.blocos.length - 1 && <div className="card-obs">{treino.obs}</div>}
           </section>
         ))}
       </div>
 
-      <footer className="tv-recado">
-        <span className="tag-recado">Recado</span>
-        <span className="recado-txt">{academia.recado}</span>
-        <span className="recado-hora">Atualizado às {agora ? hora(agora) : "--:--"}</span>
-      </footer>
-
-      {!online && (
-        <div className="offline-selo">
-          <span className="ponto" />
-          Offline · exibindo o conteúdo salvo{salvoEm ? ` às ${hora(new Date(salvoEm))}` : ""}
-        </div>
-      )}
+      {rodape}
+      {selo}
     </div>
   );
 }

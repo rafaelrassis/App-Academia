@@ -192,3 +192,31 @@ a { color: inherit; }
 .btn-min { background: transparent; border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 9px; color: #c9cdd3; font: 600 14px Inter, sans-serif; padding: 9px 14px; cursor: pointer; }
 .btn-min:hover { border-color: var(--accent); color: var(--accent); }
 .btn-bloco { width: 100%; margin-top: 4px; }
+
+/* ---------- Bloco em execução na TV ---------- */
+.rodando { display: flex; flex-direction: column; gap: 2vh; flex: 1; min-height: 0; }
+.rodando-head { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+.rodando-nome { font-family: var(--cond); font-size: 5vw; font-weight: 700; text-transform: uppercase; line-height: 1; margin: 0; }
+.rodando-fmt { font-family: var(--cond); font-size: 2vw; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0c0d10; background: var(--accent); border-radius: 0.6vw; padding: 0.6vh 1.2vw; white-space: nowrap; }
+.crono { background: var(--accent); color: #0c0d10; border-radius: 1.6vw; padding: 1.6vh 2vw; text-align: center; }
+.crono.neutro { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.crono-k { font-size: 1.3vw; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; }
+.crono-v { font-family: var(--cond); font-size: 13vw; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rodando-itens { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 1.2vw; }
+.rodando-item { background: var(--surface); border: 1px solid var(--line); border-radius: 1vw; padding: 1.4vh 1.4vw; display: flex; align-items: center; gap: 1vw; }
+.rodando-item b { font-size: 1.6vw; font-weight: 600; flex: 1; }
+.rodando-item span { font-family: var(--cond); font-size: 1.9vw; font-weight: 700; white-space: nowrap; }
+
+/* ---------- Controles do painel ---------- */
+.bloco.ativo { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.btn-start { background: var(--accent); border: none; border-radius: 9px; color: #0c0d10; font: 700 14px Inter, sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+.btn-stop { background: transparent; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 9px; color: var(--text); font: 600 14px Inter, sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+.min-fld { width: 86px; }
+.rodando-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: rgba(255, 92, 26, 0.12); border: 1px solid rgba(255, 92, 26, 0.35); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; }
+.rodando-aviso b { font-size: 15px; font-weight: 600; color: #ffa072; }
+.rodando-aviso span { font-size: 13px; color: #c9cdd3; }
+.salvos-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.salvos-item b { font-size: 14px; font-weight: 600; display: block; }
+.salvos-item em { font-style: normal; font-size: 12px; color: var(--muted-2); display: block; margin-top: 2px; }
+.btn-ins { background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; color: #c9cdd3; font: 600 13px Inter, sans-serif; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.btn-ins:hover { border-color: var(--accent); color: var(--accent); }
