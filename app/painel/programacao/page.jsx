@@ -16,6 +16,29 @@ const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 let seq = 0;
 const novoId = () => `f-${Date.now().toString(36)}-${seq++}`;
 
+const emMin = (h) => {
+  const [a, b] = String(h).split(":").map(Number);
+  return (a || 0) * 60 + (b || 0);
+};
+const emHora = (m) => {
+  const v = Math.max(0, Math.min(1439, Math.round(m)));
+  return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
+};
+
+// Faixa invertida ou sobreposta deixa a TV sem saber o que exibir.
+function analisa(faixas) {
+  const ord = [...faixas].sort((a, b) => emMin(a.ini) - emMin(b.ini));
+  const problemas = {};
+  ord.forEach((f, i) => {
+    const partes = [];
+    if (emMin(f.fim) <= emMin(f.ini)) partes.push("o fim precisa ser depois do início");
+    const ant = ord[i - 1];
+    if (ant && emMin(f.ini) < emMin(ant.fim)) partes.push(`sobrepõe a faixa das ${ant.ini}`);
+    if (partes.length) problemas[f.id] = partes.join(" e ");
+  });
+  return problemas;
+}
+
 const INICIAIS = [
   { id: "f1", ini: "06:00", fim: "09:00", cel: ["T", "T", "T", "T", "T", "T", "-"] },
   { id: "f2", ini: "09:00", fim: "12:00", cel: ["P", "P", "P", "P", "P", "M", "-"] },
@@ -97,6 +120,23 @@ function Tela() {
     setArrasto({ tipo, origem, x: e.clientX, y: e.clientY });
   };
 
+  const problemas = analisa(faixas);
+  const qtdProblemas = Object.keys(problemas).length;
+
+  const ajustaTudo = () =>
+    setFaixas((fs) => {
+      const ord = [...fs].sort((a, b) => emMin(a.ini) - emMin(b.ini));
+      let fimAnterior = null;
+      return ord.map((f) => {
+        let ini = emMin(f.ini);
+        let fim = emMin(f.fim);
+        if (fimAnterior !== null && ini < fimAnterior) ini = fimAnterior;
+        if (fim <= ini) fim = Math.min(1439, ini + 60);
+        fimAnterior = fim;
+        return { ...f, ini: emHora(ini), fim: emHora(fim) };
+      });
+    });
+
   const total = faixas.reduce((n, f) => n + f.cel.filter((c) => c !== "-").length, 0);
 
   return (
@@ -112,12 +152,29 @@ function Tela() {
           </div>
           <div style={{ display: "flex", gap: 12 }}>
             <button type="button" className="btn">Copiar para outra TV</button>
-            <button type="button" className="btn btn-primary">Salvar programação</button>
+            <button type="button" className="btn btn-primary" disabled={qtdProblemas > 0}>
+              Salvar programação
+            </button>
           </div>
         </div>
 
         <div className="cols">
           <section className="painel col-main" {...mGrade.props} style={mGrade.style}>
+            {qtdProblemas > 0 && (
+              <div className="prog-aviso" role="status">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                </svg>
+                <span>
+                  <b>{qtdProblemas === 1 ? "1 faixa com conflito" : `${qtdProblemas} faixas com conflito`}</b>
+                  <span>Enquanto houver conflito a programação não pode ser salva: a TV não saberia qual bloco exibir.</span>
+                </span>
+                <button type="button" className="prog-ajusta" onClick={ajustaTudo}>
+                  Ajustar automaticamente
+                </button>
+              </div>
+            )}
+
             <div className="prog-paleta">
               <span className="k">Arraste para a grade</span>
               {ORDEM.filter((t) => t !== "-").map((t) => (
@@ -146,7 +203,7 @@ function Tela() {
                 </div>
 
                 {faixas.map((f) => (
-                  <div className="grade-row prog-row" key={f.id}>
+                  <div className={"grade-row prog-row" + (problemas[f.id] ? " prog-conflito" : "")} key={f.id}>
                     <span className="prog-horas">
                       <label>
                         <span className="sr">Início da faixa</span>
@@ -183,6 +240,10 @@ function Tela() {
                     >
                       ×
                     </button>
+
+                    {problemas[f.id] && (
+                      <span className="prog-conflito-txt">Esta faixa {problemas[f.id]}.</span>
+                    )}
                   </div>
                 ))}
               </div>
@@ -204,7 +265,8 @@ function Tela() {
                 Arraste de uma célula para outra para mover<br />
                 Toque numa célula para trocar o tipo<br />
                 Edite as horas direto nos campos da esquerda<br />
-                Use <b>+ Faixa de horário</b> para criar outra linha
+                Use <b>+ Faixa de horário</b> para criar outra linha<br />
+                Faixas não podem se sobrepor nem terminar antes de começar
               </div>
             </div>
 
