@@ -19,8 +19,8 @@ export default function Login() {
       setErro("E-mail ou senha não conferem.");
       return;
     }
-    gravarPerfil(conta.papel, conta.nome);
-    router.push(PAPEIS[conta.papel].inicio);
+    gravarPerfil(conta.papel, conta.nome, { autenticado: true, papelConta: conta.papel, email: conta.email });
+    router.push("/entrar");
   }
 
   function usaDemo(c) {
