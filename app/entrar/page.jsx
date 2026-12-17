@@ -146,7 +146,7 @@ export default function Entrar() {
               <form className="esc-pin" onSubmit={confirmaPin}>
                 <span className="esc-ico"><Cadeado /></span>
                 <b>PIN do gerenciamento</b>
-                <p>Peça para quem administra a unidade.</p>
+                <p>Peça para quem administra a unidade. No protótipo: 123.</p>
                 <label>
                   <span className="sr">PIN</span>
                   <input

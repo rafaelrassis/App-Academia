@@ -76,7 +76,7 @@ export default function Login() {
           Entrar
         </button>
 
-        <Link className="btn" href="/entrar" style={{ width: "100%", marginTop: 10, textAlign: "center", textDecoration: "none" }}>
+        <Link className="btn" href="/entrar" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 10, textAlign: "center", textDecoration: "none" }}>
           Entrar sem conta
         </Link>
       </form>
