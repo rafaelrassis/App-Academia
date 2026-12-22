@@ -87,7 +87,7 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .bl-corpo { padding: 12px 8px 10px 0; }
 .trava { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--warn); }
 .trava svg { width: 16px; height: 16px; transform: none !important; }
-#salvos [aria-pressed=true], .bl-abre .trava svg { color: var(--warn); }
+#salvos .travou, .bl-abre .trava svg { color: var(--warn); }
 .tracejado { border-style: dashed; background: transparent; }
 
 .crono { font: 700 clamp(84px,14vw,168px)/.95 var(--cond); font-variant-numeric: tabular-nums; }
@@ -228,7 +228,7 @@ function semente() {
   const salvos = [bl('Aquecimento padrão', 'Tempo livre', 8, [['Esteira ou bike em ritmo leve', '5 min'], ['Mobilidade de ombro e quadril', '2 × 10']]),
     bl('Metcon 12 min', 'AMRAP', 12, [['Burpee', '10 reps'], ['Kettlebell swing', '15 reps'], ['Remo', '200 m']]),
     bl('Core rápido', 'Rounds', 6, [['Prancha isométrica', '3 × 40s'], ['Abdominal remador', '3 × 15']])];
-  salvos[0].trava = true;
+  salvos[0].trava = 'tudo'; salvos[1].trava = 'base';
   const semana = f => DIAS.map((_, d) => d === 6 ? [] : copia(f));
   return {
     papel: null, treinos: T, salvos, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
@@ -308,8 +308,12 @@ function apita() {
     o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + .03);
   });
 }
-// Trava: só a gestão altera um bloco travado.
+// Trava: o que a gestão deixa o professor fazer com o bloco.
+const TRAVAS = [['', 'Alterar tudo'], ['base', 'Ajustar só carga e repetições'], ['tudo', 'Usar, sem alterar']];
+const nivel = b => b.trava === true ? 'tudo' : b.trava || '';
+const poeTrava = (b, v) => { if (v) b.trava = v; else { delete b.trava; delete b.solto; } };
 const preso = b => !!b.trava && S.papel !== 'gestao';
+const escolheTrava = (b, onde) => `<label class="campo">O professor pode<select class="fld" data-trava="${onde}">${TRAVAS.map(([v, n]) => `<option value="${v}" ${v === nivel(b) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 const conteudo = bs => JSON.stringify(bs.map(({ trava, solto, ...b }) => b));
 
 // ---- peças ----
@@ -321,7 +325,7 @@ const I = {
   cad: ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'), solta: ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>'),
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), abre: ic('<path d="M6 9l6 6 6-6"/>'), cima: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'), baixo: ic('<path d="M12 5v14M6 13l6 6 6-6"/>')
 };
-const cadeado = b => b.trava ? `<span class="trava" role="img" aria-label="Travado pela gestão" title="Travado pela gestão">${I.cad}</span>` : '';
+const cadeado = b => b.trava ? `<span class="trava" role="img" aria-label="${nivel(b) === 'base' ? 'Estrutura travada pela gestão' : 'Travado pela gestão'}">${I.cad}</span>` : '';
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
 const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
 const PESSOA = { professor: ['Lucas Prado', 'Professor', 'LP'], gestao: ['Helena Dias', 'Gestão', 'HD'] };
@@ -392,13 +396,13 @@ const passos = n => `<ol class="passos">${['Montar', 'Revisar', 'Publicar'].map(
 let blAberto = null, blTreino = null; // um bloco aberto por vez
 const setas = (acao, arg, n, tot, o) => bot(acao, I.cima, 'ico lev', arg + ':-1', `aria-label="Mover ${o} para cima" ${n ? '' : 'disabled'}`) + bot(acao, I.baixo, 'ico lev', arg + ':1', `aria-label="Mover ${o} para baixo" ${n < tot - 1 ? '' : 'disabled'}`);
 const resumo = b => `${esc(b.formato)}${b.min ? `, ${b.min} min` : ''}, ${b.itens.length} ${b.itens.length === 1 ? 'exercício' : 'exercícios'}`;
-const presoHTML = (b, n) => `<div class="bl-corpo"><p class="mut peq">Travado pela gestão. Você pode usar e mudar a ordem, mas não alterar.</p>${b.itens.map(x => `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}${b.solto ? `<div class="lin" style="justify-content:flex-end">${bot('rmbloco', 'Remover do treino', 'lev per', n)}</div>` : ''}</div>`;
+const presoHTML = (b, n) => `<div class="bl-corpo"><p class="mut peq">${nivel(b) === 'base' ? 'Estrutura travada pela gestão. Você pode ajustar só as séries, repetições e carga.' : 'Travado pela gestão. Você pode usar e mudar a ordem, mas não alterar.'}</p>${b.itens.map((x, m) => nivel(b) === 'base' ? `<label class="linha"><span class="cresce">${esc(x.n)}</span><input class="fld" style="width:150px;flex:none" aria-label="Séries, repetições e carga de ${esc(x.n)}" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"></label>` : `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}${b.solto ? `<div class="lin" style="justify-content:flex-end">${bot('rmbloco', 'Remover do treino', 'lev per', n)}</div>` : ''}</div>`;
 function blocoHTML(b, n, tot) {
   const ab = b.id === blAberto;
   return `<section class="cx bl" id="bl-${b.id}" aria-label="Bloco ${n + 1}"><div class="bl-top"><button type="button" class="bl-abre" data-a="abrebloco" data-v="${b.id}" aria-expanded="${ab}">${I.abre}<span><b>${esc(b.nome || 'Bloco sem nome')}</b>${cadeado(b)}<span class="mut peq" data-resumo style="display:block">${resumo(b)}</span></span></button>${setas('movebloco', n, n, tot, `o bloco ${n + 1}`)}</div>
     ${!ab ? '' : preso(b) ? presoHTML(b, n) : `<div class="bl-corpo"><div class="bl-cab"><label class="campo">Nome do bloco<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label></div>
     ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="ord">${setas('moveex', n + '.' + m, m, b.itens.length, `o exercício ${m + 1}`)}${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div></div>`).join('')}
-    <div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}<div class="lin" style="gap:4px">${S.papel === 'gestao' ? bot('travabloco', b.trava ? I.solta + 'Destravar' : I.cad + 'Travar', 'lev', n) : ''}${bot('salvabloco', 'Salvar bloco', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div></div>`}</section>`;
+    ${S.papel === 'gestao' ? `<div style="max-width:320px;margin-top:16px">${escolheTrava(b, n)}</div>` : ''}<div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}<div class="lin" style="gap:4px">${bot('salvabloco', 'Salvar bloco', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div></div>`}</section>`;
 }
 V.treino = i => {
   const t = treino(i); if (!t) return V.treinos();
@@ -560,11 +564,11 @@ const completo = b => !!b.nome.trim() && b.itens.length > 0 && b.itens.every(i =
 // Quem copia um bloco travado não altera o conteúdo, mas pode tirar do próprio treino.
 const soltos = bs => bs.map(b => b.trava ? { ...b, solto: true } : b);
 // Blocos salvos: a lista do diálogo guarda os removidos, para permitir desfazer.
-let vistos = [];
+let vistos = [], travando = '';
 const salvosMarcados = () => [...document.querySelectorAll('#salvos :checked')].map(x => x.value);
 const salvosHTML = marcados => vistos.map(b => !S.salvos.includes(b)
   ? `<div class="op" style="cursor:default"><span class="cresce mut">${esc(b.nome)} foi removido</span>${bot('voltasalvo', 'Desfazer', 'lev', b.id)}</div>`
-  : `<div class="lin" style="flex-wrap:nowrap;gap:4px"><label class="op cresce"><input type="checkbox" value="${b.id}" ${marcados.includes(b.id) ? 'checked' : ''}><span class="cresce"><b>${esc(b.nome)}</b>${preso(b) ? cadeado(b) : ''}<br><span class="mut peq">${resumo(b)}</span></span></label>${S.papel === 'gestao' ? bot('travasalvo', b.trava ? I.cad : I.solta, 'ico lev', b.id, `aria-pressed="${!!b.trava}" aria-label="Travar ${esc(b.nome)}" title="${b.trava ? 'Destravar' : 'Travar'}"`) : ''}${preso(b) ? '' : bot('tirasalvo', I.x, 'ico lev', b.id, `aria-label="Remover ${esc(b.nome)} dos blocos salvos"`)}</div>`).join('')
+  : `<div class="lin" style="flex-wrap:nowrap;gap:4px"><label class="op cresce"><input type="checkbox" value="${b.id}" ${marcados.includes(b.id) ? 'checked' : ''}><span class="cresce"><b>${esc(b.nome)}</b>${preso(b) ? cadeado(b) : ''}<br><span class="mut peq">${resumo(b)}</span></span></label>${S.papel === 'gestao' ? bot('travasalvo', b.trava ? I.cad : I.solta, 'ico lev' + (b.trava ? ' travou' : ''), b.id, `aria-expanded="${travando === b.id}" aria-label="O que o professor pode fazer com ${esc(b.nome)}"`) : ''}${preso(b) ? '' : bot('tirasalvo', I.x, 'ico lev', b.id, `aria-label="Remover ${esc(b.nome)} dos blocos salvos"`)}</div>${travando === b.id && S.papel === 'gestao' ? `<div style="padding:0 0 8px">${escolheTrava(b, 's' + b.id)}</div>` : ''}`).join('')
   || '<p class="mut">Nenhum bloco salvo ainda. Abra um bloco do treino e toque em Salvar bloco.</p>';
 function mudaSalvos(v, lista) {
   const m = salvosMarcados(); S.salvos = lista; grava();
@@ -615,24 +619,18 @@ const A = {
   movebloco: v => { const [n, d] = v.split(':').map(Number); move(T().blocos, n, d, 'movebloco', x => x); },
   moveex: v => { const [k, d] = v.split(':'), [b, n] = k.split('.').map(Number); move(T().blocos[b].itens, n, +d, 'moveex', x => b + '.' + x); },
   addbloco: () => { const b = bl('Novo bloco', 'Séries', 0, [['', '']]); T().blocos.push(b); blAberto = b.id; muda(); $('#bl-' + b.id).scrollIntoView(); const e = $(`#bl-${b.id} [data-e$=".nome"]`); e.focus({ preventScroll: true }); e.select(); },
-  travabloco: v => {
-    const b = T().blocos[v]; if (!completo(b)) return toast('Dê nome ao bloco e aos exercícios antes de travar.');
-    if (b.trava) { delete b.trava; delete b.solto; } else b.trava = true;
-    muda(); $(`[data-a="travabloco"][data-v="${v}"]`).focus({ preventScroll: true });
-    toast(b.trava ? 'Bloco travado. Professores usam, mas não alteram.' : 'Bloco destravado.');
-  },
   salvabloco: v => {
     const b = T().blocos[v], nome = b.nome.trim();
     if (!completo(b)) return toast('Dê nome ao bloco e aos exercícios antes de salvar.');
     const n = S.salvos.findIndex(x => x.nome.trim().toLowerCase() === nome.toLowerCase()), novo = { ...copia(b), id: id(), nome }; delete novo.solto;
     if (n < 0) { S.salvos.push(novo); grava(); return toast('Bloco salvo. Use em qualquer treino.'); }
     if (preso(S.salvos[n])) return toast('Já existe um bloco travado pela gestão com esse nome. Use outro nome.');
-    if (S.salvos[n].trava) novo.trava = true;
+    if (S.salvos[n].trava && !novo.trava) novo.trava = S.salvos[n].trava;
     dialogo('Substituir o bloco salvo?', `<p class="mut">Já existe um bloco salvo com o nome ${esc(nome)}. Os treinos que já usam esse bloco não mudam.</p>`, 'Substituir', () => { S.salvos[n] = novo; grava(); toast('Bloco salvo atualizado.'); });
   },
   usarsalvo: () => {
-    vistos = [...S.salvos];
-    dialogo('Usar bloco salvo', `<p class="mut">O bloco entra no fim do treino como uma cópia, que você pode ajustar.${S.papel === 'gestao' ? ' Use o cadeado para impedir que professores alterem um bloco.' : ' Blocos com cadeado só a gestão altera.'}</p><div class="pilha" style="gap:8px" id="salvos">${salvosHTML([])}</div>`, 'Adicionar', () => {
+    vistos = [...S.salvos]; travando = '';
+    dialogo('Usar bloco salvo', `<p class="mut">O bloco entra no fim do treino como uma cópia, que você pode ajustar.${S.papel === 'gestao' ? ' No cadeado você escolhe o que o professor pode alterar.' : ' Blocos com cadeado têm limites definidos pela gestão.'}</p><div class="pilha" style="gap:8px" id="salvos">${salvosHTML([])}</div>`, 'Adicionar', () => {
       const ids = salvosMarcados(); if (!ids.length) return derro('Escolha pelo menos um bloco.');
       const novos = S.salvos.filter(b => ids.includes(b.id)).map(b => soltos([{ ...copia(b), id: id() }])[0]);
       T().blocos.push(...novos); blAberto = null; muda(); $('#bl-' + novos[0].id).scrollIntoView();
@@ -640,7 +638,7 @@ const A = {
     });
   },
   tirasalvo: v => mudaSalvos(v, S.salvos.filter(b => b.id !== v)),
-  travasalvo: v => { const b = S.salvos.find(x => x.id === v); if (b.trava) delete b.trava; else b.trava = true; mudaSalvos(v, S.salvos); },
+  travasalvo: v => { travando = travando === v ? '' : v; mudaSalvos(v, S.salvos); },
   voltasalvo: v => mudaSalvos(v, vistos.filter(b => b.id === v || S.salvos.includes(b))),
   rmbloco: v => dialogo('Remover bloco?', `<p class="mut">${esc(T().blocos[v].nome || 'Bloco sem nome')} e seus exercícios saem do treino.</p>`, 'Remover', () => { T().blocos.splice(+v, 1); blAberto = null; muda(); }),
   addex: v => { T().blocos[+v].itens.push({ n: '', p: '' }); muda(); const e = document.querySelectorAll(`[data-e^="b.${v}.i."][data-e$=".n"]`); e[e.length - 1].focus(); },
@@ -731,6 +729,15 @@ document.addEventListener('change', e => {
   }
   if (d.padrao) { S.tvs.find(t => t.id === d.padrao).padrao = x.value; muda(); }
   if (d.peca) { S.pecas[d.peca].on = x.checked; muda(); }
+  if ('trava' in d) {
+    if (d.trava[0] === 's') { const v = d.trava.slice(1); poeTrava(S.salvos.find(b => b.id === v), x.value); mudaSalvos(v, S.salvos); $('#salvos [data-trava]').focus(); }
+    else {
+      const b = T().blocos[d.trava];
+      if (x.value && !completo(b)) { x.value = nivel(b); return toast('Dê nome ao bloco e aos exercícios antes de travar.'); }
+      poeTrava(b, x.value); muda(); $(`[data-trava="${d.trava}"]`).focus({ preventScroll: true });
+      toast('Pronto. O professor pode ' + TRAVAS.find(o => o[0] === x.value)[1].toLowerCase() + '.');
+    }
+  }
   if ('relogio' in d) { S.tela.relogio = x.checked; muda(); }
   if (x.name === 'base') { document.querySelectorAll('#dlg [data-so]').forEach(e => { e.hidden = e.dataset.so !== x.value; }); derro(''); }
   if (x.id === 'n-pdf' || x.closest('#salvos')) derro('');
