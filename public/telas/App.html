@@ -93,6 +93,7 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 #salvos .travou, .bl-abre .trava svg { color: var(--warn); }
 .barra { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; padding: 12px 16px; border: 1px solid var(--warn); border-radius: 14px 14px 0 0; background: var(--s2); }
 .barra:empty { display: none; }
+.barra:has([data-a=desfaz]) { border-color: var(--ok); }
 .barra > div { flex: 1 1 220px; }
 .barra b { display: block; }
 main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color: var(--line); color: var(--text); }
@@ -238,11 +239,12 @@ function semente() {
     bl('Metcon 12 min', 'AMRAP', 12, [['Burpee', '10 reps'], ['Kettlebell swing', '15 reps'], ['Remo', '200 m']]),
     bl('Core rápido', 'Rounds', 6, [['Prancha isométrica', '3 × 40s'], ['Abdominal remador', '3 × 15']])];
   salvos[0].trava = 'tudo'; salvos[1].trava = 'base';
-  const semana = f => DIAS.map((_, d) => d === 6 ? [] : copia(f));
+  ['Helena Dias', 'Marina Alves', 'Lucas Prado'].forEach((a, n) => { salvos[n].autor = a; });
+  const semana = f => DIAS.map(() => copia(f)); // todos os dias, para sempre haver aula no teste
   return {
     papel: null, treinos: T, salvos, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
     tvs: [{ id: 'tv1', nome: 'Musculação', on: true, padrao: 'mus' }, { id: 'tv2', nome: 'Funcional', on: true, padrao: 'cf' }, { id: 'tv3', nome: 'Recepção', on: false, padrao: 'propaganda' }],
-    grade: { tv1: semana([{ ini: '06:00', fim: '12:00', c: 'mus' }, { ini: '12:00', fim: '14:00', c: 'propaganda' }, { ini: '14:00', fim: '22:00', c: 'mus' }]),
+    grade: { tv1: semana([{ ini: '05:00', fim: '12:00', c: 'mus' }, { ini: '12:00', fim: '14:00', c: 'propaganda' }, { ini: '14:00', fim: '22:00', c: 'mus' }]),
       tv2: semana([{ ini: '06:00', fim: '09:00', c: 'cf' }, { ini: '09:00', fim: '12:00', c: 'hx' }, { ini: '15:00', fim: '18:00', c: 'hx' }, { ini: '18:00', fim: '22:00', c: 'cf' }]),
       tv3: semana([{ ini: '06:00', fim: '22:00', c: 'propaganda' }]) },
     pecas: [{ id: 'p1', t: 'Plano anual', s: '12x sem juros, fale na recepção', seg: 10, on: true }, { id: 'p2', t: 'Avaliação física', s: 'Agende a sua com o professor', seg: 8, on: true }, { id: 'p3', t: 'Traga um amigo', s: 'A primeira aula é por nossa conta', seg: 8, on: false }]
@@ -410,10 +412,17 @@ V.inicio = () => {
 V.treinos = () => cab('Treinos', 'Monte, publique e inicie as aulas', bot('novo', 'Novo treino', 'pri')) + `<section class="cx">${S.treinos.map(t => `<div class="linha" style="flex-wrap:wrap"><a class="cresce" style="flex-basis:220px" href="#/treino/${t.id}"><b>${esc(t.nome || 'Sem nome')}</b><span class="mut peq">${esc(t.mod)}, ${t.blocos.length} ${t.blocos.length === 1 ? 'bloco' : 'blocos'}</span></a>${selo(estado(t))}<div class="lin"><a class="btn" href="#/treino/${t.id}">Editar</a>${bot('aula', 'Iniciar aula', '', t.id, S.aula ? 'disabled' : '')}</div></div>`).join('')}</section>`;
 const passos = n => `<ol class="passos">${['Montar', 'Revisar', 'Publicar'].map((p, i) => `<li class="${i <= n ? 'on' : ''}" ${i === n ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>`;
 // Aviso fixo na edição: salvar o treino não é o mesmo que mandar para a TV.
+let anterior = null; // versão que estava na TV antes da última atualização
+// Troca de blocos ou exercícios pede prévia; mudar carga, repetições ou tempo vai direto.
+const estrutura = bs => JSON.stringify(bs.map(b => [b.id, b.itens.map(i => i.n)]));
 const naTV = t => S.tvs.filter(v => v.on && !emAula(v) && noAr(v).c === t.id);
 const nomes = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
 function barraHTML(t) {
   const b = (a, d, acao, txt) => `<div><b>${a}</b><span class="mut peq">${d}</span></div>${bot(acao, txt, 'pri', t.id)}`;
+  if (anterior && anterior.id === t.id && !mudou(t)) {
+    const l = naTV(t).map(v => esc(v.nome));
+    return b(l.length ? `A TV ${nomes(l)} já mostra o treino novo` : 'Mudanças publicadas', 'Se algo saiu errado, volte para a versão de antes. Suas mudanças continuam salvas aqui.', 'desfaz', 'Desfazer').replace('class="btn pri"', 'class="btn"');
+  }
   if (!t.pub) return b('Este treino ainda não está em nenhuma TV', 'Ele fica salvo como rascunho até você publicar.', 'revisar', 'Revisar e publicar');
   if (!mudou(t)) return '';
   const l = naTV(t).map(v => esc(v.nome));
@@ -589,6 +598,8 @@ function move(l, n, d, acao, chave) {
   const b = x => $(`[data-a="${acao}"][data-v="${chave(n + d)}:${x}"]`);
   (b(d).disabled ? b(-d) : b(d)).focus();
 }
+// Bloco salvo é de quem salvou: só essa pessoa ou a gestão remove ou substitui.
+const meu = b => S.papel === 'gestao' || (!b.trava && b.autor === PESSOA[S.papel][0]);
 const completo = b => !!b.nome.trim() && b.itens.length > 0 && b.itens.every(i => i.n.trim());
 // Quem copia um bloco travado não altera o conteúdo, mas pode tirar do próprio treino.
 const soltos = bs => bs.map(b => b.trava ? { ...b, solto: true } : b);
@@ -597,7 +608,7 @@ let vistos = [], travando = '';
 const salvosMarcados = () => [...document.querySelectorAll('#salvos :checked')].map(x => x.value);
 const salvosHTML = marcados => vistos.map(b => !S.salvos.includes(b)
   ? `<div class="op" style="cursor:default"><span class="cresce mut">${esc(b.nome)} foi removido</span>${bot('voltasalvo', 'Desfazer', 'lev', b.id)}</div>`
-  : `<div class="lin" style="flex-wrap:nowrap;gap:4px"><label class="op cresce"><input type="checkbox" value="${b.id}" ${marcados.includes(b.id) ? 'checked' : ''}><span class="cresce"><b>${esc(b.nome)}</b>${preso(b) ? cadeado(b) : ''}<br><span class="mut peq">${resumo(b)}</span></span></label>${S.papel === 'gestao' ? bot('travasalvo', b.trava ? I.cad : I.solta, 'ico lev' + (b.trava ? ' travou' : ''), b.id, `aria-expanded="${travando === b.id}" aria-label="O que o professor pode fazer com ${esc(b.nome)}"`) : ''}${preso(b) ? '' : bot('tirasalvo', I.x, 'ico lev', b.id, `aria-label="Remover ${esc(b.nome)} dos blocos salvos"`)}</div>${travando === b.id && S.papel === 'gestao' ? `<div style="padding:0 0 8px">${escolheTrava(b, 's' + b.id)}</div>` : ''}`).join('')
+  : `<div class="lin" style="flex-wrap:nowrap;gap:4px"><label class="op cresce"><input type="checkbox" value="${b.id}" ${marcados.includes(b.id) ? 'checked' : ''}><span class="cresce"><b>${esc(b.nome)}</b>${preso(b) ? cadeado(b) : ''}<br><span class="mut peq">${resumo(b)}<br>${b.autor ? 'Salvo por ' + esc(b.autor) : 'Da academia'}</span></span></label>${S.papel === 'gestao' ? bot('travasalvo', b.trava ? I.cad : I.solta, 'ico lev' + (b.trava ? ' travou' : ''), b.id, `aria-expanded="${travando === b.id}" aria-label="O que o professor pode fazer com ${esc(b.nome)}"`) : ''}${!meu(b) ? '' : bot('tirasalvo', I.x, 'ico lev', b.id, `aria-label="Remover ${esc(b.nome)} dos blocos salvos"`)}</div>${travando === b.id && S.papel === 'gestao' ? `<div style="padding:0 0 8px">${escolheTrava(b, 's' + b.id)}</div>` : ''}`).join('')
   || '<p class="mut">Nenhum bloco salvo ainda. Abra um bloco do treino e toque em Salvar bloco.</p>';
 function mudaSalvos(v, lista) {
   const m = salvosMarcados(); S.salvos = lista; grava();
@@ -651,9 +662,10 @@ const A = {
   salvabloco: v => {
     const b = T().blocos[v], nome = b.nome.trim();
     if (!completo(b)) return toast('Dê nome ao bloco e aos exercícios antes de salvar.');
-    const n = S.salvos.findIndex(x => x.nome.trim().toLowerCase() === nome.toLowerCase()), novo = { ...copia(b), id: id(), nome }; delete novo.solto; semAjustes(novo);
+    const n = S.salvos.findIndex(x => x.nome.trim().toLowerCase() === nome.toLowerCase()), novo = { ...copia(b), id: id(), nome, autor: PESSOA[S.papel][0] }; delete novo.solto; semAjustes(novo);
     if (n < 0) { S.salvos.push(novo); grava(); return toast('Bloco salvo. Use em qualquer treino.'); }
     if (preso(S.salvos[n])) return toast('Já existe um bloco travado pela gestão com esse nome. Use outro nome.');
+    if (!meu(S.salvos[n])) return toast(`Já existe um bloco ${S.salvos[n].autor ? 'de ' + S.salvos[n].autor : 'da academia'} com esse nome. Use outro nome.`);
     if (S.salvos[n].trava && !novo.trava) novo.trava = S.salvos[n].trava;
     dialogo('Substituir o bloco salvo?', `<p class="mut">Já existe um bloco salvo com o nome ${esc(nome)}. Os treinos que já usam esse bloco não mudam.</p>`, 'Substituir', () => { S.salvos[n] = novo; grava(); toast('Bloco salvo atualizado.'); });
   },
@@ -678,9 +690,11 @@ const A = {
   rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
   atualizatv: v => {
     const t = treino(v); if (!valida(t)) return;
-    const l = naTV(t).map(x => x.nome); publicaVersao(t); muda(); $('h1').focus({ preventScroll: true });
-    toast(l.length ? `Pronto. A TV ${nomes(l)} já mostra o treino novo.` : 'Pronto. Mudanças publicadas.');
+    const vai = () => { anterior = { id: t.id, pub: t.pub, nome: t.pubNome }; publicaVersao(t); toast(''); muda(); $('[data-a="desfaz"]').focus({ preventScroll: true }); };
+    if (estrutura(t.pub) === estrutura(t.blocos)) return vai();
+    dialogo('Confira antes de atualizar', `<p class="mut">Você mudou blocos ou exercícios. A TV vai ficar assim:</p>${tvHTML(null, { c: t.id, rascunho: true })}`, 'Atualizar a TV', () => { $('#dlg').close(); vai(); });
   },
+  desfaz: v => { const t = treino(v); t.pub = anterior.pub; t.pubNome = anterior.nome; anterior = null; muda(); $('#barra .btn').focus({ preventScroll: true }); toast('A versão de antes voltou para a TV.'); },
   revisar: v => { if (valida(treino(v))) vai('#/revisar/' + v); },
   publicar: v => {
     const t = treino(v);
@@ -789,7 +803,8 @@ document.addEventListener('change', e => {
   if (x.id === 'n-pdf' || x.closest('#salvos')) derro('');
   if (x.name === 'q') $('#ag').hidden = x.value !== 'depois';
 });
-addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
+addEventListener('hashchange', () => {
+  anterior = null; if ($('#dlg').open) $('#dlg').close(); render(); });
 addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = completa(JSON.parse(e.newValue)); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
 let contando = null, largando = false; // o que estava na tela, para redesenhar e apitar quando acaba
 setInterval(() => {
