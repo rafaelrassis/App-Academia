@@ -153,6 +153,41 @@ dialog form { display: grid; gap: 16px; }
   .cab .btn.pri { flex: 1; }
   .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
 }
+
+/* Formas de menu em avaliação: ?menu=topo | trilho | painel. Sem parâmetro, vale o menu lateral. */
+[data-menu=topo] .shell, [data-menu=painel] .shell { display: block; }
+[data-menu=topo] .menu { position: sticky; z-index: 4; height: 68px; flex-direction: row; align-items: center; padding: 0 clamp(16px,3vw,44px); border: 0; border-bottom: 1px solid var(--line); }
+[data-menu=topo] .menu .marca { padding: 0 24px 0 0; white-space: nowrap; }
+[data-menu=topo] .nav:not(.conta) { height: 68px; border-radius: 0; background: none; padding: 0 14px; border-bottom: 3px solid transparent; }
+[data-menu=topo] .nav:not(.conta).on { border-color: var(--acc); }
+[data-menu=topo] .nav:not(.conta) svg { display: none; }
+[data-menu=topo] .conta { margin: 0 0 0 auto; padding: 0; border: 0; background: none; }
+[data-menu=topo] .conta > :last-child { display: none; }
+[data-menu=topo] main, [data-menu=painel] main { margin: 0 auto; }
+[data-menu=trilho] .shell { grid-template-columns: 104px minmax(0,1fr); }
+[data-menu=trilho] .menu { padding: 16px 8px; gap: 6px; }
+[data-menu=trilho] .menu .marca { font-size: 0; gap: 0; justify-content: center; padding: 0 0 14px; }
+[data-menu=trilho] .nav { flex-direction: column; justify-content: center; gap: 5px; min-height: 62px; padding: 8px 2px; font-size: 12px; }
+[data-menu=trilho] .conta > :last-child { display: none; }
+.abre { display: none; }
+[data-menu=painel] .menu, [data-menu=painel] .barra { display: none; }
+[data-menu=painel] .topo { display: flex; align-items: center; gap: 14px; justify-content: flex-start; position: sticky; top: 0; z-index: 4; padding: 12px clamp(16px,3vw,44px); background: var(--s1); border-bottom: 1px solid var(--line); }
+[data-menu=painel] .topo > :last-child { margin-left: auto; }
+[data-menu=painel] .abre { display: inline-flex; }
+#dlg.gaveta { margin: 0; width: min(400px,100vw); max-width: none; height: 100%; max-height: none; border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+.gaveta h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
+.gaveta .nav { min-height: 56px; font-size: 18px; }
+.barra .acao span:first-child { width: 52px; height: 52px; margin-top: -26px; border-radius: 50%; background: var(--acc); color: #0c0d10; display: grid; place-items: center; box-shadow: 0 0 0 5px var(--s1); }
+.barra .acao svg, .barra a.acao.on svg { color: #0c0d10; }
+@media (max-width: 760px) {
+  [data-menu=topo] .menu, [data-menu=trilho] .menu { display: none; } [data-menu=trilho] .shell { display: block; }
+  [data-menu=painel] .topo .marca { font-size: 0; gap: 0; } [data-menu=painel] main { padding-top: 20px; padding-bottom: 40px; }
+  [data-menu=trilho] .barra { inset: auto 12px calc(12px + env(safe-area-inset-bottom,0px)); border: 1px solid var(--line); border-radius: 18px; padding: 6px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  [data-menu=trilho] .barra a { min-height: 48px; place-content: center; padding: 0; }
+  [data-menu=trilho] .barra a span { display: none; }
+  [data-menu=trilho] .barra a.on { flex: 1.9; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: var(--s3); font-size: 13px; font-weight: 600; }
+  [data-menu=trilho] .barra a.on span { display: inline; }
+}
 </style>
 </head>
 <body>
@@ -200,6 +235,11 @@ function semente() {
 }
 const le = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
 let S = le() || semente();
+// ?menu= e ?papel= antes do # valem só nesta janela, para comparar opções lado a lado.
+const Q = new URLSearchParams(location.search), MODO = ['topo', 'trilho', 'painel'].includes(Q.get('menu')) ? Q.get('menu') : 'lateral';
+document.body.dataset.menu = MODO;
+const fixaPapel = () => { if (['professor', 'gestao'].includes(Q.get('papel'))) S.papel = Q.get('papel'); };
+fixaPapel();
 const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* segue em memória */ } };
 
 // ---- regras ----
@@ -247,7 +287,7 @@ const ic = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 const I = {
   inicio: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), treinos: ic('<path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/>'),
   tvs: ic('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'), programacao: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-  propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), mais: ic('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), conta: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), play: ic('<path d="M8 5l11 7-11 7z"/>'), menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'), mais: ic('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), cima: ic('<path d="M6 15l6-6 6 6"/>'), baixo: ic('<path d="M6 9l6 6 6-6"/>')
 };
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
@@ -352,7 +392,7 @@ V.propaganda = () => {
 };
 V.aparencia = () => cab('Aparência', 'Vale para todas as TVs na hora') + `<div class="duas" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="cx pilha" style="gap:20px"><label class="campo">Nome da academia<input class="fld" data-t="nome" value="${esc(S.tela.nome)}"></label><label class="campo">Recado no rodapé<input class="fld" data-t="recado" value="${esc(S.tela.recado)}"></label>
   <div class="campo">Cor de destaque<div class="lin">${CORES.map(([c, n]) => `<button type="button" class="cor ${S.tela.cor === c ? 'on' : ''}" style="background:${c}" aria-label="${n}" aria-pressed="${S.tela.cor === c}" data-a="cor" data-v="${c}"></button>`).join('')}</div></div><label class="op"><input type="checkbox" data-relogio ${S.tela.relogio ? 'checked' : ''}>Mostrar relógio</label></section><section class="cx pilha"><h2>Prévia</h2><div id="previa">${tvHTML(null, { c: S.treinos[0].id })}</div></section></div>`;
-V.mais = () => cab('Mais', '') + `<section class="cx">${['propaganda', 'aparencia'].map(k => `<a class="linha" style="min-height:56px" href="#/${k}">${I[k]}<b>${MENU[k]}</b></a>`).join('')}</section>`;
+V.mais = () => cab('Mais', '') + `<section class="cx">${(MODO === 'topo' ? ['programacao', 'propaganda', 'aparencia'] : ['propaganda', 'aparencia']).map(k => `<a class="linha" style="min-height:56px" href="#/${k}">${I[k]}<b>${MENU[k]}</b></a>`).join('')}</section>`;
 V.conta = () => { const p = PESSOA[S.papel]; return cab('Minha conta', '') + `<section class="cx pilha" style="max-width:560px"><div class="lin"><span class="ini">${p[2]}</span><div><b>${p[0]}</b><div class="mut peq">${p[1]}, ${esc(S.tela.nome)}</div></div></div><div class="lin">${bot('sair', 'Sair')}${bot('restaurar', 'Restaurar dados de exemplo', 'lev')}</div></section>`; };
 
 // ---- navegação ----
@@ -370,8 +410,16 @@ function render() {
   const at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[r.n] || r.n, p = PESSOA[S.papel];
   const lk = (k, cls, sel) => `<a class="${cls} ${sel ? 'on' : ''}" ${sel ? 'aria-current="page"' : ''} href="#/${k}">${I[k]}<span>${MENU[k] || 'Mais'}</span></a>`;
   const bar = S.papel === 'gestao' ? ['inicio', 'treinos', 'tvs', 'programacao', 'mais'] : ['inicio', 'treinos', 'tvs'];
+  const itens = bar.map(k => lk(k, '', k === at || (k === 'mais' && ['propaganda', 'aparencia'].includes(at))));
   $('#app').innerHTML = `<div class="shell"><nav class="menu" aria-label="Principal"><a href="#/inicio">${marca}</a>${menu().map(k => lk(k, 'nav', k === at)).join('')}<a class="nav conta" style="border-radius:0" href="#/conta"><span class="ini">${p[2]}</span><span><b style="display:block;color:var(--text);font-weight:600">${p[0]}</b><span class="peq">${p[1]}</span></span></a></nav>
-    <div><div class="topo"><a href="#/inicio">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${p[2]}</a></div><main>${V[r.n](r.arg)}</main></div><nav class="barra" aria-label="Principal">${bar.map(k => lk(k, '', k === at || (k === 'mais' && ['propaganda', 'aparencia'].includes(at)))).join('')}</nav></div>`;
+    <div><div class="topo"><a href="#/inicio">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${p[2]}</a></div><main>${V[r.n](r.arg)}</main></div><nav class="barra" aria-label="Principal">${itens.join('')}</nav></div>`;
+  if (MODO === 'topo') { // no celular, a ação principal fica no meio da barra
+    const k = S.papel === 'gestao' ? ['inicio', 'treinos', 'tvs', 'mais'] : ['inicio', 'treinos', 'tvs', 'conta'];
+    const l = k.map(x => x === 'conta' ? `<a class="${at === 'conta' ? 'on' : ''}" href="#/conta">${I.conta}<span>Conta</span></a>` : lk(x, '', x === at || (x === 'mais' && ['programacao', 'propaganda', 'aparencia'].includes(at))));
+    l.splice(2, 0, `<a class="acao ${r.n === 'aula' ? 'on' : ''}" href="#/aula" data-a="daraula"><span>${I.play}</span><span>${S.aula ? 'Em aula' : 'Dar aula'}</span></a>`);
+    $('.barra').innerHTML = l.join('');
+  }
+  if (MODO === 'painel') $('.topo').insertAdjacentHTML('afterbegin', `<button type="button" class="btn abre" data-a="gaveta" aria-haspopup="dialog">${I.menu}Menu</button>`);
   foco(r);
 }
 function foco(r) { const k = r.n + '/' + r.arg; if (ultima && ultima !== k) { scrollTo(0, 0); const h = $('h1'); if (h) h.focus({ preventScroll: true }); } ultima = k; }
@@ -384,6 +432,7 @@ let aoConfirmar = null;
 function dialogo(titulo, corpo, ok, fn, cls = 'pri') {
   aoConfirmar = fn;
   $('#dlg').innerHTML = `<form data-f="dlg" novalidate><h2 id="dlg-t">${titulo}</h2>${corpo}<p class="erro" id="derro" role="alert"></p><div class="acoes">${bot('fecha', 'Cancelar', 'lev')}<button class="btn ${cls}">${ok}</button></div></form>`;
+  $('#dlg').className = '';
   $('#dlg').showModal();
 }
 const derro = m => { $('#derro').textContent = m; return false; };
@@ -393,6 +442,15 @@ const junta = ids => ids.map(x => S.tvs.find(t => t.id === x).nome).join(' e ');
 const sobrepoe = (fs, n) => fs.some((f, m) => m !== n && min(fs[n].ini) < min(f.fim) && min(fs[n].fim) > min(f.ini));
 
 const A = {
+  daraula: () => { const p = agenda()[0]; if (S.aula) vai('#/aula'); else if (p) A.aula(p.c); else vai('#/treinos'); },
+  gaveta: () => {
+    const n = rota().n, at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[n] || n;
+    const g = ks => ks.map(k => `<a class="nav ${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''} href="#/${k}" data-a="irmenu">${I[k]}${MENU[k] || 'Minha conta'}</a>`).join('');
+    $('#dlg').className = 'gaveta';
+    $('#dlg').innerHTML = `<div class="lin entre"><h2 id="dlg-t">Menu</h2>${bot('fecha', I.x, 'ico lev', '', 'aria-label="Fechar menu"')}</div><nav aria-label="Principal"><h3>Dia a dia</h3>${g(['inicio', 'treinos', 'tvs'])}${S.papel === 'gestao' ? `<h3>Gestão das TVs</h3>${g(['programacao', 'propaganda', 'aparencia'])}` : ''}<h3>${PESSOA[S.papel][0]}</h3>${g(['conta'])}</nav>`;
+    $('#dlg').showModal();
+  },
+  irmenu: () => $('#dlg').close(),
   fecha: () => $('#dlg').close(),
   sair: () => { S.papel = null; grava(); vai('#/login'); },
   restaurar: () => dialogo('Restaurar os dados de exemplo?', '<p class="mut">Tudo o que você mudou neste protótipo será apagado.</p>', 'Restaurar', () => { const p = S.papel; S = semente(); S.papel = p; grava(); vai('#/inicio'); }),
@@ -452,7 +510,7 @@ const A = {
 const T = () => treino(rota().arg), G = () => { if (!S.grade[pTv]) pTv = S.tvs[0].id; return S.grade[pTv][pDia]; };
 const faixaHoje = (tv, c) => S.grade[tv.id][hoje()].find(f => f.c === c && min(f.fim) > agoraMin());
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && b.dataset.a === 'daraula') e.preventDefault(); if (e.target.id === 'dlg' && e.target.className === 'gaveta') e.target.close(); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.f;
   if (f === 'dlg') { if (aoConfirmar() !== false) $('#dlg').close(); return; }
@@ -486,7 +544,7 @@ document.addEventListener('change', e => {
   if (x.name === 'q') $('#ag').hidden = x.value !== 'depois';
 });
 addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
-addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = JSON.parse(e.newValue); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
+addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = JSON.parse(e.newValue); fixaPapel(); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
 setInterval(() => {
   if (S.aula) { const r = relogio(); document.querySelectorAll('[data-crono]').forEach(x => { x.textContent = r.t; }); document.querySelectorAll('[data-rot]').forEach(x => { x.textContent = S.aula.pausa ? 'Pausado' : r.l; }); const p = $('[data-prog]'); if (p) p.style.width = r.p + '%'; }
 }, 250);

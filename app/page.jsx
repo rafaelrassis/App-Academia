@@ -14,6 +14,7 @@ const grupos = [
       { id: "n-treino", titulo: "Montar treino", src: "/telas/App.html#/treino/mus?papel=professor", w: 1440, h: 1100 },
       { id: "n-tvs", titulo: "TVs", src: "/telas/App.html#/tvs?papel=gestao", w: 1440, h: 900 },
       { id: "n-prog", titulo: "Programação", src: "/telas/App.html#/programacao?papel=gestao", w: 1440, h: 900 },
+      { id: "n-menu", titulo: "Opções de menu", src: "/telas/MenuOpcoes.html", w: 1440, h: 1100 },
       { id: "n-mapa", titulo: "Mapa da nova jornada", src: "/telas/JornadaNova.html", w: 1440, h: 900 },
     ],
   },
