@@ -644,7 +644,9 @@ const A = {
     dialogo('Usar bloco salvo', `<p class="mut">O bloco entra no fim do treino como uma cópia, que você pode ajustar.${S.papel === 'gestao' ? ' No cadeado você escolhe o que o professor pode alterar.' : ' Blocos com cadeado têm limites definidos pela gestão.'}</p><div class="pilha" style="gap:8px" id="salvos">${salvosHTML([])}</div>`, 'Adicionar', () => {
       const ids = salvosMarcados(); if (!ids.length) return derro('Escolha pelo menos um bloco.');
       const novos = S.salvos.filter(b => ids.includes(b.id)).map(b => soltos([{ ...copia(b), id: id() }])[0]);
-      T().blocos.push(...novos); blAberto = null; muda(); $('#bl-' + novos[0].id).scrollIntoView();
+      // O bloco inicial que ninguém preencheu sai, senão impediria de publicar.
+      const vazio = b => ['Aquecimento', 'Novo bloco'].includes(b.nome) && b.itens.every(i => !i.n.trim() && !i.p.trim());
+      T().blocos = T().blocos.filter(b => !vazio(b)).concat(novos); blAberto = null; muda(); $('#bl-' + novos[0].id).scrollIntoView();
       toast(novos.length === 1 ? 'Bloco adicionado.' : `${novos.length} blocos adicionados.`);
     });
   },
