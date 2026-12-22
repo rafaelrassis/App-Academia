@@ -50,7 +50,8 @@ button { cursor: pointer; }
 .nav.on svg { color: var(--acc); }
 .nav svg { flex: none; }
 .ini { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font-weight: 600; font-size: 13px; color: var(--text); }
-.topo { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 12px clamp(16px,3vw,44px); background: var(--s1); border-bottom: 1px solid var(--line); }
+.fixo { position: sticky; top: 0; z-index: 4; }
+.topo { display: flex; align-items: center; gap: 14px; padding: 12px clamp(16px,3vw,44px); background: var(--s1); border-bottom: 1px solid var(--line); }
 .topo .ini { width: 44px; height: 44px; margin-left: auto; }
 main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max-width: 1280px; }
 .cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -146,6 +147,12 @@ dialog form { display: grid; gap: 16px; }
   .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
 }
 
+/* Aula em andamento: atalho para o controle, em todas as telas */
+.emaula { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px clamp(16px,3vw,44px); background: var(--acc); color: #0c0d10; font-weight: 600; }
+.emaula:hover { filter: brightness(1.08); }
+.emaula:focus-visible { outline-color: var(--text); outline-offset: -4px; }
+.emaula .cresce { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emaula [data-crono] { font: 700 28px/1 var(--cond); font-variant-numeric: tabular-nums; }
 /* Menu: botão no topo que abre uma gaveta */
 #dlg.gaveta { margin: 0; width: min(400px,100vw); max-width: none; height: 100%; max-height: none; border: 0; border-right: 1px solid var(--line); border-radius: 0; }
 .gaveta h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
@@ -275,6 +282,12 @@ function tvHTML(tv, forca) {
 }
 const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo salvo'}</p></div><div class="lin">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
 
+const faixaAula = () => {
+  if (!S.aula) return '';
+  const q = relogio();
+  return `<a class="emaula" href="#/aula"><span>${S.aula.pausa ? 'Pausado' : 'Em aula'}</span><span data-crono>${q.t}</span><span class="cresce">${esc(S.aula.blocos[S.aula.i].nome)}</span><span>Controlar</span></a>`;
+};
+
 // ---- telas ----
 const V = {};
 V.login = () => `<div class="login"><div class="esq"><form data-f="login" novalidate>${marca}<div><h1 tabindex="-1">Entrar</h1><p class="mut">Acesse com a conta da sua academia.</p></div>
@@ -362,7 +375,7 @@ function render() {
   if (!S.papel) { location.replace('#/login'); return; }
   if (!V[r.n]) { location.replace('#/inicio'); return; }
   if (S.papel !== 'gestao' && SO_GESTAO.includes(r.n)) { location.replace('#/inicio'); toast('Essa área é da gestão.'); return; }
-  $('#app').innerHTML = `<header class="topo"><button type="button" class="btn" data-a="gaveta" aria-haspopup="dialog">${I.menu}Menu</button><a href="#/inicio" aria-label="Treino na TV, início">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${PESSOA[S.papel][2]}</a></header><main>${V[r.n](r.arg)}</main>`;
+  $('#app').innerHTML = `<div class="fixo"><header class="topo"><button type="button" class="btn" data-a="gaveta" aria-haspopup="dialog">${I.menu}Menu</button><a href="#/inicio" aria-label="Treino na TV, início">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${PESSOA[S.papel][2]}</a></header>${r.n === 'aula' ? '' : faixaAula()}</div><main>${V[r.n](r.arg)}</main>`;
   foco(r);
 }
 function foco(r) { const k = r.n + '/' + r.arg; if (ultima && ultima !== k) { scrollTo(0, 0); const h = $('h1'); if (h) h.focus({ preventScroll: true }); } ultima = k; }
