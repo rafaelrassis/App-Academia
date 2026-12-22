@@ -136,6 +136,11 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .lk { background: none; border: 0; padding: 10px 0; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 
 dialog { width: min(520px,calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--line); border-radius: 16px; background: var(--s1); color: var(--text); padding: 24px; }
+[hidden] { display: none !important; }
+.arq { padding: 7px 8px; font-size: 14px; }
+.arq::file-selector-button { margin-right: 10px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--s3); color: var(--text); font: inherit; font-weight: 600; }
+summary { cursor: pointer; min-height: 32px; font-weight: 500; color: var(--mut); }
+pre { margin: 8px 0 0; padding: 12px; max-height: 240px; overflow: auto; background: var(--bg); border-radius: 10px; font: 13px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 dialog::backdrop { background: rgba(0,0,0,.65); }
 dialog h2 { font: 700 26px/1.15 var(--cond); }
 dialog form { display: grid; gap: 16px; }
@@ -341,7 +346,7 @@ V.treino = i => {
   const t = treino(i); if (!t) return V.treinos();
   if (blTreino !== t.id) { blTreino = t.id; blAberto = t.blocos.length ? t.blocos[0].id : null; }
   return cab('Editar treino', `<span id="estado">${selo(estado(t))}</span> <span class="peq" id="salvo" style="margin-left:8px">Salvo automaticamente</span>`, `<a class="btn" href="#/treinos">Voltar</a>${bot('revisar', 'Revisar', 'pri', t.id)}`) + passos(0)
-    + `<div class="pilha"><section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
+    + `<div class="pilha">${faixaPdf(t)}<section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
     ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}${bot('addbloco', 'Adicionar bloco', 'tracejado')}</div>`;
 };
 V.revisar = i => {
@@ -383,6 +388,74 @@ V.aparencia = () => cab('Aparência', 'Vale para todas as TVs na hora') + `<div 
   <div class="campo">Cor de destaque<div class="lin">${CORES.map(([c, n]) => `<button type="button" class="cor ${S.tela.cor === c ? 'on' : ''}" style="background:${c}" aria-label="${n}" aria-pressed="${S.tela.cor === c}" data-a="cor" data-v="${c}"></button>`).join('')}</div></div><label class="op"><input type="checkbox" data-relogio ${S.tela.relogio ? 'checked' : ''}>Mostrar relógio</label></section><section class="cx pilha"><h2>Prévia</h2><div id="previa">${tvHTML(null, { c: S.treinos[0].id })}</div></section></div>`;
 V.conta = () => { const p = PESSOA[S.papel]; return cab('Minha conta', '') + `<section class="cx pilha" style="max-width:560px"><div class="lin"><span class="ini">${p[2]}</span><div><b>${p[0]}</b><div class="mut peq">${p[1]}, ${esc(S.tela.nome)}</div></div></div><div class="lin">${bot('sair', 'Sair')}${bot('restaurar', 'Restaurar dados de exemplo', 'lev')}</div></section>`; };
 
+// ---- importar PDF ---- (mesmas regras de lib/lepdf.js do app; a leitura acontece no aparelho)
+const CHAVES_BLOCO = [
+  "aquecimento", "mobilidade", "força", "forca", "metcon", "wod", "acessório", "acessorio",
+  "acessórios", "acessorios", "circuito", "finalizador", "core", "técnica", "tecnica",
+  "bloco", "parte", "warm", "cash out", "cashout", "alongamento", "desaquecimento",
+];
+
+const RE_PRESCRICAO = /(\d+\s*[x×]\s*\d+)|(\d+\s*(reps?|repetições|repeticoes))|(\d+\s*(km|m|min|s|seg|segundos|minutos)\b)|(\d+\s*kg)/i;
+// Séries, repetições ou carga indicam exercício mesmo numa linha com palavra de bloco.
+const RE_SERIES = /(\d+\s*[x×]\s*\d+)|(\d+\s*(reps?|repetições|repeticoes))|(\d+\s*kg)/i;
+const RE_FORMATO = /(amrap|emom|tabata|for time|por tempo|rounds?|séries|series|estações|estacoes)/i;
+const RE_MINUTOS = /(\d+)\s*(min|minutos)\b/i;
+const RE_MIN_FORMATO = /(amrap|emom|tabata)\s*(?:de\s*)?(\d+)/i;
+
+const NOMES_FORMATO = {
+  amrap: "AMRAP", emom: "EMOM", tabata: "Tabata", "for time": "For time",
+  "por tempo": "For time", round: "Rounds", rounds: "Rounds",
+  "séries": "Séries", series: "Séries", "estações": "Estações", estacoes: "Estações",
+};
+const limpa = t => t.replace(/\s+/g, ' ').replace(/^[•\-–·*\s]+/, '').trim();
+async function lePdf(arq) {
+  const pdfjs = await import('/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await arq.arrayBuffer()) }).promise, linhas = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    let atual = '', y0 = null;
+    const fecha = () => { if (limpa(atual)) linhas.push(limpa(atual)); atual = ''; };
+    (await (await doc.getPage(n)).getTextContent()).items.forEach(it => {
+      if (!it.str) return;
+      const y = it.transform[5];
+      if (y0 !== null && Math.abs(y - y0) > 3) fecha();
+      atual += it.str + ' '; y0 = y;
+    });
+    fecha();
+  }
+  return linhas;
+}
+function interpreta(linhas) {
+  const uteis = linhas.filter(l => l.length > 1 && !/^(página|pagina|page)\s*\d+/i.test(l));
+  const titulo = uteis.find(l => l.length > 3 && !RE_PRESCRICAO.test(l)), pula = uteis.indexOf(titulo), blocos = [];
+  let b = null;
+  const abre = (nome, l) => {
+    const f = (l.match(RE_FORMATO) || [])[0], m = (l.match(RE_MINUTOS) || [])[1] || (l.match(RE_MIN_FORMATO) || [])[2];
+    b = bl(nome.replace(/[:–-]\s*$/, '').trim(), f && NOMES_FORMATO[f.toLowerCase()] || 'Séries', m ? Math.min(180, +m) : 0, []); blocos.push(b);
+  };
+  uteis.forEach((l, i) => {
+    if (i === pula) return;
+    const x = l.toLowerCase();
+    if (!RE_SERIES.test(l) && ((CHAVES_BLOCO.some(k => x.startsWith(k) || x.includes(' ' + k)) && l.length < 70) || (RE_FORMATO.test(l) && l.length < 50))) return abre(l.split(/[:–-]/)[0] || l, l);
+    const a = l.match(RE_PRESCRICAO); if (!a) return;
+    if (!b) abre('Bloco 1', '');
+    b.itens.push({ n: (limpa(l.slice(0, a.index)) || l).replace(/[:–-]\s*$/, '').trim(), p: limpa(l.slice(a.index)) });
+  });
+  return { nome: (titulo || 'Treino importado').slice(0, 80), blocos: blocos.filter(x => x.itens.length) };
+}
+const PDF_EXEMPLO = ['Treino da semana · Pernas', 'Aquecimento - 8 min', 'Bicicleta leve 5 min', 'Agachamento livre sem carga 2 x 15', 'Força - 4 séries', 'Agachamento com barra 4 x 8 90s', 'Leg press 45 4 x 10 90s', 'Cadeira extensora 3 x 12 60s', 'Finalizador - AMRAP 10', 'Avanço com halteres 12 reps', 'Prancha 40 s'];
+function criaDoPdf(linhas, arq) {
+  if (!linhas.length) return derro('Este PDF não tem texto. Deve ser uma foto ou folha escaneada, que ainda não conseguimos ler.');
+  const r = interpreta(linhas); if (!r.blocos.length) return derro('Li o PDF, mas não reconheci nenhum exercício. Crie o treino em branco ou tente outro arquivo.');
+  const t = { id: id(), nome: $('#n-nome').value.trim() || r.nome, mod: $('#n-mod').value.trim() || 'Geral', pub: null, blocos: r.blocos, origem: { arq, txt: linhas.slice(0, 300).join('\n') } };
+  S.treinos.push(t); grava(); vai('#/treino/' + t.id);
+}
+function faixaPdf(t) {
+  if (!t.origem) return '';
+  const n = t.blocos.reduce((a, b) => a + b.itens.length, 0);
+  return `<section class="cx pilha" style="border-color:var(--warn)"><div class="lin entre"><div class="cresce" style="flex-basis:220px"><h2>Confira antes de publicar</h2><p class="mut peq" style="overflow-wrap:anywhere">${t.blocos.length} ${t.blocos.length === 1 ? 'bloco' : 'blocos'} e ${n} ${n === 1 ? 'exercício lido' : 'exercícios lidos'} de ${esc(t.origem.arq)}</p></div>${bot('conferi', 'Já conferi')}</div><details><summary>Ver o texto do PDF</summary><pre>${esc(t.origem.txt)}</pre></details></section>`;
+}
+
 // ---- navegação ----
 function rota() { const [c, q] = location.hash.slice(2).split('?'); const p = c.split('/'); return { n: p[0] || 'login', arg: p[1], q: new URLSearchParams(q || '') }; }
 let ultima = '';
@@ -423,6 +496,17 @@ function move(l, n, d, acao, chave) {
   const b = x => $(`[data-a="${acao}"][data-v="${chave(n + d)}:${x}"]`);
   (b(d).disabled ? b(-d) : b(d)).focus();
 }
+async function importa() {
+  const f = $('#n-pdf').files[0], b = $('#dlg form .btn.pri');
+  if (!f) return derro('Escolha um arquivo PDF.');
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return derro('O arquivo precisa ser um PDF.');
+  derro(''); b.disabled = true; b.textContent = 'Lendo o PDF…';
+  let linhas = null; try { linhas = await lePdf(f); } catch (e) { console.warn(e); }
+  if (!b.isConnected || !$('#dlg').open) return; // cancelou durante a leitura
+  b.disabled = false; b.textContent = 'Criar treino';
+  if (!linhas) return derro('Não consegui abrir este PDF. Ele pode estar protegido por senha ou com defeito.');
+  if (criaDoPdf(linhas, f.name) !== false) $('#dlg').close();
+}
 const A = {
   gaveta: () => {
     const n = rota().n, at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[n] || n;
@@ -435,11 +519,20 @@ const A = {
   fecha: () => $('#dlg').close(),
   sair: () => { S.papel = null; grava(); vai('#/login'); },
   restaurar: () => dialogo('Restaurar os dados de exemplo?', '<p class="mut">Tudo o que você mudou neste protótipo será apagado.</p>', 'Restaurar', () => { const p = S.papel; S = semente(); S.papel = p; grava(); vai('#/inicio'); }),
-  novo: () => dialogo('Novo treino', `<label class="campo">Nome<input class="fld" id="n-nome" placeholder="Treino A · Peito e tríceps"></label><label class="campo">Modalidade<input class="fld" id="n-mod" value="Musculação"></label><label class="campo">Começar de<select class="fld" id="n-base"><option value="">Treino em branco</option>${S.treinos.map(t => `<option value="${t.id}">Cópia de ${esc(t.nome)}</option>`).join('')}</select></label>`, 'Criar treino', () => {
-    const nome = $('#n-nome').value.trim(); if (!nome) return derro('Dê um nome ao treino.');
-    const base = treino($('#n-base').value), t = { id: id(), nome, mod: $('#n-mod').value.trim() || 'Geral', pub: null, blocos: base ? copia(base.blocos) : [bl('Aquecimento', 'Tempo livre', 10, [['', '']])] };
-    S.treinos.push(t); grava(); vai('#/treino/' + t.id);
-  }),
+  novo: () => {
+    dialogo('Novo treino', `<div class="pilha" style="gap:8px" role="radiogroup" aria-label="Como começar"><label class="op"><input type="radio" name="base" value="branco" checked>Em branco</label><label class="op"><input type="radio" name="base" value="copia">Copiar um treino</label><label class="op"><input type="radio" name="base" value="pdf">Importar de um PDF</label></div>
+      <label class="campo" data-so="copia" hidden>Treino<select class="fld" id="n-base">${S.treinos.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join('')}</select></label>
+      <div class="campo" data-so="pdf" hidden><label class="campo">Arquivo PDF<input class="fld arq" id="n-pdf" type="file" accept="application/pdf,.pdf"></label><span class="peq">O PDF é lido neste aparelho e não é enviado a ninguém.</span><button type="button" class="lk" data-a="pdfexemplo" style="padding:4px 0">Não tem um PDF? Usar um exemplo</button></div>
+      <label class="campo"><span>Nome<span data-so="pdf" hidden> (se vazio, uso o título do PDF)</span></span><input class="fld" id="n-nome" placeholder="Treino A · Peito e tríceps"></label><label class="campo">Modalidade<input class="fld" id="n-mod" value="Musculação"></label>`, 'Criar treino', () => {
+      const base = $('#dlg [name=base]:checked').value, nome = $('#n-nome').value.trim();
+      if (base === 'pdf') { importa(); return false; }
+      if (!nome) return derro('Dê um nome ao treino.');
+      const t = { id: id(), nome, mod: $('#n-mod').value.trim() || 'Geral', pub: null, blocos: base === 'copia' ? copia(treino($('#n-base').value).blocos) : [bl('Aquecimento', 'Tempo livre', 10, [['', '']])] };
+      S.treinos.push(t); grava(); vai('#/treino/' + t.id);
+    });
+  },
+  pdfexemplo: () => { if (criaDoPdf(PDF_EXEMPLO, 'exemplo.pdf') !== false) $('#dlg').close(); },
+  conferi: () => { delete T().origem; muda(); toast('Pronto. Agora é só revisar e publicar.'); },
   abrebloco: v => {
     blAberto = blAberto === v ? null : v; render();
     $(`#bl-${v} .bl-abre`).focus({ preventScroll: true });
@@ -530,6 +623,8 @@ document.addEventListener('change', e => {
   if (d.padrao) { S.tvs.find(t => t.id === d.padrao).padrao = x.value; muda(); }
   if (d.peca) { S.pecas[d.peca].on = x.checked; muda(); }
   if ('relogio' in d) { S.tela.relogio = x.checked; muda(); }
+  if (x.name === 'base') { document.querySelectorAll('#dlg [data-so]').forEach(e => { e.hidden = e.dataset.so !== x.value; }); derro(''); }
+  if (x.id === 'n-pdf') derro('');
   if (x.name === 'q') $('#ag').hidden = x.value !== 'depois';
 });
 addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
