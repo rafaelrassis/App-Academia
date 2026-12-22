@@ -91,7 +91,10 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .prog { height: 6px; border-radius: 3px; background: var(--s3); overflow: hidden; }
 .prog i { display: block; height: 100%; background: var(--acc); }
 .ctl { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
-.ctl .btn { min-height: 60px; }
+.ctl .btn { min-height: 60px; padding: 0 8px; white-space: normal; line-height: 1.2; }
+.exs button { width: 100%; padding: 12px 10px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.exs button:hover { background: var(--s2); }
+.exs button.on { background: var(--s3); box-shadow: inset 4px 0 var(--acc); }
 
 .dia { position: relative; height: 56px; background: var(--bg); border-radius: 10px; overflow: hidden; }
 .dia span { position: absolute; top: 0; bottom: 0; padding: 8px 10px; overflow: hidden; font-size: 13px; font-weight: 600; background: var(--s3); border-right: 2px solid var(--bg); white-space: nowrap; text-overflow: ellipsis; }
@@ -122,6 +125,14 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .tv .ao { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqw; align-items: center; }
 .tv .ao .c { font: 700 17cqw/.9 var(--cond); font-variant-numeric: tabular-nums; }
 .tv .ao .e { font-size: 2.4cqw; padding: 1.5cqw 0; }
+.tv .fo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 4cqw; align-items: center; }
+.tv .fo .n { margin: 1.4cqw 0 2cqw; font: 700 8.4cqw/1 var(--cond); overflow-wrap: anywhere; text-wrap: balance; }
+.tv .fo .n.longo { font-size: 5.6cqw; }
+.tv .fo .p { font: 700 6cqw/1 var(--cond); }
+.tv .fo .c { font: 700 12cqw/.95 var(--cond); font-variant-numeric: tabular-nums; }
+.tv .fo .k { font-size: 2.2cqw; color: #a3a9b2; }
+.tv .fo .e { font-size: 2cqw; padding: 1.1cqw 0; }
+.tv .fo .e span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv .cheio { height: 100%; align-items: center; justify-content: center; text-align: center; }
 .tv .cheio .t { font-size: 11cqw; } .tv .cheio p { font-size: 3cqw; }
 .tvfull { position: fixed; inset: 0; display: grid; place-items: center; background: #08090b; }
@@ -208,9 +219,12 @@ function semente() {
   ];
   T.forEach(t => { t.pub = copia(t.blocos); t.pubNome = t.nome; });
   T.push({ id: 'fun', nome: 'Circuito de core', mod: 'Funcional', pub: null, blocos: [bl('Circuito', 'Rounds', 15, [['Prancha', '40s'], ['Abdominal remador', '20 reps']])] });
+  const salvos = [bl('Aquecimento padrão', 'Tempo livre', 8, [['Esteira ou bike em ritmo leve', '5 min'], ['Mobilidade de ombro e quadril', '2 × 10']]),
+    bl('Metcon 12 min', 'AMRAP', 12, [['Burpee', '10 reps'], ['Kettlebell swing', '15 reps'], ['Remo', '200 m']]),
+    bl('Core rápido', 'Rounds', 6, [['Prancha isométrica', '3 × 40s'], ['Abdominal remador', '3 × 15']])];
   const semana = f => DIAS.map((_, d) => d === 6 ? [] : copia(f));
   return {
-    papel: null, treinos: T, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
+    papel: null, treinos: T, salvos, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
     tvs: [{ id: 'tv1', nome: 'Musculação', on: true, padrao: 'mus' }, { id: 'tv2', nome: 'Funcional', on: true, padrao: 'cf' }, { id: 'tv3', nome: 'Recepção', on: false, padrao: 'propaganda' }],
     grade: { tv1: semana([{ ini: '06:00', fim: '12:00', c: 'mus' }, { ini: '12:00', fim: '14:00', c: 'propaganda' }, { ini: '14:00', fim: '22:00', c: 'mus' }]),
       tv2: semana([{ ini: '06:00', fim: '09:00', c: 'cf' }, { ini: '09:00', fim: '12:00', c: 'hx' }, { ini: '15:00', fim: '18:00', c: 'hx' }, { ini: '18:00', fim: '22:00', c: 'cf' }]),
@@ -218,7 +232,9 @@ function semente() {
     pecas: [{ id: 'p1', t: 'Plano anual', s: '12x sem juros, fale na recepção', seg: 10, on: true }, { id: 'p2', t: 'Avaliação física', s: 'Agende a sua com o professor', seg: 8, on: true }, { id: 'p3', t: 'Traga um amigo', s: 'A primeira aula é por nossa conta', seg: 8, on: false }]
   };
 }
-const le = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
+// Dados guardados antes de existirem os blocos salvos recebem os de exemplo.
+const completa = d => { if (d && !d.salvos) d.salvos = semente().salvos; return d; };
+const le = () => { try { return completa(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { return null; } };
 let S = le() || semente();
 const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* segue em memória */ } };
 
@@ -279,13 +295,18 @@ const bot = (acao, txt, cls = '', arg = '', ex = '') => `<button type="button" c
 const opcoesC = sel => S.treinos.filter(t => t.pub).map(t => [t.id, `${t.mod} · ${t.pubNome}`]).concat([['propaganda', 'Propaganda'], ['marca', 'Tela da academia']]).map(([v, n]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
 
 const lista = b => b.itens.map(i => `<div class="e"><span>${esc(i.n)}</span><b>${esc(i.p)}</b></div>`).join('');
+function focoTV(b, r, h, rod) {
+  const a = S.aula, n = a.ex || 0, x = b.itens[n], resto = b.itens.slice(n + 1, n + 4), prox = a.blocos[a.i + 1];
+  return `<div><header><span>${esc(b.nome)}</span>${h}</header><div class="fo"><div><div class="k">Exercício ${n + 1} de ${b.itens.length}</div><div class="n ${x.n.length > 26 ? 'longo' : ''}">${esc(x.n)}</div><div class="p" style="color:${S.tela.cor}">${esc(x.p)}</div></div>
+    <div><div class="c" data-crono>${r.t}</div><div class="k" data-rot style="margin-bottom:2.4cqw">${a.pausa ? 'Pausado' : r.l}</div>${resto.length ? `<div class="k">A seguir</div>${lista({ itens: resto })}` : prox ? `<div class="k">Próximo bloco</div><div class="e"><span>${esc(prox.nome)}</span></div>` : '<div class="k">Último exercício da aula</div>'}</div></div>${rod}</div>`;
+}
 function tvHTML(tv, forca) {
   const c = forca ? forca.c : noAr(tv).c, T = S.tela, h = T.relogio ? `<span data-hora>${hm(Date.now())}</span>` : '';
   const rod = T.recado ? `<footer><span>${esc(T.recado)}</span></footer>` : '';
   let m;
   if (!forca && emAula(tv)) {
     const b = S.aula.blocos[S.aula.i], r = relogio();
-    m = `<div><header><span>${esc(S.aula.nome)}</span>${h}</header><div class="ao"><div><div class="t">${esc(b.nome)}</div><div class="c" style="color:${T.cor}" data-crono>${r.t}</div><div data-rot>${S.aula.pausa ? 'Pausado' : r.l}</div></div><div>${lista(b)}</div></div>${rod}</div>`;
+    m = S.aula.foco ? focoTV(b, r, h, rod) : `<div><header><span>${esc(S.aula.nome)}</span>${h}</header><div class="ao"><div><div class="t">${esc(b.nome)}</div><div class="c" style="color:${T.cor}" data-crono>${r.t}</div><div data-rot>${S.aula.pausa ? 'Pausado' : r.l}</div></div><div>${lista(b)}</div></div>${rod}</div>`;
   } else if (c === 'propaganda') {
     const p = S.pecas.filter(x => x.on), a = forca && forca.p || p[Math.floor(Date.now() / 8000) % (p.length || 1)];
     m = a ? `<div class="cheio" style="background:${T.cor};color:#0c0d10"><div class="t">${esc(a.t)}</div><p>${esc(a.s)}</p></div>` : `<div class="cheio"><div class="t">${esc(T.nome)}</div></div>`;
@@ -340,14 +361,14 @@ function blocoHTML(b, n, tot) {
   return `<section class="cx bl" id="bl-${b.id}" aria-label="Bloco ${n + 1}"><div class="bl-top"><button type="button" class="bl-abre" data-a="abrebloco" data-v="${b.id}" aria-expanded="${ab}">${I.abre}<span><b>${esc(b.nome || 'Bloco sem nome')}</b><span class="mut peq" data-resumo>${resumo(b)}</span></span></button>${setas('movebloco', n, n, tot, `o bloco ${n + 1}`)}</div>
     ${!ab ? '' : `<div class="bl-corpo"><div class="bl-cab"><label class="campo">Nome do bloco<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label></div>
     ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="ord">${setas('moveex', n + '.' + m, m, b.itens.length, `o exercício ${m + 1}`)}${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div></div>`).join('')}
-    <div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div>`}</section>`;
+    <div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}<div class="lin" style="gap:4px">${bot('salvabloco', 'Salvar bloco', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div></div>`}</section>`;
 }
 V.treino = i => {
   const t = treino(i); if (!t) return V.treinos();
   if (blTreino !== t.id) { blTreino = t.id; blAberto = t.blocos.length ? t.blocos[0].id : null; }
   return cab('Editar treino', `<span id="estado">${selo(estado(t))}</span> <span class="peq" id="salvo" style="margin-left:8px">Salvo automaticamente</span>`, `<a class="btn" href="#/treinos">Voltar</a>${bot('revisar', 'Revisar', 'pri', t.id)}`) + passos(0)
     + `<div class="pilha">${faixaPdf(t)}<section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
-    ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}${bot('addbloco', 'Adicionar bloco', 'tracejado')}</div>`;
+    ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">${bot('addbloco', 'Adicionar bloco', 'tracejado')}${bot('usarsalvo', 'Usar bloco salvo', 'tracejado')}</div></div>`;
 };
 V.revisar = i => {
   const t = treino(i); if (!t) return V.treinos();
@@ -360,10 +381,12 @@ V.pronto = i => {
 };
 V.aula = () => {
   if (!S.aula) return cab('Aula', '') + `<section class="cx pilha"><h2>Nenhuma aula em andamento</h2><p class="mut">Escolha um treino para começar.</p><div><a class="btn pri" href="#/treinos">Escolher treino</a></div></section>`;
-  const a = S.aula, b = a.blocos[a.i], r = relogio(), ult = a.i === a.blocos.length - 1;
+  const a = S.aula, b = a.blocos[a.i], r = relogio(), ult = a.i === a.blocos.length - 1, x0 = a.ex || 0, fimB = !a.foco || x0 === b.itens.length - 1;
   return cab(esc(a.nome), `Na TV ${a.tvs.map(x => esc((S.tvs.find(t => t.id === x) || {}).nome)).join(' e ')}`, bot('encerrar', 'Encerrar aula', 'per'))
     + `<div class="duas"><section class="cx pilha" style="gap:20px"><div><p class="mut">Bloco ${a.i + 1} de ${a.blocos.length}</p><h2 style="font:700 30px/1.1 var(--cond)">${esc(b.nome)}</h2></div><div><div class="crono" data-crono>${r.t}</div><p class="mut" data-rot>${a.pausa ? 'Pausado' : r.l}</p></div>${b.min ? `<div class="prog"><i data-prog style="width:${r.p}%"></i></div>` : ''}
-    <div class="ctl">${bot('bloco', 'Anterior', '', -1, a.i ? '' : 'disabled')}${bot('pausa', a.pausa ? 'Retomar' : 'Pausar', 'pri')}${bot('bloco', 'Próximo', '', 1, ult ? 'disabled' : '')}</div><div>${b.itens.map(x => `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}</div></section>
+    <div class="ctl">${a.foco && x0 ? bot('exaula', 'Exercício anterior', '', x0 - 1) : bot('bloco', 'Bloco anterior', '', -1, a.i ? '' : 'disabled')}${bot('pausa', a.pausa ? 'Retomar' : 'Pausar', 'pri')}${fimB ? bot('bloco', 'Próximo bloco', '', 1, ult ? 'disabled' : '') : bot('exaula', 'Próximo exercício', '', x0 + 1)}</div>
+    <div class="pilha" style="gap:8px"><span class="mut peq" id="modo-t">A TV mostra</span><div class="abas" role="group" aria-labelledby="modo-t">${[['', 'Bloco inteiro'], ['1', 'Um exercício']].map(([v, n]) => `<button type="button" class="aba ${!!v === !!a.foco ? 'on' : ''}" aria-pressed="${!!v === !!a.foco}" data-a="modofoco" data-v="${v}">${n}</button>`).join('')}</div>${a.foco ? '<p class="mut peq">Toque em um exercício para mostrar na TV. O cronômetro do bloco continua.</p>' : ''}</div>
+    <div class="${a.foco ? 'exs' : ''}">${b.itens.map((x, n) => a.foco ? `<button type="button" class="linha ${n === x0 ? 'on' : ''}" ${n === x0 ? 'aria-current="true"' : ''} data-a="exaula" data-v="${n}"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></button>` : `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}</div></section>
     <aside class="pilha"><section class="cx pilha"><h2>O que a TV mostra</h2>${tvHTML(S.tvs.find(emAula) || S.tvs[0])}</section><section class="cx"><h2>Sequência da aula</h2>${a.blocos.map((x, n) => `<div class="linha"><div class="cresce"><b>${esc(x.nome)}</b><span class="mut peq">${esc(x.formato)}${x.min ? `, ${x.min} min` : ''}</span></div>${n === a.i ? selo(['ar', 'Agora']) : n < a.i ? '<span class="mut peq">Feito</span>' : ''}</div>`).join('')}</section></aside></div>`;
 };
 V.tvs = () => cab('TVs', `${S.tvs.filter(t => t.on).length} de ${S.tvs.length} conectadas`, S.papel === 'gestao' ? bot('parear', 'Conectar TV', 'pri') : '') + `<div class="tres">${S.tvs.map(cartaoTV).join('')}</div>`;
@@ -496,6 +519,17 @@ function move(l, n, d, acao, chave) {
   const b = x => $(`[data-a="${acao}"][data-v="${chave(n + d)}:${x}"]`);
   (b(d).disabled ? b(-d) : b(d)).focus();
 }
+// Blocos salvos: a lista do diálogo guarda os removidos, para permitir desfazer.
+let vistos = [];
+const salvosMarcados = () => [...document.querySelectorAll('#salvos :checked')].map(x => x.value);
+const salvosHTML = marcados => vistos.map(b => !S.salvos.includes(b)
+  ? `<div class="op" style="cursor:default"><span class="cresce mut">${esc(b.nome)} foi removido</span>${bot('voltasalvo', 'Desfazer', 'lev', b.id)}</div>`
+  : `<div class="lin" style="flex-wrap:nowrap;gap:4px"><label class="op cresce"><input type="checkbox" value="${b.id}" ${marcados.includes(b.id) ? 'checked' : ''}><span class="cresce"><b>${esc(b.nome)}</b><br><span class="mut peq">${resumo(b)}</span></span></label>${bot('tirasalvo', I.x, 'ico lev', b.id, `aria-label="Remover ${esc(b.nome)} dos blocos salvos"`)}</div>`).join('')
+  || '<p class="mut">Nenhum bloco salvo ainda. Abra um bloco do treino e toque em Salvar bloco.</p>';
+function mudaSalvos(v, lista) {
+  const m = salvosMarcados(); S.salvos = lista; grava();
+  $('#salvos').innerHTML = salvosHTML(m); $(`#salvos [data-v="${v}"]`).focus();
+}
 async function importa() {
   const f = $('#n-pdf').files[0], b = $('#dlg form .btn.pri');
   if (!f) return derro('Escolha um arquivo PDF.');
@@ -541,6 +575,24 @@ const A = {
   movebloco: v => { const [n, d] = v.split(':').map(Number); move(T().blocos, n, d, 'movebloco', x => x); },
   moveex: v => { const [k, d] = v.split(':'), [b, n] = k.split('.').map(Number); move(T().blocos[b].itens, n, +d, 'moveex', x => b + '.' + x); },
   addbloco: () => { const b = bl('Novo bloco', 'Séries', 0, [['', '']]); T().blocos.push(b); blAberto = b.id; muda(); $('#bl-' + b.id).scrollIntoView(); const e = $(`#bl-${b.id} [data-e$=".nome"]`); e.focus({ preventScroll: true }); e.select(); },
+  salvabloco: v => {
+    const b = T().blocos[v], nome = b.nome.trim();
+    if (!nome || !b.itens.length || b.itens.some(i => !i.n.trim())) return toast('Dê nome ao bloco e aos exercícios antes de salvar.');
+    const n = S.salvos.findIndex(x => x.nome.trim().toLowerCase() === nome.toLowerCase()), novo = { ...copia(b), id: id(), nome };
+    if (n < 0) { S.salvos.push(novo); grava(); return toast('Bloco salvo. Use em qualquer treino.'); }
+    dialogo('Substituir o bloco salvo?', `<p class="mut">Já existe um bloco salvo com o nome ${esc(nome)}. Os treinos que já usam esse bloco não mudam.</p>`, 'Substituir', () => { S.salvos[n] = novo; grava(); toast('Bloco salvo atualizado.'); });
+  },
+  usarsalvo: () => {
+    vistos = [...S.salvos];
+    dialogo('Usar bloco salvo', `<p class="mut">O bloco entra no fim do treino como uma cópia, que você pode ajustar.</p><div class="pilha" style="gap:8px" id="salvos">${salvosHTML([])}</div>`, 'Adicionar', () => {
+      const ids = salvosMarcados(); if (!ids.length) return derro('Escolha pelo menos um bloco.');
+      const novos = S.salvos.filter(b => ids.includes(b.id)).map(b => ({ ...copia(b), id: id() }));
+      T().blocos.push(...novos); blAberto = null; muda(); $('#bl-' + novos[0].id).scrollIntoView();
+      toast(novos.length === 1 ? 'Bloco adicionado.' : `${novos.length} blocos adicionados.`);
+    });
+  },
+  tirasalvo: v => mudaSalvos(v, S.salvos.filter(b => b.id !== v)),
+  voltasalvo: v => mudaSalvos(v, vistos.filter(b => b.id === v || S.salvos.includes(b))),
   rmbloco: v => dialogo('Remover bloco?', `<p class="mut">${esc(T().blocos[v].nome || 'Bloco sem nome')} e seus exercícios saem do treino.</p>`, 'Remover', () => { T().blocos.splice(+v, 1); blAberto = null; muda(); }),
   addex: v => { T().blocos[+v].itens.push({ n: '', p: '' }); muda(); const e = document.querySelectorAll(`[data-e^="b.${v}.i."][data-e$=".n"]`); e[e.length - 1].focus(); },
   rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
@@ -571,7 +623,9 @@ const A = {
     });
   },
   pausa: () => { const a = S.aula; if (a.pausa) { a.ini += Date.now() - a.pausa; a.pausa = null; } else a.pausa = Date.now(); muda(); },
-  bloco: v => { const a = S.aula; a.i = Math.max(0, Math.min(a.blocos.length - 1, a.i + +v)); a.ini = Date.now(); a.pausa = null; muda(); },
+  bloco: v => { const a = S.aula; a.i = Math.max(0, Math.min(a.blocos.length - 1, a.i + +v)); a.ex = 0; a.ini = Date.now(); a.pausa = null; muda(); },
+  modofoco: v => { S.aula.foco = !!v; muda(); $(`[data-a="modofoco"][data-v="${v}"]`).focus({ preventScroll: true }); },
+  exaula: v => { S.aula.ex = +v; muda(); $(`.exs [data-v="${v}"]`).focus({ preventScroll: true }); },
   encerrar: () => dialogo('Encerrar a aula?', '<p class="mut">As TVs voltam para a programação.</p>', 'Encerrar aula', () => { S.aula = null; grava(); vai('#/inicio'); toast('Aula encerrada.'); }),
   trocar: v => { const tv = S.tvs.find(t => t.id === v); dialogo(`Trocar conteúdo da TV ${esc(tv.nome)}`, `<label class="campo">Mostrar<select class="fld" id="tc">${tv.manual ? '<option value="">Voltar para a programação</option>' : ''}${opcoesC(noAr(tv).c)}</select></label><p class="mut peq">Vale até a próxima troca da programação.${tv.on ? '' : ' A TV está sem conexão e recebe a mudança quando voltar.'}</p>`, 'Trocar', () => { const c = $('#tc').value; if (c) tv.manual = { c, ate: fimManual(tv) }; else delete tv.manual; muda(); toast(tv.on ? 'Conteúdo trocado.' : 'A TV recebe a mudança quando voltar.'); }); },
   parear: () => dialogo('Conectar TV', '<p class="mut">Abra o endereço do Treino na TV no navegador da televisão. Ela mostra um código de 6 dígitos.</p><label class="campo">Código da TV<input class="fld" id="cod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label><label class="campo">Nome da TV<input class="fld" id="tvn" placeholder="Sala de spinning"></label><label class="campo">Conteúdo padrão<select class="fld" id="tvp">' + opcoesC('marca') + '</select></label>', 'Conectar', () => {
@@ -624,11 +678,11 @@ document.addEventListener('change', e => {
   if (d.peca) { S.pecas[d.peca].on = x.checked; muda(); }
   if ('relogio' in d) { S.tela.relogio = x.checked; muda(); }
   if (x.name === 'base') { document.querySelectorAll('#dlg [data-so]').forEach(e => { e.hidden = e.dataset.so !== x.value; }); derro(''); }
-  if (x.id === 'n-pdf') derro('');
+  if (x.id === 'n-pdf' || x.closest('#salvos')) derro('');
   if (x.name === 'q') $('#ag').hidden = x.value !== 'depois';
 });
 addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
-addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = JSON.parse(e.newValue); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
+addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = completa(JSON.parse(e.newValue)); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
 setInterval(() => {
   if (S.aula) { const r = relogio(); document.querySelectorAll('[data-crono]').forEach(x => { x.textContent = r.t; }); document.querySelectorAll('[data-rot]').forEach(x => { x.textContent = S.aula.pausa ? 'Pausado' : r.l; }); const p = $('[data-prog]'); if (p) p.style.width = r.p + '%'; }
 }, 250);
