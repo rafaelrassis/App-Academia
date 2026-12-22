@@ -5,6 +5,19 @@ import Icone from "./icone";
 
 const grupos = [
   {
+    nome: "Nova jornada",
+    nota: "Proposta navegável, com dados de exemplo",
+    itens: [
+      { id: "n-login", titulo: "Entrar", src: "/telas/App.html#/login", w: 1440, h: 900 },
+      { id: "n-prof", titulo: "Início · Professor", src: "/telas/App.html#/inicio?papel=professor", w: 1440, h: 900 },
+      { id: "n-ger", titulo: "Início · Gestão", src: "/telas/App.html#/inicio?papel=gestao", w: 1440, h: 900 },
+      { id: "n-treino", titulo: "Montar treino", src: "/telas/App.html#/treino/mus?papel=professor", w: 1440, h: 1100 },
+      { id: "n-tvs", titulo: "TVs", src: "/telas/App.html#/tvs?papel=gestao", w: 1440, h: 900 },
+      { id: "n-prog", titulo: "Programação", src: "/telas/App.html#/programacao?papel=gestao", w: 1440, h: 900 },
+      { id: "n-mapa", titulo: "Mapa da nova jornada", src: "/telas/JornadaNova.html", w: 1440, h: 900 },
+    ],
+  },
+  {
     nome: "Telas da TV",
     nota: "Desenhos e telas que rodam",
     itens: [
