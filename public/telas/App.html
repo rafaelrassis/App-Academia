@@ -141,7 +141,8 @@ dialog form { display: grid; gap: 16px; }
   #toast { width: max-content; }
   .cx { padding: 16px; } .dest { padding: 18px; } .dest .nome { font-size: 32px; }
   .bl-cab { grid-template-columns: minmax(0,1fr) 84px 44px; } .bl-cab > :first-child { grid-column: 1/-1; }
-  .ex { grid-template-columns: minmax(0,1fr) 104px 44px; }
+  .ex { grid-template-columns: minmax(0,1fr) 44px; gap: 6px 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .ex > :first-child { grid-column: 1/-1; }
   .faixa { grid-template-columns: 1fr 1fr 44px; } .faixa select { grid-column: 1/-1; grid-row: 2; }
   .cab .btn.pri { flex: 1; }
   .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
