@@ -31,6 +31,7 @@ button { cursor: pointer; }
 .btn.pri:hover { filter: brightness(1.08); }
 .btn.per { color: var(--bad); }
 .btn.lev { background: transparent; border-color: transparent; color: var(--mut); }
+.btn.lev.per { color: var(--bad); }
 .btn.lev:hover { color: var(--text); background: var(--s2); }
 .btn.ico { width: 44px; padding: 0; flex: none; }
 .btn[disabled] { opacity: .4; cursor: not-allowed; }
@@ -73,9 +74,17 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .passos { display: flex; gap: 8px; list-style: none; margin: 0 0 24px; padding: 0; }
 .passos li { flex: 1; padding-top: 10px; border-top: 3px solid var(--s3); color: var(--mut); font-size: 14px; font-weight: 500; }
 .passos li.on { border-color: var(--acc); color: var(--text); }
-.bl-cab { display: grid; grid-template-columns: minmax(0,1fr) 150px 96px auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+.bl-cab { display: grid; grid-template-columns: minmax(0,1fr) 150px 96px; gap: 8px; align-items: end; margin-bottom: 10px; }
 .bl-cab .fld:first-child { font-weight: 600; }
-.ex { display: grid; grid-template-columns: minmax(0,1fr) 150px 44px; gap: 8px; margin-top: 8px; }
+.ex { display: grid; grid-template-columns: minmax(0,1fr) 150px auto; gap: 8px; margin-top: 8px; }
+.ord { display: flex; }
+.bl { padding: 10px 12px 10px 20px; scroll-margin-top: 130px; }
+.bl-top { display: flex; align-items: center; gap: 4px; }
+.bl-abre { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; background: none; border: 0; text-align: left; }
+.bl-abre b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.bl-abre svg { flex: none; color: var(--mut); }
+.bl-abre[aria-expanded=true] svg { transform: rotate(180deg); }
+.bl-corpo { padding: 12px 8px 10px 0; }
 .tracejado { border-style: dashed; background: transparent; }
 
 .crono { font: 700 clamp(84px,14vw,168px)/.95 var(--cond); font-variant-numeric: tabular-nums; }
@@ -140,8 +149,9 @@ dialog form { display: grid; gap: 16px; }
   main { padding: 20px 16px 48px; } h1 { font-size: 30px; }
   #toast { width: max-content; }
   .cx { padding: 16px; } .dest { padding: 18px; } .dest .nome { font-size: 32px; }
-  .bl-cab { grid-template-columns: minmax(0,1fr) 84px 44px; } .bl-cab > :first-child { grid-column: 1/-1; }
-  .ex { grid-template-columns: minmax(0,1fr) 44px; gap: 6px 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .bl-cab { grid-template-columns: minmax(0,1fr) 96px; } .bl-cab > :first-child { grid-column: 1/-1; }
+  .bl { padding: 8px 6px 8px 14px; } .bl-corpo { padding-right: 8px; }
+  .ex { grid-template-columns: minmax(0,1fr) auto; gap: 6px 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   .ex > :first-child { grid-column: 1/-1; }
   .faixa { grid-template-columns: 1fr 1fr 44px; } .faixa select { grid-column: 1/-1; grid-row: 2; }
   .cab .btn.pri { flex: 1; }
@@ -253,7 +263,7 @@ const I = {
   inicio: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), treinos: ic('<path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/>'),
   tvs: ic('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'), programacao: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), conta: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
-  x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), cima: ic('<path d="M6 15l6-6 6 6"/>'), baixo: ic('<path d="M6 9l6 6 6-6"/>')
+  x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), abre: ic('<path d="M6 9l6 6 6-6"/>'), cima: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'), baixo: ic('<path d="M12 5v14M6 13l6 6 6-6"/>')
 };
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
 const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
@@ -317,13 +327,22 @@ V.inicio = () => {
 };
 V.treinos = () => cab('Treinos', 'Monte, publique e inicie as aulas', bot('novo', 'Novo treino', 'pri')) + `<section class="cx">${S.treinos.map(t => `<div class="linha" style="flex-wrap:wrap"><a class="cresce" style="flex-basis:220px" href="#/treino/${t.id}"><b>${esc(t.nome || 'Sem nome')}</b><span class="mut peq">${esc(t.mod)}, ${t.blocos.length} ${t.blocos.length === 1 ? 'bloco' : 'blocos'}</span></a>${selo(estado(t))}<div class="lin"><a class="btn" href="#/treino/${t.id}">Editar</a>${bot('aula', 'Iniciar aula', '', t.id, S.aula ? 'disabled' : '')}</div></div>`).join('')}</section>`;
 const passos = n => `<ol class="passos">${['Montar', 'Revisar', 'Publicar'].map((p, i) => `<li class="${i <= n ? 'on' : ''}" ${i === n ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>`;
+let blAberto = null, blTreino = null; // um bloco aberto por vez
+const setas = (acao, arg, n, tot, o) => bot(acao, I.cima, 'ico lev', arg + ':-1', `aria-label="Mover ${o} para cima" ${n ? '' : 'disabled'}`) + bot(acao, I.baixo, 'ico lev', arg + ':1', `aria-label="Mover ${o} para baixo" ${n < tot - 1 ? '' : 'disabled'}`);
+const resumo = b => `${esc(b.formato)}${b.min ? `, ${b.min} min` : ''}, ${b.itens.length} ${b.itens.length === 1 ? 'exercício' : 'exercícios'}`;
+function blocoHTML(b, n, tot) {
+  const ab = b.id === blAberto;
+  return `<section class="cx bl" id="bl-${b.id}" aria-label="Bloco ${n + 1}"><div class="bl-top"><button type="button" class="bl-abre" data-a="abrebloco" data-v="${b.id}" aria-expanded="${ab}">${I.abre}<span><b>${esc(b.nome || 'Bloco sem nome')}</b><span class="mut peq" data-resumo>${resumo(b)}</span></span></button>${setas('movebloco', n, n, tot, `o bloco ${n + 1}`)}</div>
+    ${!ab ? '' : `<div class="bl-corpo"><div class="bl-cab"><label class="campo">Nome do bloco<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label></div>
+    ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="ord">${setas('moveex', n + '.' + m, m, b.itens.length, `o exercício ${m + 1}`)}${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div></div>`).join('')}
+    <div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div>`}</section>`;
+}
 V.treino = i => {
   const t = treino(i); if (!t) return V.treinos();
+  if (blTreino !== t.id) { blTreino = t.id; blAberto = t.blocos.length ? t.blocos[0].id : null; }
   return cab('Editar treino', `<span id="estado">${selo(estado(t))}</span> <span class="peq" id="salvo" style="margin-left:8px">Salvo automaticamente</span>`, `<a class="btn" href="#/treinos">Voltar</a>${bot('revisar', 'Revisar', 'pri', t.id)}`) + passos(0)
     + `<div class="pilha"><section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
-    ${t.blocos.map((b, n) => `<section class="cx" aria-label="Bloco ${n + 1}"><div class="bl-cab"><label class="campo">Bloco ${n + 1}<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label>${bot('rmbloco', I.x, 'ico lev', n, `aria-label="Remover bloco ${n + 1}"`)}</div>
-    ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}">${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div>`).join('')}
-    <div style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}</div></section>`).join('')}${bot('addbloco', 'Adicionar bloco', 'tracejado')}</div>`;
+    ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}${bot('addbloco', 'Adicionar bloco', 'tracejado')}</div>`;
 };
 V.revisar = i => {
   const t = treino(i); if (!t) return V.treinos();
@@ -398,6 +417,12 @@ const tvsMarcadas = () => [...document.querySelectorAll('#dlg [name=tv]:checked'
 const junta = ids => ids.map(x => S.tvs.find(t => t.id === x).nome).join(' e ');
 const sobrepoe = (fs, n) => fs.some((f, m) => m !== n && min(fs[n].ini) < min(f.fim) && min(fs[n].fim) > min(f.ini));
 
+// Troca com o vizinho e mantém o foco na seta do item movido.
+function move(l, n, d, acao, chave) {
+  l.splice(n + d, 0, l.splice(n, 1)[0]); muda();
+  const b = x => $(`[data-a="${acao}"][data-v="${chave(n + d)}:${x}"]`);
+  (b(d).disabled ? b(-d) : b(d)).focus();
+}
 const A = {
   gaveta: () => {
     const n = rota().n, at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[n] || n;
@@ -415,11 +440,18 @@ const A = {
     const base = treino($('#n-base').value), t = { id: id(), nome, mod: $('#n-mod').value.trim() || 'Geral', pub: null, blocos: base ? copia(base.blocos) : [bl('Aquecimento', 'Tempo livre', 10, [['', '']])] };
     S.treinos.push(t); grava(); vai('#/treino/' + t.id);
   }),
-  addbloco: () => { T().blocos.push(bl('Novo bloco', 'Séries', 0, [['', '']])); muda(); },
-  rmbloco: v => { T().blocos.splice(+v, 1); muda(); },
+  abrebloco: v => {
+    blAberto = blAberto === v ? null : v; render();
+    $(`#bl-${v} .bl-abre`).focus({ preventScroll: true });
+    if (blAberto && $('#bl-' + v).getBoundingClientRect().top < 130) $('#bl-' + v).scrollIntoView();
+  },
+  movebloco: v => { const [n, d] = v.split(':').map(Number); move(T().blocos, n, d, 'movebloco', x => x); },
+  moveex: v => { const [k, d] = v.split(':'), [b, n] = k.split('.').map(Number); move(T().blocos[b].itens, n, +d, 'moveex', x => b + '.' + x); },
+  addbloco: () => { const b = bl('Novo bloco', 'Séries', 0, [['', '']]); T().blocos.push(b); blAberto = b.id; muda(); $('#bl-' + b.id).scrollIntoView(); const e = $(`#bl-${b.id} [data-e$=".nome"]`); e.focus({ preventScroll: true }); e.select(); },
+  rmbloco: v => dialogo('Remover bloco?', `<p class="mut">${esc(T().blocos[v].nome || 'Bloco sem nome')} e seus exercícios saem do treino.</p>`, 'Remover', () => { T().blocos.splice(+v, 1); blAberto = null; muda(); }),
   addex: v => { T().blocos[+v].itens.push({ n: '', p: '' }); muda(); const e = document.querySelectorAll(`[data-e^="b.${v}.i."][data-e$=".n"]`); e[e.length - 1].focus(); },
   rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
-  revisar: v => { const e = invalido(treino(v)); if (e) toast(e); else vai('#/revisar/' + v); },
+  revisar: v => { const e = invalido(treino(v)); if (!e) return vai('#/revisar/' + v); const r = treino(v).blocos.find(b => !b.nome.trim() || !b.itens.length || b.itens.some(i => !i.n.trim())); if (r) { blAberto = r.id; render(); $('#bl-' + r.id).scrollIntoView(); } toast(e); },
   publicar: v => {
     const t = treino(v);
     dialogo('Publicar treino', `<p class="mut">Em quais TVs?</p>${escolheTVs(x => noAr(x).c === t.id)}<div class="pilha" style="gap:8px"><label class="op"><input type="radio" name="q" value="agora" checked>Agora, até a próxima troca da programação</label>${S.papel === 'gestao' ? '<label class="op"><input type="radio" name="q" value="depois">Agendar um horário</label>' : ''}</div><div id="ag" hidden><div class="faixa" style="grid-template-columns:1fr 1fr 1fr;margin:0"><select class="fld" style="grid-column:auto;grid-row:auto" id="ag-d" aria-label="Dia">${DIAS.map((d, n) => `<option value="${n}" ${n === hoje() ? 'selected' : ''}>${d}</option>`).join('')}</select><input class="fld" type="time" id="ag-i" aria-label="Início" value="18:00"><input class="fld" type="time" id="ag-f" aria-label="Fim" value="19:00"></div></div>`, 'Publicar', () => {
@@ -482,6 +514,7 @@ document.addEventListener('input', e => {
   if (d.e) {
     const t = T(), p = d.e.split('.');
     if (p[0] !== 'b') t[p[0]] = v; else if (p[2] === 'i') t.blocos[p[1]].itens[p[3]][p[4]] = v; else t.blocos[p[1]][p[2]] = p[2] === 'min' ? Math.max(0, Math.min(180, Math.round(+v || 0))) : v;
+    if (p[0] === 'b') { const b = t.blocos[p[1]], q = $('#bl-' + b.id); $('.bl-abre b', q).textContent = b.nome || 'Bloco sem nome'; $('[data-resumo]', q).innerHTML = resumo(b); }
     grava(); $('#estado').innerHTML = selo(estado(t));
   }
   if (d.t) { S.tela[d.t] = v; grava(); $('#previa').innerHTML = tvHTML(null, { c: S.treinos[0].id }); }
