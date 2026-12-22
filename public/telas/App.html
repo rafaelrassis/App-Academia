@@ -91,6 +91,11 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .trava { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--warn); }
 .trava svg { width: 16px; height: 16px; transform: none !important; }
 #salvos .travou, .bl-abre .trava svg { color: var(--warn); }
+.barra { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; padding: 12px 16px; border: 1px solid var(--warn); border-radius: 14px 14px 0 0; background: var(--s2); }
+.barra:empty { display: none; }
+.barra > div { flex: 1 1 220px; }
+.barra b { display: block; }
+main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color: var(--line); color: var(--text); }
 .tracejado { border-style: dashed; background: transparent; }
 
 .crono { font: 700 clamp(84px,14vw,168px)/.95 var(--cond); font-variant-numeric: tabular-nums; }
@@ -167,6 +172,7 @@ dialog form { display: grid; gap: 16px; }
 .acoes { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 13px 18px; border-radius: 10px; background: var(--text); color: #0c0d10; font-weight: 600; z-index: 9; }
 #toast:empty { display: none; }
+body:has(.barra:not(:empty)) #toast { bottom: 150px; }
 
 @media (max-width: 1000px) { .duas, .dest { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 760px) {
@@ -403,6 +409,18 @@ V.inicio = () => {
 };
 V.treinos = () => cab('Treinos', 'Monte, publique e inicie as aulas', bot('novo', 'Novo treino', 'pri')) + `<section class="cx">${S.treinos.map(t => `<div class="linha" style="flex-wrap:wrap"><a class="cresce" style="flex-basis:220px" href="#/treino/${t.id}"><b>${esc(t.nome || 'Sem nome')}</b><span class="mut peq">${esc(t.mod)}, ${t.blocos.length} ${t.blocos.length === 1 ? 'bloco' : 'blocos'}</span></a>${selo(estado(t))}<div class="lin"><a class="btn" href="#/treino/${t.id}">Editar</a>${bot('aula', 'Iniciar aula', '', t.id, S.aula ? 'disabled' : '')}</div></div>`).join('')}</section>`;
 const passos = n => `<ol class="passos">${['Montar', 'Revisar', 'Publicar'].map((p, i) => `<li class="${i <= n ? 'on' : ''}" ${i === n ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>`;
+// Aviso fixo na edição: salvar o treino não é o mesmo que mandar para a TV.
+const naTV = t => S.tvs.filter(v => v.on && !emAula(v) && noAr(v).c === t.id);
+const nomes = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+function barraHTML(t) {
+  const b = (a, d, acao, txt) => `<div><b>${a}</b><span class="mut peq">${d}</span></div>${bot(acao, txt, 'pri', t.id)}`;
+  if (!t.pub) return b('Este treino ainda não está em nenhuma TV', 'Ele fica salvo como rascunho até você publicar.', 'revisar', 'Revisar e publicar');
+  if (!mudou(t)) return '';
+  const l = naTV(t).map(v => esc(v.nome));
+  if (S.aula && S.aula.t === t.id) return b('A aula em andamento não muda', 'Suas mudanças valem depois que ela terminar.', 'atualizatv', 'Publicar mudanças');
+  return l.length ? b('A TV ainda mostra o treino antigo', `Suas mudanças estão salvas, mas não apareceram na TV ${nomes(l)}.`, 'atualizatv', l.length > 1 ? 'Atualizar as TVs' : 'Atualizar a TV')
+    : b('Mudanças ainda não publicadas', 'Estão salvas, mas nenhuma TV vai mostrar enquanto você não publicar.', 'revisar', 'Revisar e publicar');
+}
 let blAberto = null, blTreino = null; // um bloco aberto por vez
 const setas = (acao, arg, n, tot, o) => bot(acao, I.cima, 'ico lev', arg + ':-1', `aria-label="Mover ${o} para cima" ${n ? '' : 'disabled'}`) + bot(acao, I.baixo, 'ico lev', arg + ':1', `aria-label="Mover ${o} para baixo" ${n < tot - 1 ? '' : 'disabled'}`);
 const eraHTML = (x, k) => x.o === undefined ? '' : `<span>${S.papel === 'gestao' ? 'Ajustado pelo professor, era' : 'O original é'} ${esc(x.o || 'vazio')}</span>${bot('volta', 'Voltar ao original', 'lev', k, `aria-label="Voltar ${esc(x.n)} ao original"`)}${S.papel === 'gestao' ? bot('aceita', 'Aceitar', 'lev', k, `aria-label="Aceitar o ajuste de ${esc(x.n)}"`) : ''}`;
@@ -420,7 +438,7 @@ V.treino = i => {
   if (blTreino !== t.id) { blTreino = t.id; const a = t.blocos.find(b => ajustes([b])) || t.blocos[0]; blAberto = a ? a.id : null; }
   return cab('Editar treino', `<span id="estado">${selo(estado(t))}</span> <span class="peq" id="salvo" style="margin-left:8px">Salvo automaticamente</span>`, `<a class="btn" href="#/treinos">Voltar</a>${bot('revisar', 'Revisar', 'pri', t.id)}`) + passos(0)
     + `<div class="pilha">${faixaPdf(t)}<section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
-    ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">${bot('addbloco', 'Adicionar bloco', 'tracejado')}${bot('usarsalvo', 'Usar bloco salvo', 'tracejado')}</div></div>`;
+    ${t.blocos.map((b, n) => blocoHTML(b, n, t.blocos.length)).join('')}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">${bot('addbloco', 'Adicionar bloco', 'tracejado')}${bot('usarsalvo', 'Usar bloco salvo', 'tracejado')}</div></div><div class="barra" id="barra" role="status">${barraHTML(t)}</div>`;
 };
 V.revisar = i => {
   const t = treino(i); if (!t) return V.treinos();
@@ -658,7 +676,12 @@ const A = {
   volta: v => { const [b, i] = v.split('.'), x = T().blocos[b].itens[i]; x.p = x.o; delete x.o; muda(); $(`[data-e="b.${b}.i.${i}.p"]`).focus({ preventScroll: true }); toast('Valor original de volta.'); },
   aceita: v => { const [b, i] = v.split('.'); delete T().blocos[b].itens[i].o; muda(); $(`[data-e="b.${b}.i.${i}.p"]`).focus({ preventScroll: true }); toast('Ajuste aceito. Esse passa a ser o original.'); },
   rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
-  revisar: v => { const e = invalido(treino(v)); if (!e) return vai('#/revisar/' + v); const r = treino(v).blocos.find(b => !b.nome.trim() || !b.itens.length || b.itens.some(i => !i.n.trim())); if (r) { blAberto = r.id; render(); $('#bl-' + r.id).scrollIntoView(); } toast(e); },
+  atualizatv: v => {
+    const t = treino(v); if (!valida(t)) return;
+    const l = naTV(t).map(x => x.nome); publicaVersao(t); muda(); $('h1').focus({ preventScroll: true });
+    toast(l.length ? `Pronto. A TV ${nomes(l)} já mostra o treino novo.` : 'Pronto. Mudanças publicadas.');
+  },
+  revisar: v => { if (valida(treino(v))) vai('#/revisar/' + v); },
   publicar: v => {
     const t = treino(v);
     dialogo('Publicar treino', `<p class="mut">Em quais TVs?</p>${escolheTVs(x => noAr(x).c === t.id)}<div class="pilha" style="gap:8px"><label class="op"><input type="radio" name="q" value="agora" checked>Agora, até a próxima troca da programação</label>${S.papel === 'gestao' ? '<label class="op"><input type="radio" name="q" value="depois">Agendar um horário</label>' : ''}</div><div id="ag" hidden><div class="faixa" style="grid-template-columns:1fr 1fr 1fr;margin:0"><select class="fld" style="grid-column:auto;grid-row:auto" id="ag-d" aria-label="Dia">${DIAS.map((d, n) => `<option value="${n}" ${n === hoje() ? 'selected' : ''}>${d}</option>`).join('')}</select><input class="fld" type="time" id="ag-i" aria-label="Início" value="18:00"><input class="fld" type="time" id="ag-f" aria-label="Fim" value="19:00"></div></div>`, 'Publicar', () => {
@@ -710,6 +733,13 @@ const A = {
   rmpeca: v => dialogo('Remover anúncio?', `<p class="mut">${esc(S.pecas[v].t)}</p>`, 'Remover', () => { S.pecas.splice(+v, 1); muda(); }),
   cor: v => { S.tela.cor = v; muda(); }
 };
+// Mostra onde está o erro antes de seguir.
+function valida(t) {
+  const e = invalido(t); if (!e) return true;
+  const r = t.blocos.find(b => !completo(b));
+  if (r) { blAberto = r.id; render(); $('#bl-' + r.id).scrollIntoView(); }
+  toast(e); return false;
+}
 const T = () => treino(rota().arg), G = () => { if (!S.grade[pTv]) pTv = S.tvs[0].id; return S.grade[pTv][pDia]; };
 const faixaHoje = (tv, c) => S.grade[tv.id][hoje()].find(f => f.c === c && min(f.fim) > agoraMin());
 
@@ -731,6 +761,7 @@ document.addEventListener('input', e => {
     if (p[0] !== 'b') t[p[0]] = v; else if (p[2] === 'i') { const b = t.blocos[p[1]], i = b.itens[p[3]]; if (p[4] === 'p') { ajusta(b, i, v); const q = $(`[data-era="${p[1]}.${p[3]}"]`); if (q) q.innerHTML = eraHTML(i, p[1] + '.' + p[3]); } else i[p[4]] = v; } else t.blocos[p[1]][p[2]] = p[2] === 'min' ? Math.max(0, Math.min(180, Math.round(+v || 0))) : v;
     if (p[0] === 'b') { const b = t.blocos[p[1]], q = $('#bl-' + b.id); $('.bl-abre b', q).textContent = b.nome || 'Bloco sem nome'; $('[data-resumo]', q).innerHTML = resumo(b); }
     grava(); $('#estado').innerHTML = selo(estado(t));
+    const h = barraHTML(t); if ($('#barra').dataset.h !== h) { $('#barra').innerHTML = h; $('#barra').dataset.h = h; }
   }
   if (d.t) { S.tela[d.t] = v; grava(); $('#previa').innerHTML = tvHTML(null, { c: S.treinos[0].id }); }
 });
