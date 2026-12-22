@@ -5,6 +5,7 @@ import telas from "../../lib/telas.json";
 export const metadata = { title: "Telas · Treino na TV" };
 
 const grupos = [
+  { nome: "Nova jornada", arquivos: ["App.html", "JornadaNova.html"] },
   { nome: "Telas da TV", arquivos: ["Main.html", "Foco.html", "Largada.html", "Rodando.html", "Parear.html"] },
   { nome: "Painel do professor", arquivos: ["Painel.html", "Blocos.html", "Programacao.html", "TelasTVs.html"] },
   { nome: "Produto", arquivos: ["Jornada.html", "Offline.html"] },

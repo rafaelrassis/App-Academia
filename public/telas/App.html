@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova jornada · Treino na TV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #0c0d10; --s1: #15171c; --s2: #1c1f25; --s3: #262a32; --line: rgba(255,255,255,.09); --text: #f5f6f7; --mut: #a3a9b2; --acc: #ff5c1a; --ok: #58d68d; --warn: #ffc24b; --bad: #ff7b72; --cond: 'Barlow Condensed','Arial Narrow',sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html, body, #app { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 700 34px/1.1 var(--cond); outline: 0; }
+h2 { font: 600 17px/1.3 Inter, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.mut { color: var(--mut); }
+.peq { font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lin { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.entre { justify-content: space-between; }
+.cresce { flex: 1 1 0; }
+.pilha { display: grid; gap: 16px; align-content: start; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--s2); font-weight: 600; white-space: nowrap; }
+.btn:hover { background: var(--s3); }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: #0c0d10; }
+.btn.pri:hover { filter: brightness(1.08); }
+.btn.per { color: var(--bad); }
+.btn.lev { background: transparent; border-color: transparent; color: var(--mut); }
+.btn.lev:hover { color: var(--text); background: var(--s2); }
+.btn.ico { width: 44px; padding: 0; flex: none; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.fld { width: 100%; min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font-size: 16px; }
+.fld.semborda { background: transparent; border-color: transparent; }
+.fld.semborda:hover { border-color: var(--line); }
+.campo { display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
+.campo > .fld { color: var(--text); font-weight: 400; }
+.erro { color: var(--bad); font-size: 14px; }
+.erro:empty { display: none; }
+
+.shell { display: grid; grid-template-columns: 232px minmax(0,1fr); min-height: 100%; }
+.menu { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; background: var(--s1); border-right: 1px solid var(--line); }
+.marca { display: flex; align-items: center; gap: 12px; font: 700 21px/1.1 var(--cond); }
+.marca i { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--acc); display: grid; place-items: center; }
+.menu .marca { padding: 0 8px 20px; }
+.nav { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--mut); font-weight: 500; }
+.nav:hover { background: var(--s2); color: var(--text); }
+.nav.on { background: var(--s3); color: var(--text); font-weight: 600; }
+.nav.on svg { color: var(--acc); }
+.nav svg { flex: none; }
+.conta { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.ini { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font-weight: 600; font-size: 13px; color: var(--text); }
+.barra, .topo { display: none; }
+main { padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max-width: 1280px; }
+.cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.cab p { color: var(--mut); margin-top: 4px; }
+
+.cx { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.duas { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; align-items: start; }
+.tres { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; }
+.dest { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,420px); gap: 28px; align-items: center; padding: 28px; }
+.dest .nome { font: 700 40px/1.05 var(--cond); }
+.linha { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.linha:first-of-type { border-top: 0; }
+.linha b { display: block; font-weight: 600; }
+.hora { flex: none; width: 116px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--mut); }
+.selo { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--mut); white-space: nowrap; }
+.selo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.selo.ok { color: var(--ok); } .selo.warn { color: var(--warn); } .selo.bad { color: var(--bad); } .selo.ar { color: var(--acc); }
+
+.passos { display: flex; gap: 8px; list-style: none; margin: 0 0 24px; padding: 0; }
+.passos li { flex: 1; padding-top: 10px; border-top: 3px solid var(--s3); color: var(--mut); font-size: 14px; font-weight: 500; }
+.passos li.on { border-color: var(--acc); color: var(--text); }
+.bl-cab { display: grid; grid-template-columns: minmax(0,1fr) 150px 96px auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+.bl-cab .fld:first-child { font-weight: 600; }
+.ex { display: grid; grid-template-columns: minmax(0,1fr) 150px 44px; gap: 8px; margin-top: 8px; }
+.tracejado { border-style: dashed; background: transparent; }
+
+.crono { font: 700 clamp(84px,14vw,168px)/.95 var(--cond); font-variant-numeric: tabular-nums; }
+.prog { height: 6px; border-radius: 3px; background: var(--s3); overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--acc); }
+.ctl { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
+.ctl .btn { min-height: 60px; }
+
+.dia { position: relative; height: 56px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+.dia span { position: absolute; top: 0; bottom: 0; padding: 8px 10px; overflow: hidden; font-size: 13px; font-weight: 600; background: var(--s3); border-right: 2px solid var(--bg); white-space: nowrap; text-overflow: ellipsis; }
+.dia span.agora { background: var(--acc); color: #0c0d10; }
+.abas { display: flex; gap: 6px; flex-wrap: wrap; }
+.aba { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--mut); font-weight: 600; }
+.aba.on { background: var(--text); color: #0c0d10; border-color: var(--text); }
+.faixa { display: grid; grid-template-columns: 146px 146px minmax(0,1fr) 44px; gap: 8px; margin-top: 8px; }
+.cor { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--s1); outline: 1px solid var(--line); }
+.cor.on { outline: 3px solid var(--text); }
+.op { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.op:has(:checked) { border-color: var(--acc); }
+.op input { width: 20px; height: 20px; accent-color: var(--acc); flex: none; }
+.op:has(:disabled) { opacity: .5; cursor: not-allowed; }
+
+/* TV: tudo em cqw, a mesma peça serve de prévia e de tela cheia */
+.tv { container-type: inline-size; aspect-ratio: 16/9; width: 100%; background: #08090b; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.tv > div { height: 100%; padding: 3cqw; display: flex; flex-direction: column; gap: 2cqw; font-size: 1.7cqw; line-height: 1.3; }
+.tv header, .tv footer { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+.tv header { font: 600 2.6cqw/1 var(--cond); }
+.tv footer { font-size: 1.6cqw; color: #a3a9b2; }
+.tv .t { font: 700 5cqw/1 var(--cond); }
+.tv .g { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 1.6cqw; flex: 1; min-height: 0; }
+.tv .g > div { background: #15171c; border-radius: 1cqw; padding: 1.8cqw; overflow: hidden; }
+.tv .g h4 { margin: 0 0 1cqw; font: 700 2.8cqw/1.1 var(--cond); }
+.tv .e { display: flex; justify-content: space-between; gap: 1cqw; padding: .9cqw 0; border-top: 1px solid rgba(255,255,255,.09); }
+.tv .e b { white-space: nowrap; flex: none; }
+.tv .ao { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqw; align-items: center; }
+.tv .ao .c { font: 700 17cqw/.9 var(--cond); font-variant-numeric: tabular-nums; }
+.tv .ao .e { font-size: 2.4cqw; padding: 1.5cqw 0; }
+.tv .cheio { height: 100%; align-items: center; justify-content: center; text-align: center; }
+.tv .cheio .t { font-size: 11cqw; } .tv .cheio p { font-size: 3cqw; }
+.tvfull { position: fixed; inset: 0; display: grid; place-items: center; background: #08090b; }
+.tvfull .tv { width: min(100vw,177.78vh); border: 0; border-radius: 0; }
+
+.login { min-height: 100%; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+.login form { width: 100%; max-width: 380px; margin: auto; display: grid; gap: 18px; padding: 40px 0; }
+.login .esq { padding: 0 24px; display: grid; }
+.login .dir { background: var(--acc); color: #0c0d10; display: grid; align-content: center; gap: 28px; padding: 6vw 5vw; }
+.login .dir .fr { font: 700 clamp(32px,3.6vw,54px)/1.05 var(--cond); max-width: 14em; }
+.login .dir .tv { color: var(--text); border: 10px solid #0c0d10; border-radius: 16px; }
+.lk { background: none; border: 0; padding: 10px 0; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+
+dialog { width: min(520px,calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--line); border-radius: 16px; background: var(--s1); color: var(--text); padding: 24px; }
+dialog::backdrop { background: rgba(0,0,0,.65); }
+dialog h2 { font: 700 26px/1.15 var(--cond); }
+dialog form { display: grid; gap: 16px; }
+.acoes { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 13px 18px; border-radius: 10px; background: var(--text); color: #0c0d10; font-weight: 600; z-index: 9; }
+#toast:empty { display: none; }
+
+@media (max-width: 1000px) { .duas, .dest { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 760px) {
+  .shell { display: block; } .menu { display: none; }
+  .topo { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+  .topo .ini { width: 44px; height: 44px; }
+  .barra { display: flex; position: fixed; inset: auto 0 0; z-index: 5; background: var(--s1); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom,0px)); }
+  .barra a { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 7px 0; font-size: 12px; font-weight: 500; color: var(--mut); }
+  .barra a.on { color: var(--text); } .barra a.on svg { color: var(--acc); }
+  main { padding: 12px 16px 110px; } h1 { font-size: 30px; }
+  #toast { bottom: 92px; width: max-content; }
+  .cx { padding: 16px; } .dest { padding: 18px; } .dest .nome { font-size: 32px; }
+  .bl-cab { grid-template-columns: minmax(0,1fr) 84px 44px; } .bl-cab > :first-child { grid-column: 1/-1; }
+  .ex { grid-template-columns: minmax(0,1fr) 104px 44px; }
+  .faixa { grid-template-columns: 1fr 1fr 44px; } .faixa select { grid-column: 1/-1; grid-row: 2; }
+  .cab .btn.pri { flex: 1; }
+  .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+// Protótipo: dados de exemplo, guardados só neste navegador em chave própria.
+const CHAVE = 'treino-na-tv:prototipo-jornada';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const copia = o => JSON.parse(JSON.stringify(o));
+const id = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const FORMATOS = ['Séries', 'AMRAP', 'EMOM', 'For time', 'Tabata', 'Rounds', 'Estações', 'Tempo livre'];
+const CORES = [['#ff5c1a', 'Laranja'], ['#e8ff3a', 'Limão'], ['#38bdf8', 'Azul'], ['#ff5a7a', 'Rosa'], ['#3ddc97', 'Verde']];
+
+const bl = (nome, formato, min, itens) => ({ id: id(), nome, formato, min, itens: itens.map(([n, p]) => ({ n, p })) });
+function semente() {
+  const T = [
+    { id: 'mus', nome: 'Treino B · Costas e bíceps', mod: 'Musculação', blocos: [
+      bl('Aquecimento', 'Tempo livre', 10, [['Esteira em ritmo leve', '5 min'], ['Rotação de ombro com elástico', '2 × 15'], ['Remada leve na polia', '2 × 15']]),
+      bl('Força', 'Séries', 0, [['Puxada frontal aberta', '4 × 10 · 90s'], ['Remada curvada com barra', '4 × 10 · 90s'], ['Remada baixa triângulo', '3 × 12 · 60s']]),
+      bl('Acessórios', 'Séries', 0, [['Rosca direta barra W', '4 × 12 · 60s'], ['Rosca martelo', '3 × 12 · 45s'], ['Face pull na polia', '3 × 15 · 45s']])] },
+    { id: 'cf', nome: 'WOD do dia', mod: 'CrossFit', blocos: [
+      bl('Aquecimento', 'Rounds', 8, [['Remo', '300 m'], ['Air squat', '15 reps'], ['Band pull apart', '15 reps']]),
+      bl('Força', 'EMOM', 10, [['Agachamento frontal', '3 reps a 70%']]),
+      bl('Metcon', 'AMRAP', 12, [['Thruster 40/30 kg', '9 reps'], ['Barra fixa', '12 reps'], ['Burpee box jump', '15 reps']])] },
+    { id: 'hx', nome: 'Simulado de estações', mod: 'Hyrox', blocos: [
+      bl('Base de corrida', 'Séries', 0, [['Corrida entre estações', '1 km cada']]),
+      bl('Estações 1 a 3', 'Estações', 0, [['SkiErg', '1000 m'], ['Empurrar trenó', '50 m'], ['Puxar trenó', '50 m']])] }
+  ];
+  T.forEach(t => { t.pub = copia(t.blocos); t.pubNome = t.nome; });
+  T.push({ id: 'fun', nome: 'Circuito de core', mod: 'Funcional', pub: null, blocos: [bl('Circuito', 'Rounds', 15, [['Prancha', '40s'], ['Abdominal remador', '20 reps']])] });
+  const semana = f => DIAS.map((_, d) => d === 6 ? [] : copia(f));
+  return {
+    papel: null, treinos: T, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
+    tvs: [{ id: 'tv1', nome: 'Musculação', on: true, padrao: 'mus' }, { id: 'tv2', nome: 'Funcional', on: true, padrao: 'cf' }, { id: 'tv3', nome: 'Recepção', on: false, padrao: 'propaganda' }],
+    grade: { tv1: semana([{ ini: '06:00', fim: '12:00', c: 'mus' }, { ini: '12:00', fim: '14:00', c: 'propaganda' }, { ini: '14:00', fim: '22:00', c: 'mus' }]),
+      tv2: semana([{ ini: '06:00', fim: '09:00', c: 'cf' }, { ini: '09:00', fim: '12:00', c: 'hx' }, { ini: '15:00', fim: '18:00', c: 'hx' }, { ini: '18:00', fim: '22:00', c: 'cf' }]),
+      tv3: semana([{ ini: '06:00', fim: '22:00', c: 'propaganda' }]) },
+    pecas: [{ id: 'p1', t: 'Plano anual', s: '12x sem juros, fale na recepção', seg: 10, on: true }, { id: 'p2', t: 'Avaliação física', s: 'Agende a sua com o professor', seg: 8, on: true }, { id: 'p3', t: 'Traga um amigo', s: 'A primeira aula é por nossa conta', seg: 8, on: false }]
+  };
+}
+const le = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
+let S = le() || semente();
+const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* segue em memória */ } };
+
+// ---- regras ----
+const min = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const agoraMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const hoje = () => (new Date().getDay() + 6) % 7;
+const treino = i => S.treinos.find(t => t.id === i);
+const nomeC = c => c === 'propaganda' ? 'Propaganda' : c === 'marca' ? 'Tela da academia' : treino(c) ? treino(c).pubNome || treino(c).nome : 'Tela da academia';
+const faixaDe = tv => (S.grade[tv.id][hoje()] || []).find(f => agoraMin() >= min(f.ini) && agoraMin() < min(f.fim));
+const emAula = tv => !!S.aula && S.aula.tvs.includes(tv.id);
+// Ordem de prioridade: aula, publicação manual, programação, conteúdo padrão.
+function noAr(tv) {
+  if (emAula(tv)) return { c: S.aula.t, porque: 'Aula em andamento' };
+  if (tv.manual && Date.now() < tv.manual.ate) return { c: tv.manual.c, porque: 'Publicado até ' + hm(tv.manual.ate) };
+  const f = faixaDe(tv);
+  return f ? { c: f.c, porque: `Programação, ${f.ini} às ${f.fim}` } : { c: tv.padrao, porque: 'Conteúdo padrão' };
+}
+const hm = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function fimManual(tv) { // até a próxima troca da programação, ou o fim do dia
+  const m = agoraMin(), pts = S.grade[tv.id][hoje()].flatMap(f => [min(f.ini), min(f.fim)]).filter(x => x > m);
+  const d = new Date(); d.setHours(0, pts.length ? Math.min(...pts) : 1439, 0, 0);
+  return d.getTime() > Date.now() ? d.getTime() : Date.now() + 60000;
+}
+const mudou = t => !!t.pub && (JSON.stringify(t.pub) !== JSON.stringify(t.blocos) || t.pubNome !== t.nome);
+const publicaVersao = t => { t.pub = copia(t.blocos); t.pubNome = t.nome; };
+const invalido = t => !t.nome.trim() ? 'Dê um nome ao treino.' : !t.blocos.length ? 'Adicione pelo menos um bloco.' : t.blocos.some(b => !b.nome.trim()) ? 'Há um bloco sem nome.' : t.blocos.some(b => !b.itens.length || b.itens.some(i => !i.n.trim())) ? 'Há exercício sem nome ou bloco vazio.' : '';
+function estado(t) {
+  if (S.aula && S.aula.t === t.id) return ['ar', 'Em aula'];
+  if (!t.pub) return ['', 'Rascunho'];
+  if (mudou(t)) return ['warn', 'Alterações não publicadas'];
+  return S.tvs.some(v => v.on && noAr(v).c === t.id) ? ['ok', 'No ar'] : ['', 'Publicado'];
+}
+const selo = ([c, n]) => `<span class="selo ${c}">${n}</span>`;
+const seg = () => { const a = S.aula; return ((a.pausa || Date.now()) - a.ini) / 1000; };
+function relogio() {
+  const b = S.aula.blocos[S.aula.i], s = seg(), f = v => String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+  if (s < 0) return { t: String(Math.ceil(-s)), l: 'Começa em', p: 0 };
+  if (!b.min) return { t: f(s), l: 'Tempo decorrido', p: 0 };
+  const r = b.min * 60 - s;
+  return { t: f(Math.max(0, Math.ceil(r))), l: r <= 0 ? 'Tempo encerrado' : 'Tempo restante', p: Math.min(100, s / (b.min * 60) * 100) };
+}
+
+// ---- peças ----
+const ic = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  inicio: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), treinos: ic('<path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/>'),
+  tvs: ic('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'), programacao: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), mais: ic('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), cima: ic('<path d="M6 15l6-6 6 6"/>'), baixo: ic('<path d="M6 9l6 6 6-6"/>')
+};
+const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
+const SO_GESTAO = ['programacao', 'propaganda', 'aparencia', 'mais'];
+const menu = () => Object.keys(MENU).filter(k => S.papel === 'gestao' || !SO_GESTAO.includes(k));
+const PESSOA = { professor: ['Lucas Prado', 'Professor', 'LP'], gestao: ['Helena Dias', 'Gestão', 'HD'] };
+const marca = `<span class="marca"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0c0d10" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></i>Treino na TV</span>`;
+const cab = (t, s, a = '') => `<div class="cab"><div><h1 tabindex="-1">${t}</h1>${s ? `<p>${s}</p>` : ''}</div>${a ? `<div class="lin">${a}</div>` : ''}</div>`;
+const bot = (acao, txt, cls = '', arg = '', ex = '') => `<button type="button" class="btn ${cls}" data-a="${acao}" data-v="${esc(arg)}" ${ex}>${txt}</button>`;
+const opcoesC = sel => S.treinos.filter(t => t.pub).map(t => [t.id, `${t.mod} · ${t.pubNome}`]).concat([['propaganda', 'Propaganda'], ['marca', 'Tela da academia']]).map(([v, n]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+
+const lista = b => b.itens.map(i => `<div class="e"><span>${esc(i.n)}</span><b>${esc(i.p)}</b></div>`).join('');
+function tvHTML(tv, forca) {
+  const c = forca ? forca.c : noAr(tv).c, T = S.tela, h = T.relogio ? `<span data-hora>${hm(Date.now())}</span>` : '';
+  const rod = T.recado ? `<footer><span>${esc(T.recado)}</span></footer>` : '';
+  let m;
+  if (!forca && emAula(tv)) {
+    const b = S.aula.blocos[S.aula.i], r = relogio();
+    m = `<div><header><span>${esc(S.aula.nome)}</span>${h}</header><div class="ao"><div><div class="t">${esc(b.nome)}</div><div class="c" style="color:${T.cor}" data-crono>${r.t}</div><div data-rot>${S.aula.pausa ? 'Pausado' : r.l}</div></div><div>${lista(b)}</div></div>${rod}</div>`;
+  } else if (c === 'propaganda') {
+    const p = S.pecas.filter(x => x.on), a = forca && forca.p || p[Math.floor(Date.now() / 8000) % (p.length || 1)];
+    m = a ? `<div class="cheio" style="background:${T.cor};color:#0c0d10"><div class="t">${esc(a.t)}</div><p>${esc(a.s)}</p></div>` : `<div class="cheio"><div class="t">${esc(T.nome)}</div></div>`;
+  } else if (!treino(c)) m = `<div class="cheio"><div class="t">${esc(T.nome)}</div><p>Bom treino</p></div>`;
+  else {
+    const t = treino(c), bs = forca ? t.blocos : t.pub || t.blocos;
+    m = `<div><header><span>${esc(T.nome)}</span>${h}</header><div class="t" style="color:${T.cor}">${esc(forca ? t.nome : t.pubNome || t.nome)}</div><div class="g">${bs.map(b => `<div><h4>${esc(b.nome)}</h4>${lista(b)}</div>`).join('')}</div>${rod}</div>`;
+  }
+  return `<div class="tv" role="img" aria-label="Prévia da TV">${m}</div>`;
+}
+const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo salvo'}</p></div><div class="lin">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
+
+// ---- telas ----
+const V = {};
+V.login = () => `<div class="login"><div class="esq"><form data-f="login" novalidate>${marca}<div><h1 tabindex="-1">Entrar</h1><p class="mut">Acesse com a conta da sua academia.</p></div>
+  <label class="campo">E-mail<input class="fld" id="email" type="email" autocomplete="username" placeholder="voce@academia.com.br"></label>
+  <label class="campo">Senha<input class="fld" id="senha" type="password" autocomplete="current-password"></label>
+  <p class="erro" id="erro" role="alert"></p><button class="btn pri">Entrar</button><a class="lk" href="#/recuperar">Esqueci minha senha</a></form></div>
+  <div class="dir"><div class="fr">O treino da aula na TV, controlado pelo professor.</div>${tvHTML(null, { c: S.treinos[0].id })}</div></div>`;
+V.recuperar = () => `<div class="login"><div class="esq"><form data-f="recuperar" novalidate>${marca}<div><h1 tabindex="-1">Recuperar senha</h1><p class="mut" id="msg">Informe seu e-mail e enviaremos um link para criar outra senha.</p></div>
+  <label class="campo">E-mail<input class="fld" id="email" type="email" autocomplete="username"></label><p class="erro" id="erro" role="alert"></p><button class="btn pri">Enviar link</button><a class="lk" href="#/login">Voltar para entrar</a></form></div>
+  <div class="dir"><div class="fr">O treino da aula na TV, controlado pelo professor.</div>${tvHTML(null, { c: S.treinos[0].id })}</div></div>`;
+
+function agenda() {
+  return S.tvs.flatMap(tv => S.grade[tv.id][hoje()].filter(f => treino(f.c)).map(f => ({ ...f, tv }))).filter(f => min(f.fim) > agoraMin()).sort((a, b) => min(a.ini) - min(b.ini));
+}
+V.inicio = () => {
+  const d = new Date(), h = d.getHours(), ag = agenda(), p = ag[0], ja = p && min(p.ini) <= agoraMin();
+  let dest;
+  if (S.aula) dest = `<div><p>${selo(['ar', 'Aula em andamento'])}</p><div class="nome">${esc(S.aula.nome)}</div><p class="mut" style="margin:8px 0 20px">Bloco ${S.aula.i + 1} de ${S.aula.blocos.length}: ${esc(S.aula.blocos[S.aula.i].nome)}</p><a class="btn pri" href="#/aula">Controlar a aula</a></div>${tvHTML(S.tvs.find(emAula) || S.tvs[0])}`;
+  else if (p) dest = `<div><p class="mut">${ja ? 'Agora' : 'A seguir'}, ${p.ini} às ${p.fim} na TV ${esc(p.tv.nome)}</p><div class="nome">${esc(nomeC(p.c))}</div><p class="mut" style="margin:8px 0 20px">${esc(treino(p.c).mod)}, ${treino(p.c).pub.length} ${treino(p.c).pub.length === 1 ? 'bloco' : 'blocos'}</p><div class="lin">${bot('aula', 'Iniciar aula', 'pri', p.c)}<a class="btn" href="#/treino/${p.c}">Ver treino</a></div></div>${tvHTML(p.tv, { c: p.c })}`;
+  else dest = `<div><div class="nome">Nenhuma aula programada para o resto do dia</div><p class="mut" style="margin:8px 0 20px">Você ainda pode iniciar qualquer treino.</p><a class="btn pri" href="#/treinos">Escolher treino</a></div>${tvHTML(S.tvs[0])}`;
+  const pend = [...S.tvs.filter(t => !t.on).map(t => [`TV ${t.nome} sem conexão`, 'Confira se ela está ligada e na internet', '#/tvs', 'Ver TVs']), ...S.treinos.filter(mudou).map(t => [t.nome, 'Tem alterações que ainda não foram para a TV', '#/treino/' + t.id, 'Revisar']), ...S.treinos.filter(t => !t.pub).map(t => [t.nome, 'Rascunho, ainda não publicado', '#/treino/' + t.id, 'Continuar'])];
+  const lp = pend.map(([a, b, l, x]) => `<div class="linha"><div class="cresce"><b>${esc(a)}</b><span class="mut peq">${b}</span></div><a class="btn" href="${l}">${x}</a></div>`).join('') || '<p class="mut" style="margin-top:8px">Tudo em ordem.</p>';
+  const la = ag.map(f => `<div class="linha"><span class="hora">${f.ini} às ${f.fim}</span><div class="cresce"><b>${esc(nomeC(f.c))}</b><span class="mut peq">TV ${esc(f.tv.nome)}</span></div></div>`).join('') || '<p class="mut" style="margin-top:8px">Nada mais programado hoje.</p>';
+  return cab(`${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${PESSOA[S.papel][0].split(' ')[0]}`, d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))
+    + `<div class="pilha" style="gap:20px"><section class="cx dest">${dest}</section><div class="tres" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="cx"><h2>Hoje nas TVs</h2>${la}</section><section class="cx"><h2>Precisa de atenção</h2>${lp}</section></div></div>`;
+};
+V.treinos = () => cab('Treinos', 'Monte, publique e inicie as aulas', bot('novo', 'Novo treino', 'pri')) + `<section class="cx">${S.treinos.map(t => `<div class="linha" style="flex-wrap:wrap"><a class="cresce" style="flex-basis:220px" href="#/treino/${t.id}"><b>${esc(t.nome || 'Sem nome')}</b><span class="mut peq">${esc(t.mod)}, ${t.blocos.length} ${t.blocos.length === 1 ? 'bloco' : 'blocos'}</span></a>${selo(estado(t))}<div class="lin"><a class="btn" href="#/treino/${t.id}">Editar</a>${bot('aula', 'Iniciar aula', '', t.id, S.aula ? 'disabled' : '')}</div></div>`).join('')}</section>`;
+const passos = n => `<ol class="passos">${['Montar', 'Revisar', 'Publicar'].map((p, i) => `<li class="${i <= n ? 'on' : ''}" ${i === n ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>`;
+V.treino = i => {
+  const t = treino(i); if (!t) return V.treinos();
+  return cab('Editar treino', `<span id="estado">${selo(estado(t))}</span> <span class="peq" id="salvo" style="margin-left:8px">Salvo automaticamente</span>`, `<a class="btn" href="#/treinos">Voltar</a>${bot('revisar', 'Revisar', 'pri', t.id)}`) + passos(0)
+    + `<div class="pilha"><section class="cx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px"><label class="campo">Nome do treino<input class="fld" data-e="nome" value="${esc(t.nome)}"></label><label class="campo">Modalidade<input class="fld" data-e="mod" value="${esc(t.mod)}"></label></section>
+    ${t.blocos.map((b, n) => `<section class="cx" aria-label="Bloco ${n + 1}"><div class="bl-cab"><label class="campo">Bloco ${n + 1}<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label>${bot('rmbloco', I.x, 'ico lev', n, `aria-label="Remover bloco ${n + 1}"`)}</div>
+    ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}">${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div>`).join('')}
+    <div style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}</div></section>`).join('')}${bot('addbloco', 'Adicionar bloco', 'tracejado')}</div>`;
+};
+V.revisar = i => {
+  const t = treino(i); if (!t) return V.treinos();
+  return cab('Revisar', 'É assim que o treino aparece na TV', `<a class="btn" href="#/treino/${t.id}">Voltar e editar</a>${bot('publicar', 'Publicar', 'pri', t.id)}`) + passos(1) + tvHTML(null, { c: t.id });
+};
+V.pronto = i => {
+  const t = treino(i); if (!t) return V.treinos();
+  const r = S.ultima || { txt: '' };
+  return cab('Treino publicado', esc(r.txt)) + passos(2) + `<div class="duas">${tvHTML(null, { c: t.id })}<section class="cx pilha"><h2>E agora?</h2>${bot('aula', 'Iniciar aula', 'pri', t.id, S.aula ? 'disabled' : '')}<a class="btn" href="#/tvs">Ver as TVs</a><a class="btn lev" href="#/inicio">Ir para o início</a></section></div>`;
+};
+V.aula = () => {
+  if (!S.aula) return cab('Aula', '') + `<section class="cx pilha"><h2>Nenhuma aula em andamento</h2><p class="mut">Escolha um treino para começar.</p><div><a class="btn pri" href="#/treinos">Escolher treino</a></div></section>`;
+  const a = S.aula, b = a.blocos[a.i], r = relogio(), ult = a.i === a.blocos.length - 1;
+  return cab(esc(a.nome), `Na TV ${a.tvs.map(x => esc((S.tvs.find(t => t.id === x) || {}).nome)).join(' e ')}`, bot('encerrar', 'Encerrar aula', 'per'))
+    + `<div class="duas"><section class="cx pilha" style="gap:20px"><div><p class="mut">Bloco ${a.i + 1} de ${a.blocos.length}</p><h2 style="font:700 30px/1.1 var(--cond)">${esc(b.nome)}</h2></div><div><div class="crono" data-crono>${r.t}</div><p class="mut" data-rot>${a.pausa ? 'Pausado' : r.l}</p></div>${b.min ? `<div class="prog"><i data-prog style="width:${r.p}%"></i></div>` : ''}
+    <div class="ctl">${bot('bloco', 'Anterior', '', -1, a.i ? '' : 'disabled')}${bot('pausa', a.pausa ? 'Retomar' : 'Pausar', 'pri')}${bot('bloco', 'Próximo', '', 1, ult ? 'disabled' : '')}</div><div>${b.itens.map(x => `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}</div></section>
+    <aside class="pilha"><section class="cx pilha"><h2>O que a TV mostra</h2>${tvHTML(S.tvs.find(emAula) || S.tvs[0])}</section><section class="cx"><h2>Sequência da aula</h2>${a.blocos.map((x, n) => `<div class="linha"><div class="cresce"><b>${esc(x.nome)}</b><span class="mut peq">${esc(x.formato)}${x.min ? `, ${x.min} min` : ''}</span></div>${n === a.i ? selo(['ar', 'Agora']) : n < a.i ? '<span class="mut peq">Feito</span>' : ''}</div>`).join('')}</section></aside></div>`;
+};
+V.tvs = () => cab('TVs', `${S.tvs.filter(t => t.on).length} de ${S.tvs.length} conectadas`, S.papel === 'gestao' ? bot('parear', 'Conectar TV', 'pri') : '') + `<div class="tres">${S.tvs.map(cartaoTV).join('')}</div>`;
+let pTv = 'tv1', pDia = hoje();
+V.programacao = () => {
+  const tv = S.tvs.find(t => t.id === pTv) || S.tvs[0], fs = S.grade[tv.id][pDia], ini = 300, tot = 1080;
+  return cab('Programação', 'O que cada TV mostra ao longo do dia')
+    + `<div class="pilha" style="gap:20px"><div class="abas" role="group" aria-label="TV">${S.tvs.map(t => `<button type="button" class="aba ${t.id === tv.id ? 'on' : ''}" aria-pressed="${t.id === tv.id}" data-a="ptv" data-v="${t.id}">${esc(t.nome)}</button>`).join('')}</div>
+    <section class="cx pilha"><div class="abas" role="group" aria-label="Dia da semana">${DIAS.map((d, n) => `<button type="button" class="aba ${n === pDia ? 'on' : ''}" aria-pressed="${n === pDia}" data-a="pdia" data-v="${n}">${d}</button>`).join('')}</div>
+    <div><div class="dia" aria-hidden="true">${fs.map(f => { const a = Math.max(ini, min(f.ini)), z = Math.min(ini + tot, min(f.fim)); return z > a ? `<span class="${pDia === hoje() && faixaDe(tv) === f ? 'agora' : ''}" style="left:${(a - ini) / tot * 100}%;width:${(z - a) / tot * 100}%">${esc(treino(f.c) ? treino(f.c).mod : nomeC(f.c))}</span>` : ''; }).join('')}</div><div class="lin entre mut peq" style="flex-wrap:nowrap"><span>05h</span><span>11h</span><span>17h</span><span>23h</span></div></div>
+    <div>${fs.map((f, n) => `<div class="faixa"><input class="fld" type="time" aria-label="Início" data-g="${n}.ini" value="${f.ini}"><input class="fld" type="time" aria-label="Fim" data-g="${n}.fim" value="${f.fim}"><select class="fld" aria-label="Conteúdo" data-g="${n}.c">${opcoesC(f.c)}</select>${bot('rmfaixa', I.x, 'ico lev', n, 'aria-label="Remover horário"')}</div>`).join('') || '<p class="mut">Sem horários neste dia. A TV mostra o conteúdo padrão.</p>'}</div>
+    <div class="lin">${bot('addfaixa', 'Adicionar horário')}${fs.length ? bot('copiardia', 'Copiar para segunda a sexta', 'lev') : ''}</div></section>
+    <section class="cx"><label class="campo">Fora desses horários, a TV ${esc(tv.nome)} mostra<select class="fld" data-padrao="${tv.id}">${opcoesC(tv.padrao)}</select></label></section></div>`;
+};
+V.propaganda = () => {
+  const on = S.pecas.filter(p => p.on), tot = on.reduce((n, p) => n + p.seg, 0);
+  return cab('Propaganda', `${on.length} ${on.length === 1 ? 'anúncio ativo' : 'anúncios ativos'}, ciclo de ${tot} segundos`, bot('peca', 'Novo anúncio', 'pri'))
+    + `<div class="duas"><section class="cx">${S.pecas.map((p, n) => `<div class="linha" style="flex-wrap:wrap"><div class="cresce" style="flex-basis:180px"><b>${esc(p.t)}</b><span class="mut peq">${esc(p.s)} (${p.seg} s)</span></div><label class="lin peq"><input type="checkbox" data-peca="${n}" ${p.on ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)">Ativo</label><div class="lin" style="gap:2px">${bot('sobe', I.cima, 'ico lev', n, `aria-label="Mover ${esc(p.t)} para cima" ${n ? '' : 'disabled'}`)}${bot('desce', I.baixo, 'ico lev', n, `aria-label="Mover ${esc(p.t)} para baixo" ${n < S.pecas.length - 1 ? '' : 'disabled'}`)}${bot('rmpeca', I.x, 'ico lev', n, `aria-label="Remover ${esc(p.t)}"`)}</div></div>`).join('') || '<p class="mut">Nenhum anúncio ainda.</p>'}</section>
+    <section class="cx pilha"><h2>Prévia</h2>${tvHTML(null, { c: 'propaganda', p: on[0] })}<p class="mut peq">Para exibir, escolha Propaganda em um horário da <a href="#/programacao" style="text-decoration:underline">Programação</a>.</p></section></div>`;
+};
+V.aparencia = () => cab('Aparência', 'Vale para todas as TVs na hora') + `<div class="duas" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="cx pilha" style="gap:20px"><label class="campo">Nome da academia<input class="fld" data-t="nome" value="${esc(S.tela.nome)}"></label><label class="campo">Recado no rodapé<input class="fld" data-t="recado" value="${esc(S.tela.recado)}"></label>
+  <div class="campo">Cor de destaque<div class="lin">${CORES.map(([c, n]) => `<button type="button" class="cor ${S.tela.cor === c ? 'on' : ''}" style="background:${c}" aria-label="${n}" aria-pressed="${S.tela.cor === c}" data-a="cor" data-v="${c}"></button>`).join('')}</div></div><label class="op"><input type="checkbox" data-relogio ${S.tela.relogio ? 'checked' : ''}>Mostrar relógio</label></section><section class="cx pilha"><h2>Prévia</h2><div id="previa">${tvHTML(null, { c: S.treinos[0].id })}</div></section></div>`;
+V.mais = () => cab('Mais', '') + `<section class="cx">${['propaganda', 'aparencia'].map(k => `<a class="linha" style="min-height:56px" href="#/${k}">${I[k]}<b>${MENU[k]}</b></a>`).join('')}</section>`;
+V.conta = () => { const p = PESSOA[S.papel]; return cab('Minha conta', '') + `<section class="cx pilha" style="max-width:560px"><div class="lin"><span class="ini">${p[2]}</span><div><b>${p[0]}</b><div class="mut peq">${p[1]}, ${esc(S.tela.nome)}</div></div></div><div class="lin">${bot('sair', 'Sair')}${bot('restaurar', 'Restaurar dados de exemplo', 'lev')}</div></section>`; };
+
+// ---- navegação ----
+function rota() { const [c, q] = location.hash.slice(2).split('?'); const p = c.split('/'); return { n: p[0] || 'login', arg: p[1], q: new URLSearchParams(q || '') }; }
+let ultima = '';
+function render() {
+  const r = rota();
+  if (r.n === 'tv') { const tv = S.tvs.find(t => t.id === r.arg) || S.tvs[0]; $('#app').innerHTML = `<div class="tvfull">${tvHTML(tv)}</div>`; return; }
+  const quer = r.q.get('papel');
+  if (PESSOA[quer]) { S.papel = quer; grava(); history.replaceState(null, '', location.pathname + '#/' + r.n + (r.arg ? '/' + r.arg : '')); }
+  if (r.n === 'login' || r.n === 'recuperar') { $('#app').innerHTML = V[r.n](); return foco(r); }
+  if (!S.papel) { location.replace('#/login'); return; }
+  if (!V[r.n]) { location.replace('#/inicio'); return; }
+  if (S.papel !== 'gestao' && SO_GESTAO.includes(r.n)) { location.replace('#/inicio'); toast('Essa área é da gestão.'); return; }
+  const at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[r.n] || r.n, p = PESSOA[S.papel];
+  const lk = (k, cls, sel) => `<a class="${cls} ${sel ? 'on' : ''}" ${sel ? 'aria-current="page"' : ''} href="#/${k}">${I[k]}<span>${MENU[k] || 'Mais'}</span></a>`;
+  const bar = S.papel === 'gestao' ? ['inicio', 'treinos', 'tvs', 'programacao', 'mais'] : ['inicio', 'treinos', 'tvs'];
+  $('#app').innerHTML = `<div class="shell"><nav class="menu" aria-label="Principal"><a href="#/inicio">${marca}</a>${menu().map(k => lk(k, 'nav', k === at)).join('')}<a class="nav conta" style="border-radius:0" href="#/conta"><span class="ini">${p[2]}</span><span><b style="display:block;color:var(--text);font-weight:600">${p[0]}</b><span class="peq">${p[1]}</span></span></a></nav>
+    <div><div class="topo"><a href="#/inicio">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${p[2]}</a></div><main>${V[r.n](r.arg)}</main></div><nav class="barra" aria-label="Principal">${bar.map(k => lk(k, '', k === at || (k === 'mais' && ['propaganda', 'aparencia'].includes(at)))).join('')}</nav></div>`;
+  foco(r);
+}
+function foco(r) { const k = r.n + '/' + r.arg; if (ultima && ultima !== k) { scrollTo(0, 0); const h = $('h1'); if (h) h.focus({ preventScroll: true }); } ultima = k; }
+const vai = h => { if (location.hash === h) render(); else location.hash = h; };
+let tt; const toast = m => { $('#toast').textContent = m; clearTimeout(tt); tt = setTimeout(() => { $('#toast').textContent = ''; }, 3500); };
+const muda = () => { grava(); render(); };
+
+// ---- diálogos ----
+let aoConfirmar = null;
+function dialogo(titulo, corpo, ok, fn, cls = 'pri') {
+  aoConfirmar = fn;
+  $('#dlg').innerHTML = `<form data-f="dlg" novalidate><h2 id="dlg-t">${titulo}</h2>${corpo}<p class="erro" id="derro" role="alert"></p><div class="acoes">${bot('fecha', 'Cancelar', 'lev')}<button class="btn ${cls}">${ok}</button></div></form>`;
+  $('#dlg').showModal();
+}
+const derro = m => { $('#derro').textContent = m; return false; };
+const escolheTVs = marcadas => `<div class="pilha" style="gap:8px">${S.tvs.map(t => `<label class="op"><input type="checkbox" name="tv" value="${t.id}" ${!t.on || emAula(t) ? 'disabled' : marcadas(t) ? 'checked' : ''}><span class="cresce"><b>${esc(t.nome)}</b><br><span class="mut peq">${!t.on ? 'Sem conexão' : emAula(t) ? 'Em aula' : 'Agora: ' + esc(nomeC(noAr(t).c))}</span></span></label>`).join('')}</div>`;
+const tvsMarcadas = () => [...document.querySelectorAll('#dlg [name=tv]:checked')].map(x => x.value);
+const junta = ids => ids.map(x => S.tvs.find(t => t.id === x).nome).join(' e ');
+const sobrepoe = (fs, n) => fs.some((f, m) => m !== n && min(fs[n].ini) < min(f.fim) && min(fs[n].fim) > min(f.ini));
+
+const A = {
+  fecha: () => $('#dlg').close(),
+  sair: () => { S.papel = null; grava(); vai('#/login'); },
+  restaurar: () => dialogo('Restaurar os dados de exemplo?', '<p class="mut">Tudo o que você mudou neste protótipo será apagado.</p>', 'Restaurar', () => { const p = S.papel; S = semente(); S.papel = p; grava(); vai('#/inicio'); }),
+  novo: () => dialogo('Novo treino', `<label class="campo">Nome<input class="fld" id="n-nome" placeholder="Treino A · Peito e tríceps"></label><label class="campo">Modalidade<input class="fld" id="n-mod" value="Musculação"></label><label class="campo">Começar de<select class="fld" id="n-base"><option value="">Treino em branco</option>${S.treinos.map(t => `<option value="${t.id}">Cópia de ${esc(t.nome)}</option>`).join('')}</select></label>`, 'Criar treino', () => {
+    const nome = $('#n-nome').value.trim(); if (!nome) return derro('Dê um nome ao treino.');
+    const base = treino($('#n-base').value), t = { id: id(), nome, mod: $('#n-mod').value.trim() || 'Geral', pub: null, blocos: base ? copia(base.blocos) : [bl('Aquecimento', 'Tempo livre', 10, [['', '']])] };
+    S.treinos.push(t); grava(); vai('#/treino/' + t.id);
+  }),
+  addbloco: () => { T().blocos.push(bl('Novo bloco', 'Séries', 0, [['', '']])); muda(); },
+  rmbloco: v => { T().blocos.splice(+v, 1); muda(); },
+  addex: v => { T().blocos[+v].itens.push({ n: '', p: '' }); muda(); const e = document.querySelectorAll(`[data-e^="b.${v}.i."][data-e$=".n"]`); e[e.length - 1].focus(); },
+  rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
+  revisar: v => { const e = invalido(treino(v)); if (e) toast(e); else vai('#/revisar/' + v); },
+  publicar: v => {
+    const t = treino(v);
+    dialogo('Publicar treino', `<p class="mut">Em quais TVs?</p>${escolheTVs(x => noAr(x).c === t.id)}<div class="pilha" style="gap:8px"><label class="op"><input type="radio" name="q" value="agora" checked>Agora, até a próxima troca da programação</label>${S.papel === 'gestao' ? '<label class="op"><input type="radio" name="q" value="depois">Agendar um horário</label>' : ''}</div><div id="ag" hidden><div class="faixa" style="grid-template-columns:1fr 1fr 1fr;margin:0"><select class="fld" style="grid-column:auto;grid-row:auto" id="ag-d" aria-label="Dia">${DIAS.map((d, n) => `<option value="${n}" ${n === hoje() ? 'selected' : ''}>${d}</option>`).join('')}</select><input class="fld" type="time" id="ag-i" aria-label="Início" value="18:00"><input class="fld" type="time" id="ag-f" aria-label="Fim" value="19:00"></div></div>`, 'Publicar', () => {
+      const ids = tvsMarcadas(); if (!ids.length) return derro('Escolha pelo menos uma TV.');
+      if ($('#dlg [name=q]:checked').value === 'depois') {
+        const d = +$('#ag-d').value, f = { ini: $('#ag-i').value, fim: $('#ag-f').value, c: t.id };
+        if (!f.ini || !f.fim || min(f.fim) <= min(f.ini)) return derro('O fim precisa ser depois do início.');
+        const bate = ids.find(x => sobrepoe([...S.grade[x][d], f], S.grade[x][d].length));
+        if (bate) return derro(`A TV ${junta([bate])} já tem conteúdo nesse horário. Ajuste na Programação.`);
+        ids.forEach(x => { S.grade[x][d].push({ ...f }); S.grade[x][d].sort((a, b) => min(a.ini) - min(b.ini)); });
+        S.ultima = { txt: `Agendado para ${DIAS[d]}, ${f.ini} às ${f.fim}, na TV ${junta(ids)}.` };
+      } else { ids.forEach(x => { const tv = S.tvs.find(y => y.id === x); tv.manual = { c: t.id, ate: fimManual(tv) }; }); S.ultima = { txt: `No ar agora na TV ${junta(ids)}.` }; }
+      publicaVersao(t); grava(); vai('#/pronto/' + t.id);
+    });
+  },
+  aula: v => {
+    const t = treino(v), e = invalido(t); if (e) return toast(e);
+    if (S.aula) return toast('Encerre a aula atual antes de começar outra.');
+    const pre = x => noAr(x).c === t.id || !!faixaHoje(x, t.id);
+    dialogo('Iniciar aula', `<p><b>${esc(t.nome)}</b>${mudou(t) ? '<br><span class="mut peq">As alterações recentes serão publicadas junto.</span>' : ''}</p><p class="mut">Em quais TVs?</p>${escolheTVs(pre)}<label class="campo">Contagem antes de começar<select class="fld" id="larg"><option value="0">Sem contagem</option><option value="5">5 segundos</option><option value="10" selected>10 segundos</option></select></label>`, 'Iniciar', () => {
+      const ids = tvsMarcadas(); if (!ids.length) return derro('Escolha pelo menos uma TV.');
+      const l = +$('#larg').value; publicaVersao(t);
+      S.aula = { t: t.id, nome: t.nome, blocos: copia(t.blocos), tvs: ids, i: 0, ini: Date.now() + l * 1000, pausa: null }; grava(); vai('#/aula');
+    });
+  },
+  pausa: () => { const a = S.aula; if (a.pausa) { a.ini += Date.now() - a.pausa; a.pausa = null; } else a.pausa = Date.now(); muda(); },
+  bloco: v => { const a = S.aula; a.i = Math.max(0, Math.min(a.blocos.length - 1, a.i + +v)); a.ini = Date.now(); a.pausa = null; muda(); },
+  encerrar: () => dialogo('Encerrar a aula?', '<p class="mut">As TVs voltam para a programação.</p>', 'Encerrar aula', () => { S.aula = null; grava(); vai('#/inicio'); toast('Aula encerrada.'); }),
+  trocar: v => { const tv = S.tvs.find(t => t.id === v); dialogo(`Trocar conteúdo da TV ${esc(tv.nome)}`, `<label class="campo">Mostrar<select class="fld" id="tc">${tv.manual ? '<option value="">Voltar para a programação</option>' : ''}${opcoesC(noAr(tv).c)}</select></label><p class="mut peq">Vale até a próxima troca da programação.${tv.on ? '' : ' A TV está sem conexão e recebe a mudança quando voltar.'}</p>`, 'Trocar', () => { const c = $('#tc').value; if (c) tv.manual = { c, ate: fimManual(tv) }; else delete tv.manual; muda(); toast(tv.on ? 'Conteúdo trocado.' : 'A TV recebe a mudança quando voltar.'); }); },
+  parear: () => dialogo('Conectar TV', '<p class="mut">Abra o endereço do Treino na TV no navegador da televisão. Ela mostra um código de 6 dígitos.</p><label class="campo">Código da TV<input class="fld" id="cod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label><label class="campo">Nome da TV<input class="fld" id="tvn" placeholder="Sala de spinning"></label><label class="campo">Conteúdo padrão<select class="fld" id="tvp">' + opcoesC('marca') + '</select></label>', 'Conectar', () => {
+    if (!/^\d{6}$/.test($('#cod').value)) return derro('O código tem 6 dígitos.');
+    const nome = $('#tvn').value.trim(); if (!nome) return derro('Dê um nome para a TV.');
+    const n = id(); S.tvs.push({ id: n, nome, on: true, padrao: $('#tvp').value }); S.grade[n] = DIAS.map(() => []); muda(); toast(`TV ${nome} conectada.`);
+  }),
+  ptv: v => { pTv = v; render(); }, pdia: v => { pDia = +v; render(); },
+  addfaixa: () => { const fs = G(), u = fs[fs.length - 1], a = u ? min(u.fim) : 360; if (a > 1379) return toast('O dia já está preenchido até o fim.'); const h = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); fs.push({ ini: h(a), fim: h(a + 60), c: 'marca' }); muda(); },
+  rmfaixa: v => { G().splice(+v, 1); muda(); },
+  copiardia: () => dialogo('Copiar para segunda a sexta?', '<p class="mut">Os horários desses dias nesta TV serão substituídos.</p>', 'Copiar', () => { const f = copia(G()); for (let d = 0; d < 5; d++) S.grade[pTv][d] = copia(f); muda(); toast('Horários copiados.'); }),
+  peca: () => dialogo('Novo anúncio', '<label class="campo">Título<input class="fld" id="pt"></label><label class="campo">Texto<input class="fld" id="ps"></label><label class="campo">Duração em segundos<input class="fld" id="pg" type="number" min="3" max="120" value="8"></label>', 'Adicionar', () => { const t = $('#pt').value.trim(), g = +$('#pg').value; if (!t) return derro('Dê um título ao anúncio.'); if (!(g >= 3 && g <= 120)) return derro('Use de 3 a 120 segundos.'); S.pecas.push({ id: id(), t, s: $('#ps').value.trim(), seg: g, on: true }); muda(); }),
+  sobe: v => { S.pecas.splice(v - 1, 0, S.pecas.splice(+v, 1)[0]); muda(); }, desce: v => { S.pecas.splice(+v + 1, 0, S.pecas.splice(+v, 1)[0]); muda(); },
+  rmpeca: v => dialogo('Remover anúncio?', `<p class="mut">${esc(S.pecas[v].t)}</p>`, 'Remover', () => { S.pecas.splice(+v, 1); muda(); }),
+  cor: v => { S.tela.cor = v; muda(); }
+};
+const T = () => treino(rota().arg), G = () => { if (!S.grade[pTv]) pTv = S.tvs[0].id; return S.grade[pTv][pDia]; };
+const faixaHoje = (tv, c) => S.grade[tv.id][hoje()].find(f => f.c === c && min(f.fim) > agoraMin());
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.f;
+  if (f === 'dlg') { if (aoConfirmar() !== false) $('#dlg').close(); return; }
+  const em = $('#email').value.trim(), erro = m => { $('#erro').textContent = m; };
+  if (!/^\S+@\S+$/.test(em)) return erro('Informe um e-mail válido.');
+  if (f === 'recuperar') { erro(''); $('#msg').textContent = `Se houver uma conta com ${em}, o link chega em alguns minutos.`; return; }
+  if (!$('#senha').value) return erro('Informe a senha.');
+  // Protótipo: sem servidor, o papel sai do começo do e-mail.
+  S.papel = /^gest/i.test(em) ? 'gestao' : 'professor'; grava(); vai('#/inicio');
+});
+document.addEventListener('input', e => {
+  const d = e.target.dataset, v = e.target.value;
+  if (d.e) {
+    const t = T(), p = d.e.split('.');
+    if (p[0] !== 'b') t[p[0]] = v; else if (p[2] === 'i') t.blocos[p[1]].itens[p[3]][p[4]] = v; else t.blocos[p[1]][p[2]] = p[2] === 'min' ? Math.max(0, Math.min(180, Math.round(+v || 0))) : v;
+    grava(); $('#estado').innerHTML = selo(estado(t));
+  }
+  if (d.t) { S.tela[d.t] = v; grava(); $('#previa').innerHTML = tvHTML(null, { c: S.treinos[0].id }); }
+});
+document.addEventListener('change', e => {
+  const x = e.target, d = x.dataset;
+  if (d.g) {
+    const [n, k] = d.g.split('.'), fs = G(), antes = fs[n][k]; fs[n][k] = x.value;
+    if (!x.value || min(fs[n].fim) <= min(fs[n].ini)) { fs[n][k] = antes; toast('O fim precisa ser depois do início.'); }
+    else if (sobrepoe(fs, +n)) { fs[n][k] = antes; toast('Esse horário bate com outro.'); }
+    fs.sort((a, b) => min(a.ini) - min(b.ini)); muda();
+  }
+  if (d.padrao) { S.tvs.find(t => t.id === d.padrao).padrao = x.value; muda(); }
+  if (d.peca) { S.pecas[d.peca].on = x.checked; muda(); }
+  if ('relogio' in d) { S.tela.relogio = x.checked; muda(); }
+  if (x.name === 'q') $('#ag').hidden = x.value !== 'depois';
+});
+addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); render(); });
+addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = JSON.parse(e.newValue); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
+setInterval(() => {
+  if (S.aula) { const r = relogio(); document.querySelectorAll('[data-crono]').forEach(x => { x.textContent = r.t; }); document.querySelectorAll('[data-rot]').forEach(x => { x.textContent = S.aula.pausa ? 'Pausado' : r.l; }); const p = $('[data-prog]'); if (p) p.style.width = r.p + '%'; }
+}, 250);
+setInterval(() => { document.querySelectorAll('[data-hora]').forEach(x => { x.textContent = hm(Date.now()); }); if (rota().n === 'tv') render(); }, 8000);
+render();
+}
+</script>
+</body>
+</html>
