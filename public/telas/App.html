@@ -42,20 +42,17 @@ button { cursor: pointer; }
 .erro { color: var(--bad); font-size: 14px; }
 .erro:empty { display: none; }
 
-.shell { display: grid; grid-template-columns: 232px minmax(0,1fr); min-height: 100%; }
-.menu { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; background: var(--s1); border-right: 1px solid var(--line); }
 .marca { display: flex; align-items: center; gap: 12px; font: 700 21px/1.1 var(--cond); }
 .marca i { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--acc); display: grid; place-items: center; }
-.menu .marca { padding: 0 8px 20px; }
 .nav { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--mut); font-weight: 500; }
 .nav:hover { background: var(--s2); color: var(--text); }
 .nav.on { background: var(--s3); color: var(--text); font-weight: 600; }
 .nav.on svg { color: var(--acc); }
 .nav svg { flex: none; }
-.conta { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
 .ini { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font-weight: 600; font-size: 13px; color: var(--text); }
-.barra, .topo { display: none; }
-main { padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max-width: 1280px; }
+.topo { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 12px clamp(16px,3vw,44px); background: var(--s1); border-bottom: 1px solid var(--line); }
+.topo .ini { width: 44px; height: 44px; margin-left: auto; }
+main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max-width: 1280px; }
 .cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .cab p { color: var(--mut); margin-top: 4px; }
 
@@ -138,14 +135,9 @@ dialog form { display: grid; gap: 16px; }
 
 @media (max-width: 1000px) { .duas, .dest { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 760px) {
-  .shell { display: block; } .menu { display: none; }
-  .topo { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
-  .topo .ini { width: 44px; height: 44px; }
-  .barra { display: flex; position: fixed; inset: auto 0 0; z-index: 5; background: var(--s1); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom,0px)); }
-  .barra a { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 7px 0; font-size: 12px; font-weight: 500; color: var(--mut); }
-  .barra a.on { color: var(--text); } .barra a.on svg { color: var(--acc); }
-  main { padding: 12px 16px 110px; } h1 { font-size: 30px; }
-  #toast { bottom: 92px; width: max-content; }
+  .topo .marca { font-size: 0; gap: 0; }
+  main { padding: 20px 16px 48px; } h1 { font-size: 30px; }
+  #toast { width: max-content; }
   .cx { padding: 16px; } .dest { padding: 18px; } .dest .nome { font-size: 32px; }
   .bl-cab { grid-template-columns: minmax(0,1fr) 84px 44px; } .bl-cab > :first-child { grid-column: 1/-1; }
   .ex { grid-template-columns: minmax(0,1fr) 104px 44px; }
@@ -153,6 +145,11 @@ dialog form { display: grid; gap: 16px; }
   .cab .btn.pri { flex: 1; }
   .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
 }
+
+/* Menu: botão no topo que abre uma gaveta */
+#dlg.gaveta { margin: 0; width: min(400px,100vw); max-width: none; height: 100%; max-height: none; border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+.gaveta h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
+.gaveta .nav { min-height: 56px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -247,12 +244,11 @@ const ic = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 const I = {
   inicio: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), treinos: ic('<path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/>'),
   tvs: ic('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'), programacao: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-  propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), mais: ic('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), conta: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), cima: ic('<path d="M6 15l6-6 6 6"/>'), baixo: ic('<path d="M6 9l6 6 6-6"/>')
 };
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
-const SO_GESTAO = ['programacao', 'propaganda', 'aparencia', 'mais'];
-const menu = () => Object.keys(MENU).filter(k => S.papel === 'gestao' || !SO_GESTAO.includes(k));
+const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
 const PESSOA = { professor: ['Lucas Prado', 'Professor', 'LP'], gestao: ['Helena Dias', 'Gestão', 'HD'] };
 const marca = `<span class="marca"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0c0d10" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></i>Treino na TV</span>`;
 const cab = (t, s, a = '') => `<div class="cab"><div><h1 tabindex="-1">${t}</h1>${s ? `<p>${s}</p>` : ''}</div>${a ? `<div class="lin">${a}</div>` : ''}</div>`;
@@ -352,7 +348,6 @@ V.propaganda = () => {
 };
 V.aparencia = () => cab('Aparência', 'Vale para todas as TVs na hora') + `<div class="duas" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="cx pilha" style="gap:20px"><label class="campo">Nome da academia<input class="fld" data-t="nome" value="${esc(S.tela.nome)}"></label><label class="campo">Recado no rodapé<input class="fld" data-t="recado" value="${esc(S.tela.recado)}"></label>
   <div class="campo">Cor de destaque<div class="lin">${CORES.map(([c, n]) => `<button type="button" class="cor ${S.tela.cor === c ? 'on' : ''}" style="background:${c}" aria-label="${n}" aria-pressed="${S.tela.cor === c}" data-a="cor" data-v="${c}"></button>`).join('')}</div></div><label class="op"><input type="checkbox" data-relogio ${S.tela.relogio ? 'checked' : ''}>Mostrar relógio</label></section><section class="cx pilha"><h2>Prévia</h2><div id="previa">${tvHTML(null, { c: S.treinos[0].id })}</div></section></div>`;
-V.mais = () => cab('Mais', '') + `<section class="cx">${['propaganda', 'aparencia'].map(k => `<a class="linha" style="min-height:56px" href="#/${k}">${I[k]}<b>${MENU[k]}</b></a>`).join('')}</section>`;
 V.conta = () => { const p = PESSOA[S.papel]; return cab('Minha conta', '') + `<section class="cx pilha" style="max-width:560px"><div class="lin"><span class="ini">${p[2]}</span><div><b>${p[0]}</b><div class="mut peq">${p[1]}, ${esc(S.tela.nome)}</div></div></div><div class="lin">${bot('sair', 'Sair')}${bot('restaurar', 'Restaurar dados de exemplo', 'lev')}</div></section>`; };
 
 // ---- navegação ----
@@ -367,11 +362,7 @@ function render() {
   if (!S.papel) { location.replace('#/login'); return; }
   if (!V[r.n]) { location.replace('#/inicio'); return; }
   if (S.papel !== 'gestao' && SO_GESTAO.includes(r.n)) { location.replace('#/inicio'); toast('Essa área é da gestão.'); return; }
-  const at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[r.n] || r.n, p = PESSOA[S.papel];
-  const lk = (k, cls, sel) => `<a class="${cls} ${sel ? 'on' : ''}" ${sel ? 'aria-current="page"' : ''} href="#/${k}">${I[k]}<span>${MENU[k] || 'Mais'}</span></a>`;
-  const bar = S.papel === 'gestao' ? ['inicio', 'treinos', 'tvs', 'programacao', 'mais'] : ['inicio', 'treinos', 'tvs'];
-  $('#app').innerHTML = `<div class="shell"><nav class="menu" aria-label="Principal"><a href="#/inicio">${marca}</a>${menu().map(k => lk(k, 'nav', k === at)).join('')}<a class="nav conta" style="border-radius:0" href="#/conta"><span class="ini">${p[2]}</span><span><b style="display:block;color:var(--text);font-weight:600">${p[0]}</b><span class="peq">${p[1]}</span></span></a></nav>
-    <div><div class="topo"><a href="#/inicio">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${p[2]}</a></div><main>${V[r.n](r.arg)}</main></div><nav class="barra" aria-label="Principal">${bar.map(k => lk(k, '', k === at || (k === 'mais' && ['propaganda', 'aparencia'].includes(at)))).join('')}</nav></div>`;
+  $('#app').innerHTML = `<header class="topo"><button type="button" class="btn" data-a="gaveta" aria-haspopup="dialog">${I.menu}Menu</button><a href="#/inicio" aria-label="Treino na TV, início">${marca}</a><a class="ini" href="#/conta" aria-label="Minha conta">${PESSOA[S.papel][2]}</a></header><main>${V[r.n](r.arg)}</main>`;
   foco(r);
 }
 function foco(r) { const k = r.n + '/' + r.arg; if (ultima && ultima !== k) { scrollTo(0, 0); const h = $('h1'); if (h) h.focus({ preventScroll: true }); } ultima = k; }
@@ -384,6 +375,7 @@ let aoConfirmar = null;
 function dialogo(titulo, corpo, ok, fn, cls = 'pri') {
   aoConfirmar = fn;
   $('#dlg').innerHTML = `<form data-f="dlg" novalidate><h2 id="dlg-t">${titulo}</h2>${corpo}<p class="erro" id="derro" role="alert"></p><div class="acoes">${bot('fecha', 'Cancelar', 'lev')}<button class="btn ${cls}">${ok}</button></div></form>`;
+  $('#dlg').className = '';
   $('#dlg').showModal();
 }
 const derro = m => { $('#derro').textContent = m; return false; };
@@ -393,6 +385,14 @@ const junta = ids => ids.map(x => S.tvs.find(t => t.id === x).nome).join(' e ');
 const sobrepoe = (fs, n) => fs.some((f, m) => m !== n && min(fs[n].ini) < min(f.fim) && min(fs[n].fim) > min(f.ini));
 
 const A = {
+  gaveta: () => {
+    const n = rota().n, at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[n] || n;
+    const g = ks => ks.map(k => `<a class="nav ${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''} href="#/${k}" data-a="irmenu">${I[k]}${MENU[k] || 'Minha conta'}</a>`).join('');
+    $('#dlg').className = 'gaveta';
+    $('#dlg').innerHTML = `<div class="lin entre"><h2 id="dlg-t">Menu</h2>${bot('fecha', I.x, 'ico lev', '', 'aria-label="Fechar menu"')}</div><nav aria-label="Principal"><h3>Dia a dia</h3>${g(['inicio', 'treinos', 'tvs'])}${S.papel === 'gestao' ? `<h3>Gestão das TVs</h3>${g(['programacao', 'propaganda', 'aparencia'])}` : ''}<h3>${PESSOA[S.papel][0]}</h3>${g(['conta'])}</nav>`;
+    $('#dlg').showModal();
+  },
+  irmenu: () => $('#dlg').close(),
   fecha: () => $('#dlg').close(),
   sair: () => { S.papel = null; grava(); vai('#/login'); },
   restaurar: () => dialogo('Restaurar os dados de exemplo?', '<p class="mut">Tudo o que você mudou neste protótipo será apagado.</p>', 'Restaurar', () => { const p = S.papel; S = semente(); S.papel = p; grava(); vai('#/inicio'); }),
@@ -452,7 +452,7 @@ const A = {
 const T = () => treino(rota().arg), G = () => { if (!S.grade[pTv]) pTv = S.tvs[0].id; return S.grade[pTv][pDia]; };
 const faixaHoje = (tv, c) => S.grade[tv.id][hoje()].find(f => f.c === c && min(f.fim) > agoraMin());
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (e.target.id === 'dlg' && e.target.className === 'gaveta') e.target.close(); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.f;
   if (f === 'dlg') { if (aoConfirmar() !== false) $('#dlg').close(); return; }
