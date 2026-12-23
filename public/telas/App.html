@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-6 -6 36 36%22%3E%3Crect x=%22-6%22 y=%22-6%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%23ff5c1a%22/%3E%3Cg fill=%22none%22 stroke=%22%230c0d10%22 stroke-width=%222.4%22%3E%3Cpath d=%22M8.4 10.2 7.2 6.1C6.8 4.5 7.8 3.2 9.4 3.2h5.2c1.6 0 2.6 1.3 2.2 2.9l-1.2 4.1%22/%3E%3Cpath d=%22M12 9.4a6.1 6.1 0 0 0-4.4 10.3c.4.5 1 .8 1.7.8h5.4c.7 0 1.3-.3 1.7-.8A6.1 6.1 0 0 0 12 9.4z%22 fill=%22%230c0d10%22/%3E%3C/g%3E%3C/svg%3E">
 <title>Nova jornada · Treino na TV</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -76,8 +77,12 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .passos li.on { border-color: var(--acc); color: var(--text); }
 .bl-cab { display: grid; grid-template-columns: minmax(0,1fr) 150px 96px; gap: 8px; align-items: end; margin-bottom: 10px; }
 .bl-cab .fld:first-child { font-weight: 600; }
-.ex { display: grid; grid-template-columns: minmax(0,1fr) 150px auto; gap: 8px; margin-top: 8px; }
+.ex { display: grid; grid-template-columns: 44px minmax(0,1fr) 150px auto; gap: 8px; margin-top: 8px; }
 .ord { display: flex; }
+.eq { width: 1.35em; height: 1.35em; margin-right: .45em; vertical-align: -.32em; }
+.btn .eq { width: 24px; height: 24px; margin: 0; }
+.eqs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 8px; }
+.eqs .eq { margin: 0; width: 24px; height: 24px; flex: none; }
 .bl { padding: 10px 12px 10px 20px; scroll-margin-top: 130px; }
 .bl-top { display: flex; align-items: center; gap: 4px; }
 .bl-abre { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; background: none; border: 0; text-align: left; }
@@ -140,6 +145,8 @@ main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color
 .tv .fo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 4cqw; align-items: center; }
 .tv .fo .n { margin: 1.4cqw 0 2cqw; font: 700 8.4cqw/1 var(--cond); overflow-wrap: anywhere; text-wrap: balance; }
 .tv .fo .n.longo { font-size: 5.6cqw; }
+.tv .fo .eq { display: block; width: 7cqw; height: 7cqw; margin: 0 0 1.4cqw; }
+.tv .fo .e .eq { display: inline; width: 1.35em; height: 1.35em; margin: 0 .45em 0 0; }
 .tv .fo .p { font: 700 6cqw/1 var(--cond); }
 .tv .fo .c { font: 700 12cqw/.95 var(--cond); font-variant-numeric: tabular-nums; }
 .tv .fo .k { font-size: 2.2cqw; color: #a3a9b2; }
@@ -164,7 +171,7 @@ main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color
 
 .login { min-height: 100%; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
 .login form { width: 100%; max-width: 380px; margin: auto; display: grid; gap: 18px; padding: 40px 0; }
-.login .esq { padding: 0 24px; display: grid; }
+.login .esq { padding: 0 24px; display: grid; grid-template-columns: minmax(0,1fr); }
 .login .dir { background: var(--acc); color: #0c0d10; display: grid; align-content: center; gap: 28px; padding: 6vw 5vw; }
 .login .dir .fr { font: 700 clamp(32px,3.6vw,54px)/1.05 var(--cond); max-width: 14em; }
 .login .dir .tv { color: var(--text); border: 10px solid #0c0d10; border-radius: 16px; }
@@ -192,8 +199,8 @@ body:has(.barra:not(:empty)) #toast { bottom: 150px; }
   .cx { padding: 16px; } .dest { padding: 18px; } .dest .nome { font-size: 32px; }
   .bl-cab { grid-template-columns: minmax(0,1fr) 96px; } .bl-cab > :first-child { grid-column: 1/-1; }
   .bl { padding: 8px 6px 8px 14px; } .bl-corpo { padding-right: 8px; }
-  .ex { grid-template-columns: minmax(0,1fr) auto; gap: 6px 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .ex > :first-child { grid-column: 1/-1; }
+  .ex { grid-template-columns: 44px minmax(0,1fr) auto; gap: 6px 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .ex > :first-child { margin-left: -10px; } .ex > :nth-child(2) { grid-column: 2/-1; margin-left: -18px; width: calc(100% + 18px); padding-inline: 8px; } .ex > :nth-child(3) { grid-column: 1/3; }
   .faixa { grid-template-columns: 1fr 1fr 44px; } .faixa select { grid-column: 1/-1; grid-row: 2; }
   .cab .btn.pri { flex: 1; }
   .login { grid-template-columns: minmax(0,1fr); } .login .dir { display: none; }
@@ -334,7 +341,7 @@ const nivel = b => b.trava === true ? 'tudo' : b.trava || '';
 const poeTrava = (b, v) => { if (v) b.trava = v; else { delete b.trava; delete b.solto; semAjustes(b); } };
 const preso = b => !!b.trava && S.papel !== 'gestao';
 const escolheTrava = (b, onde) => `<label class="campo">O professor pode<select class="fld" data-trava="${onde}">${TRAVAS.map(([v, n]) => `<option value="${v}" ${v === nivel(b) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-const conteudo = bs => JSON.stringify(bs.map(({ trava, solto, ...b }) => ({ ...b, itens: b.itens.map(({ n, p }) => ({ n, p })) })));
+const conteudo = bs => JSON.stringify(bs.map(({ trava, solto, ...b }) => ({ ...b, itens: b.itens.map(({ n, p, e }) => ({ n, p, e })) })));
 // Ajuste: o item guarda em "o" a prescrição da gestão quando o professor muda a dele.
 const ajustes = bs => bs.reduce((a, b) => a + b.itens.filter(i => i.o !== undefined).length, 0);
 const semAjustes = b => { b.itens.forEach(i => { delete i.o; }); return b; };
@@ -353,6 +360,31 @@ const I = {
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), abre: ic('<path d="M6 9l6 6 6-6"/>'), cima: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'), baixo: ic('<path d="M12 5v14M6 13l6 6 6-6"/>')
 };
 const cadeado = b => b.trava ? `<span class="trava" role="img" aria-label="${nivel(b) === 'base' ? 'Estrutura travada pela gestão' : 'Travado pela gestão'}">${I.cad}</span>` : '';
+// Ícone do equipamento: sai do nome do exercício, e o professor pode trocar (guardado em "e").
+const EQUIP = {
+  barra: ['Barra', '<path d="M1.5 12h21"/><path d="M5 6h3v12H5zM16 6h3v12h-3z" fill="currentColor"/>'],
+  halter: ['Halter', '<g transform="rotate(-45 12 12)"><path d="M8 12h8"/><path d="M3 8h4.5v8H3zM16.500 8H21v8h-4.500z" fill="currentColor"/></g>'],
+  kettlebell: ['Kettlebell', '<path d="M8.4 10.2 7.2 6.1C6.8 4.5 7.8 3.2 9.4 3.2h5.2c1.6 0 2.6 1.3 2.2 2.9l-1.2 4.1"/><path d="M12 9.4a6.1 6.1 0 0 0-4.4 10.3c.4.5 1 .8 1.7.8h5.4c.7 0 1.3-.3 1.7-.8A6.1 6.1 0 0 0 12 9.4z" fill="currentColor"/>'],
+  polia: ['Polia ou máquina', '<path d="M4 21V3.500h13"/><circle cx="17" cy="5.5" r="2"/><path d="M17 7.500V14M13 14h8"/><path d="M2.500 15h6v6h-6z" fill="currentColor"/>'],
+  corda: ['Corda', '<path d="M5.500 9c0 15 13 15 13 0"/><path d="M5.500 3v6M18.500 3v6" stroke-width="4"/>'],
+  elastico: ['Elástico', '<ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-25 12 12)"/>'],
+  corpo: ['Peso do corpo', '<circle cx="12" cy="4.5" r="2.300" fill="currentColor"/><path d="M5 10l7-1 7 1M12 9v6M12 15l-4 6.500M12 15l4 6.5"/>'],
+  cardio: ['Cardio', '<path d="M2 13h4.500l2.500-7 4.500 13 3-8.500 1.300 2.500H22"/>']
+};
+// Primeiro o equipamento escrito no nome; depois os exercícios em que ele é conhecido.
+const PISTAS = [
+  ['corpo', /sem carga|barra fixa|paralela|pull.?up/], ['kettlebell', /kettlebell|\bkb\b/], ['halter', /halter|dumbbell/],
+  ['polia', /polia|\bcabo\b|maquina|smith|triangulo|(?:triceps|puxador).*corda/], ['elastico', /elastico|band\b/], ['corda', /corda/], ['barra', /barra/],
+  ['cardio', /esteira|bike|bicicleta|eliptico|corrida|correr|remo\b|ski/], ['polia', /leg press|cadeira|mesa flexora|puxada|face pull|cross.?over/],
+  ['halter', /martelo|elevacao lateral/], ['barra', /thruster|deadlift|levantamento terra|snatch|clean|supino|agachamento frontal/],
+  ['corpo', /burpee|prancha|abdominal|flexao|air squat|box jump|polichinelo|mobilidade|alongamento/]
+];
+const semAcento = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const adivinha = n => { const t = semAcento(n), a = PISTAS.find(p => p[1].test(t)); return a ? a[0] : ''; };
+const equip = x => x.e === undefined ? adivinha(x.n) : x.e;
+const icEq = k => EQUIP[k] ? `<svg class="eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${EQUIP[k][0]}">${EQUIP[k][1]}</svg>` : '';
+const nomeEx = x => icEq(equip(x)) + esc(x.n);
+const semIc = '<svg class="eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
 const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
 const PESSOA = { professor: ['Lucas Prado', 'Professor', 'LP'], gestao: ['Helena Dias', 'Gestão', 'HD'] };
@@ -361,10 +393,10 @@ const cab = (t, s, a = '') => `<div class="cab"><div><h1 tabindex="-1">${t}</h1>
 const bot = (acao, txt, cls = '', arg = '', ex = '') => `<button type="button" class="btn ${cls}" data-a="${acao}" data-v="${esc(arg)}" ${ex}>${txt}</button>`;
 const opcoesC = sel => S.treinos.filter(t => t.pub).map(t => [t.id, `${t.mod} · ${t.pubNome}`]).concat([['propaganda', 'Propaganda'], ['marca', 'Tela da academia']]).map(([v, n]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
 
-const lista = b => b.itens.map(i => `<div class="e"><span>${esc(i.n)}</span><b>${esc(i.p)}</b></div>`).join('');
+const lista = b => b.itens.map(i => `<div class="e"><span>${nomeEx(i)}</span><b>${esc(i.p)}</b></div>`).join('');
 function focoTV(b, r, h, rod) {
   const a = S.aula, n = a.ex || 0, x = b.itens[n], resto = b.itens.slice(n + 1, n + 4), prox = a.blocos[a.i + 1], d = descanso();
-  return `<div><header><span>${esc(b.nome)}${d ? ` · <span data-crono>${r.t}</span>` : ''}</span>${h}</header><div class="fo"><div><div class="k">Exercício ${n + 1} de ${b.itens.length}</div><div class="n ${x.n.length > 26 ? 'longo' : ''}">${esc(x.n)}</div><div class="p" style="color:${S.tela.cor}">${esc(x.p)}</div></div>
+  return `<div><header><span>${esc(b.nome)}${d ? ` · <span data-crono>${r.t}</span>` : ''}</span>${h}</header><div class="fo"><div>${icEq(equip(x)).replace('<svg', `<svg style="color:${S.tela.cor}"`)}<div class="k">Exercício ${n + 1} de ${b.itens.length}</div><div class="n ${x.n.length > 26 ? 'longo' : ''}">${esc(x.n)}</div><div class="p" style="color:${S.tela.cor}">${esc(x.p)}</div></div>
     <div>${d ? `<div class="desc" style="background:${S.tela.cor};margin-bottom:2.4cqw"><div class="k">${a.pausa ? 'Pausado' : 'Descanso'}</div><div class="c" data-desc>${tDesc()}</div></div>` : `<div class="c" data-crono>${r.t}</div><div class="k" data-rot style="margin-bottom:2.4cqw">${a.pausa ? 'Pausado' : r.l}</div>`}${resto.length ? `<div class="k">A seguir</div>${lista({ itens: resto })}` : prox ? `<div class="k">Próximo bloco</div><div class="e"><span>${esc(prox.nome)}</span></div>` : '<div class="k">Último exercício da aula</div>'}</div></div>${rod}</div>`;
 }
 function tvHTML(tv, forca) {
@@ -467,12 +499,12 @@ let blAberto = null, blTreino = null; // um bloco aberto por vez
 const setas = (acao, arg, n, tot, o) => bot(acao, I.cima, 'ico lev', arg + ':-1', `aria-label="Mover ${o} para cima" ${n ? '' : 'disabled'}`) + bot(acao, I.baixo, 'ico lev', arg + ':1', `aria-label="Mover ${o} para baixo" ${n < tot - 1 ? '' : 'disabled'}`);
 const eraHTML = (x, k) => x.o === undefined ? '' : `<span>${S.papel === 'gestao' ? 'Mudado pelo professor. Era' : 'Era'} ${esc(x.o || 'vazio')}</span>${bot('volta', 'Voltar ao original', 'lev', k, `aria-label="Voltar ${esc(x.n)} ao original"`)}${S.papel === 'gestao' ? bot('aceita', 'Aceitar', 'lev', k, `aria-label="Aceitar a mudança de ${esc(x.n)}"`) : ''}`;
 const resumo = b => `${esc(b.formato)}${b.min ? `, ${b.min} min` : ''}, ${b.itens.length} ${b.itens.length === 1 ? 'exercício' : 'exercícios'}${ajustes([b]) ? `, <span style="color:var(--warn)">${ajustes([b])} ${ajustes([b]) === 1 ? 'mudança' : 'mudanças'}</span>` : ''}`;
-const presoHTML = (b, n) => `<div class="bl-corpo"><p class="mut peq">${nivel(b) === 'base' ? 'Travado pela gestão. Você pode mudar só carga e repetições.' : 'Travado pela gestão. Você pode usar e mudar a ordem.'}</p>${b.itens.map((x, m) => nivel(b) === 'base' ? `<div class="linha" style="flex-wrap:wrap;gap:4px 14px"><span class="cresce">${esc(x.n)}</span><input class="fld" style="width:150px;flex:none" aria-label="Séries, repetições e carga de ${esc(x.n)}" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="era" style="flex-basis:100%" data-era="${n}.${m}">${eraHTML(x, n + '.' + m)}</div></div>` : `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}${b.solto ? `<div class="lin" style="justify-content:flex-end">${bot('rmbloco', 'Remover do treino', 'lev per', n)}</div>` : ''}</div>`;
+const presoHTML = (b, n) => `<div class="bl-corpo"><p class="mut peq">${nivel(b) === 'base' ? 'Travado pela gestão. Você pode mudar só carga e repetições.' : 'Travado pela gestão. Você pode usar e mudar a ordem.'}</p>${b.itens.map((x, m) => nivel(b) === 'base' ? `<div class="linha" style="flex-wrap:wrap;gap:4px 14px"><span class="cresce">${nomeEx(x)}</span><input class="fld" style="width:150px;flex:none" aria-label="Séries, repetições e carga de ${esc(x.n)}" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="era" style="flex-basis:100%" data-era="${n}.${m}">${eraHTML(x, n + '.' + m)}</div></div>` : `<div class="linha"><span class="cresce">${nomeEx(x)}</span><b>${esc(x.p)}</b></div>`).join('')}${b.solto ? `<div class="lin" style="justify-content:flex-end">${bot('rmbloco', 'Remover do treino', 'lev per', n)}</div>` : ''}</div>`;
 function blocoHTML(b, n, tot) {
   const ab = b.id === blAberto;
   return `<section class="cx bl" id="bl-${b.id}" aria-label="Bloco ${n + 1}"><div class="bl-top"><button type="button" class="bl-abre" data-a="abrebloco" data-v="${b.id}" aria-expanded="${ab}">${I.abre}<span><b>${esc(b.nome || 'Bloco sem nome')}</b>${cadeado(b)}<span class="mut peq" data-resumo style="display:block">${resumo(b)}</span></span></button>${setas('movebloco', n, n, tot, `o bloco ${n + 1}`)}</div>
     ${!ab ? '' : preso(b) ? presoHTML(b, n) : `<div class="bl-corpo"><div class="bl-cab"><label class="campo">Nome do bloco<input class="fld" data-e="b.${n}.nome" value="${esc(b.nome)}"></label><label class="campo">Formato<select class="fld" data-e="b.${n}.formato">${FORMATOS.map(f => `<option ${f === b.formato ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="campo">Minutos<input class="fld" type="number" min="0" max="180" data-e="b.${n}.min" value="${b.min || ''}" placeholder="Livre"></label></div>
-    ${b.itens.map((x, m) => `<div class="ex"><input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="ord">${setas('moveex', n + '.' + m, m, b.itens.length, `o exercício ${m + 1}`)}${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div><div class="era" data-era="${n}.${m}">${eraHTML(x, n + '.' + m)}</div></div>`).join('')}
+    ${b.itens.map((x, m) => `<div class="ex">${bot('equip', icEq(equip(x)) || semIc, 'ico lev', n + '.' + m, `aria-label="Equipamento do exercício ${m + 1}: ${EQUIP[equip(x)] ? EQUIP[equip(x)][0] : 'sem ícone'}"`)}<input class="fld" aria-label="Exercício ${m + 1}" placeholder="Exercício" data-e="b.${n}.i.${m}.n" value="${esc(x.n)}"><input class="fld" aria-label="Prescrição do exercício ${m + 1}" placeholder="4 × 10" data-e="b.${n}.i.${m}.p" value="${esc(x.p)}"><div class="ord">${setas('moveex', n + '.' + m, m, b.itens.length, `o exercício ${m + 1}`)}${bot('rmex', I.x, 'ico lev', n + '.' + m, `aria-label="Remover exercício ${m + 1}"`)}</div><div class="era" data-era="${n}.${m}">${eraHTML(x, n + '.' + m)}</div></div>`).join('')}
     ${S.papel === 'gestao' ? `<div style="max-width:320px;margin-top:16px">${escolheTrava(b, n)}</div>` : ''}<div class="lin entre" style="margin-top:12px">${bot('addex', 'Adicionar exercício', 'lev', n)}<div class="lin" style="gap:4px">${bot('salvabloco', 'Salvar bloco', 'lev', n)}${bot('rmbloco', 'Remover bloco', 'lev per', n)}</div></div></div>`}</section>`;
 }
 V.treino = i => {
@@ -498,7 +530,7 @@ V.aula = () => {
     + `<div class="duas"><section class="cx pilha" style="gap:20px"><div><p class="mut">Bloco ${a.i + 1} de ${a.blocos.length}</p><h2 style="font:700 30px/1.1 var(--cond)">${esc(b.nome)}</h2></div><div><div class="crono" data-crono>${r.t}</div><p class="mut" data-rot>${a.pausa ? 'Pausado' : r.l}</p></div>${b.min ? `<div class="prog"><i data-prog style="width:${r.p}%"></i></div>` : ''}
     <div class="ctl">${a.foco && x0 ? bot('exaula', 'Exercício anterior', '', x0 - 1) : bot('bloco', 'Bloco anterior', '', -1, a.i ? '' : 'disabled')}${bot('pausa', a.pausa ? 'Retomar' : 'Pausar', 'pri')}${fimB ? bot('bloco', 'Próximo bloco', '', 1, ult ? 'disabled' : '') : bot('exaula', 'Próximo exercício', '', x0 + 1)}</div>${!a.foco ? '' : desc ? bot('fimdesc', `Encerrar descanso <span data-desc style="min-width:3.2em;text-align:left;font-variant-numeric:tabular-nums">${tDesc()}</span>`, '') : bot('descansar', `Descanso de ${tempoDescanso(b.itens[x0].p)} s`, '', '', a.pausa || seg() < 0 ? 'disabled' : '')}
     <div class="pilha" style="gap:8px"><span class="mut peq" id="modo-t">A TV mostra</span><div class="abas" role="group" aria-labelledby="modo-t">${[['', 'Bloco inteiro'], ['1', 'Um exercício']].map(([v, n]) => `<button type="button" class="aba ${!!v === !!a.foco ? 'on' : ''}" aria-pressed="${!!v === !!a.foco}" data-a="modofoco" data-v="${v}">${n}</button>`).join('')}</div>${a.foco ? '<p class="mut peq">Toque em um exercício para mostrar na TV. O cronômetro não para.</p>' : ''}</div>
-    <div class="${a.foco ? 'exs' : ''}">${b.itens.map((x, n) => a.foco ? `<button type="button" class="linha ${n === x0 ? 'on' : ''}" ${n === x0 ? 'aria-current="true"' : ''} data-a="exaula" data-v="${n}"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></button>` : `<div class="linha"><span class="cresce">${esc(x.n)}</span><b>${esc(x.p)}</b></div>`).join('')}</div></section>
+    <div class="${a.foco ? 'exs' : ''}">${b.itens.map((x, n) => a.foco ? `<button type="button" class="linha ${n === x0 ? 'on' : ''}" ${n === x0 ? 'aria-current="true"' : ''} data-a="exaula" data-v="${n}"><span class="cresce">${nomeEx(x)}</span><b>${esc(x.p)}</b></button>` : `<div class="linha"><span class="cresce">${nomeEx(x)}</span><b>${esc(x.p)}</b></div>`).join('')}</div></section>
     <aside class="pilha"><section class="cx pilha"><h2>O que a TV mostra</h2>${tvHTML(S.tvs.find(emAula) || S.tvs[0])}</section><section class="cx"><h2>Sequência da aula</h2>${a.blocos.map((x, n) => `<div class="linha"><div class="cresce"><b>${esc(x.nome)}</b><span class="mut peq">${esc(x.formato)}${x.min ? `, ${x.min} min` : ''}</span></div>${n === a.i ? selo(['ar', 'Agora']) : n < a.i ? '<span class="mut peq">Feito</span>' : ''}</div>`).join('')}</section></aside></div>`;
 };
 V.tvs = () => cab('TVs', `${S.tvs.filter(t => t.on).length} de ${S.tvs.length} conectadas`, S.papel === 'gestao' ? bot('parear', 'Conectar TV', 'pri') : '') + `<div class="tres">${S.tvs.map(cartaoTV).join('')}</div>`;
@@ -719,6 +751,14 @@ const A = {
   voltasalvo: v => mudaSalvos(v, vistos.filter(b => b.id === v || S.salvos.includes(b))),
   rmbloco: v => dialogo('Remover bloco?', `<p class="mut">${esc(T().blocos[v].nome || 'Bloco sem nome')} e seus exercícios saem do treino.</p>`, 'Remover', () => { T().blocos.splice(+v, 1); blAberto = null; muda(); }),
   addex: v => { T().blocos[+v].itens.push({ n: '', p: '' }); muda(); const e = document.querySelectorAll(`[data-e^="b.${v}.i."][data-e$=".n"]`); e[e.length - 1].focus(); },
+  equip: v => {
+    const [b, i] = v.split('.'), x = T().blocos[b].itens[i], a = adivinha(x.n);
+    const op = (k, n, ico) => `<label class="op"><input type="radio" name="eq" value="${k}" ${(x.e === undefined ? 'auto' : x.e) === k ? 'checked' : ''}>${ico}<span>${n}</span></label>`;
+    dialogo('Equipamento', `<p class="mut">${esc(x.n || 'Exercício sem nome')}</p><div class="eqs" role="radiogroup" aria-label="Equipamento">${op('auto', `Automático${a ? ': ' + EQUIP[a][0] : ''}`, icEq(a) || semIc)}${Object.keys(EQUIP).map(k => op(k, EQUIP[k][0], icEq(k))).join('')}${op('', 'Sem ícone', semIc)}</div>`, 'Usar', () => {
+      const k = $('#dlg [name=eq]:checked').value; if (k === 'auto') delete x.e; else x.e = k;
+      muda(); setTimeout(() => $(`[data-a="equip"][data-v="${v}"]`).focus({ preventScroll: true }));
+    });
+  },
   volta: v => { const [b, i] = v.split('.'), x = T().blocos[b].itens[i]; x.p = x.o; delete x.o; muda(); $(`[data-e="b.${b}.i.${i}.p"]`).focus({ preventScroll: true }); toast('Voltou ao original.'); },
   aceita: v => { const [b, i] = v.split('.'); delete T().blocos[b].itens[i].o; muda(); $(`[data-e="b.${b}.i.${i}.p"]`).focus({ preventScroll: true }); toast('Mudança aceita.'); },
   rmex: v => { const [b, i] = v.split('.'); T().blocos[b].itens.splice(+i, 1); muda(); },
@@ -815,7 +855,7 @@ document.addEventListener('input', e => {
   const d = e.target.dataset, v = e.target.value;
   if (d.e) {
     const t = T(), p = d.e.split('.');
-    if (p[0] !== 'b') t[p[0]] = v; else if (p[2] === 'i') { const b = t.blocos[p[1]], i = b.itens[p[3]]; if (p[4] === 'p') { ajusta(b, i, v); const q = $(`[data-era="${p[1]}.${p[3]}"]`); if (q) q.innerHTML = eraHTML(i, p[1] + '.' + p[3]); } else i[p[4]] = v; } else t.blocos[p[1]][p[2]] = p[2] === 'min' ? Math.max(0, Math.min(180, Math.round(+v || 0))) : v;
+    if (p[0] !== 'b') t[p[0]] = v; else if (p[2] === 'i') { const b = t.blocos[p[1]], i = b.itens[p[3]]; if (p[4] === 'p') { ajusta(b, i, v); const q = $(`[data-era="${p[1]}.${p[3]}"]`); if (q) q.innerHTML = eraHTML(i, p[1] + '.' + p[3]); } else { i[p[4]] = v; const q = $(`[data-a="equip"][data-v="${p[1]}.${p[3]}"]`); if (q) { q.innerHTML = icEq(equip(i)) || semIc; q.setAttribute('aria-label', `Equipamento do exercício ${+p[3] + 1}: ${EQUIP[equip(i)] ? EQUIP[equip(i)][0] : 'sem ícone'}`); } } } else t.blocos[p[1]][p[2]] = p[2] === 'min' ? Math.max(0, Math.min(180, Math.round(+v || 0))) : v;
     if (p[0] === 'b') { const b = t.blocos[p[1]], q = $('#bl-' + b.id); $('.bl-abre b', q).textContent = b.nome || 'Bloco sem nome'; $('[data-resumo]', q).innerHTML = resumo(b); }
     grava(); $('#estado').innerHTML = selo(estado(t));
     const h = barraHTML(t); if ($('#barra').dataset.h !== h) { $('#barra').innerHTML = h; $('#barra').dataset.h = h; }
