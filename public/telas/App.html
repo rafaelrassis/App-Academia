@@ -151,6 +151,15 @@ main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color
 .tv .cheio .t { font-size: 11cqw; } .tv .cheio p { font-size: 3cqw; }
 .tvfull { position: fixed; inset: 0; display: grid; place-items: center; background: #08090b; }
 .tvfull .btn { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); }
+.con { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: clamp(18px,2.6vw,40px); padding: 32px 20px; background: #08090b; text-align: center; font-size: clamp(16px,1.7vw,28px); }
+.con h1 { font-size: clamp(34px,4.6vw,80px); }
+.con .cod { font: 700 clamp(72px,15vw,260px)/.9 var(--cond); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--acc); }
+.con ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 16px; width: 100%; max-width: 1200px; text-align: left; }
+.con li { padding: 18px 20px; background: var(--s1); border-radius: 14px; }
+.con p { max-width: 34em; }
+.con .btn { min-height: clamp(52px,4.6vw,84px); padding: 0 1.6em; font-size: clamp(17px,1.7vw,28px); white-space: normal; }
+.con .lin { justify-content: center; gap: 20px; }
+.con .btn:focus { outline: 4px solid var(--text); outline-offset: 4px; }
 .tvfull .tv { width: min(100vw,177.78vh); border: 0; border-radius: 0; }
 
 .login { min-height: 100%; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
@@ -242,8 +251,8 @@ function semente() {
   ['Helena Dias', 'Marina Alves', 'Lucas Prado'].forEach((a, n) => { salvos[n].autor = a; });
   const semana = f => DIAS.map(() => copia(f)); // todos os dias, para sempre haver aula no teste
   return {
-    papel: null, treinos: T, salvos, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
-    tvs: [{ id: 'tv1', nome: 'Musculação', on: true, padrao: 'mus' }, { id: 'tv2', nome: 'Funcional', on: true, padrao: 'cf' }, { id: 'tv3', nome: 'Recepção', on: false, padrao: 'propaganda' }],
+    papel: null, codigos: [], treinos: T, salvos, aula: null, tela: { nome: 'Academia Modelo', recado: 'Devolva as anilhas no suporte depois da série.', cor: '#ff5c1a', relogio: true },
+    tvs: [{ id: 'tv1', nome: 'Musculação', on: true, padrao: 'mus', som: 'ok' }, { id: 'tv2', nome: 'Funcional', on: true, padrao: 'cf' }, { id: 'tv3', nome: 'Recepção', on: false, padrao: 'propaganda' }],
     grade: { tv1: semana([{ ini: '05:00', fim: '12:00', c: 'mus' }, { ini: '12:00', fim: '14:00', c: 'propaganda' }, { ini: '14:00', fim: '22:00', c: 'mus' }]),
       tv2: semana([{ ini: '06:00', fim: '09:00', c: 'cf' }, { ini: '09:00', fim: '12:00', c: 'hx' }, { ini: '15:00', fim: '18:00', c: 'hx' }, { ini: '18:00', fim: '22:00', c: 'cf' }]),
       tv3: semana([{ ini: '06:00', fim: '22:00', c: 'propaganda' }]) },
@@ -251,7 +260,7 @@ function semente() {
   };
 }
 // Dados guardados antes de existirem os blocos salvos recebem os de exemplo.
-const completa = d => { if (d && !d.salvos) d.salvos = semente().salvos; return d; };
+const completa = d => { if (d && !d.salvos) d.salvos = semente().salvos; if (d) d.codigos = d.codigos || []; return d; };
 const le = () => { try { return completa(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { return null; } };
 let S = le() || semente();
 const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* segue em memória */ } };
@@ -375,7 +384,7 @@ function tvHTML(tv, forca) {
   }
   return `<div class="tv" role="img" aria-label="Prévia da TV">${m}</div>`;
 }
-const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo salvo'}</p></div><div class="lin">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
+const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo salvo'}${tv.on ? `<br><span ${tv.som === 'ok' ? '' : 'style="color:var(--warn)"'}>${somTV(tv)}</span>` : ''}</p></div><div class="lin">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
 
 const faixaAula = () => {
   if (!S.aula) return '';
@@ -383,12 +392,36 @@ const faixaAula = () => {
   return `<a class="emaula" href="#/aula"><span>${S.aula.pausa ? 'Pausado' : 'Em aula'}</span><span data-crono>${q.t}</span><span class="cresce">${esc(S.aula.blocos[S.aula.i].nome)}</span><span>Controlar</span></a>`;
 };
 
+// ---- conexão da TV: tela que aparece na televisão, sem login ----
+let con = { passo: 'codigo', cod: '', tv: '' };
+const VALE = 600000; // o código vale 10 minutos
+const codigoVivo = c => S.codigos.find(x => x.cod === c && x.ate > Date.now());
+function conectarHTML() {
+  if (con.passo === 'codigo') {
+    let c = S.codigos.find(x => x.cod === con.cod);
+    if (c && c.tv) { con.passo = 'som'; con.tv = c.tv; S.codigos = S.codigos.filter(x => x !== c); grava(); }
+    else if (!codigoVivo(con.cod)) {
+      S.codigos = S.codigos.filter(x => x.ate > Date.now());
+      do con.cod = String(Math.floor(1e5 + Math.random() * 9e5)); while (codigoVivo(con.cod));
+      S.codigos.push({ cod: con.cod, ate: Date.now() + VALE }); grava();
+    }
+  }
+  const tv = S.tvs.find(t => t.id === con.tv);
+  if (con.passo !== 'codigo' && !tv) { con = { passo: 'codigo', cod: '', tv: '' }; return conectarHTML(); }
+  const p = (t, c, b) => `<div class="con">${marca}<h1 tabindex="-1">${t}</h1>${c}${b ? `<div class="lin">${b}</div>` : ''}</div>`;
+  if (con.passo === 'codigo') return p('Conecte esta TV', `<div class="cod" aria-label="Código ${con.cod.split('').join(' ')}">${con.cod.slice(0, 3)} ${con.cod.slice(3)}</div><ol><li><b>1.</b> No celular, entre com a conta da gestão.</li><li><b>2.</b> Abra TVs e toque em Conectar TV.</li><li><b>3.</b> Digite este código e o nome da sala.</li></ol><p class="mut">O código vale por 10 minutos e troca sozinho.</p>`);
+  if (con.passo === 'som') return p(`TV ${esc(tv.nome)} conectada`, '<p class="mut">Falta só o som, que avisa o fim do descanso. Ao tocar no botão, você vai ouvir três toques.</p>', bot('tstsom', 'Ativar e testar o som', 'pri'));
+  if (con.passo === 'ouviu') return p('Você ouviu os três toques?', '', bot('ouvi', 'Sim, ouvi', 'pri') + bot('naoouvi', 'Não ouvi'));
+  return p('Vamos resolver o som', '<ol><li>Aumente o volume no controle da TV.</li><li>Confira se a TV está no mudo.</li><li>Se usa caixa de som, veja se ela está ligada.</li></ol>', bot('tstsom', 'Tocar de novo', 'pri') + bot('semsom', 'Continuar sem som'));
+}
+const somTV = t => t.som === 'ok' ? 'Som funcionando' : t.som === 'mudo' ? 'Sem som' : 'Som ainda não ativado';
+
 // ---- telas ----
 const V = {};
 V.login = () => `<div class="login"><div class="esq"><form data-f="login" novalidate>${marca}<div><h1 tabindex="-1">Entrar</h1><p class="mut">Acesse com a conta da sua academia.</p></div>
   <label class="campo">E-mail<input class="fld" id="email" type="email" autocomplete="username" placeholder="voce@academia.com.br"></label>
   <label class="campo">Senha<input class="fld" id="senha" type="password" autocomplete="current-password"></label>
-  <p class="erro" id="erro" role="alert"></p><button class="btn pri">Entrar</button><a class="lk" href="#/recuperar">Esqueci minha senha</a></form></div>
+  <p class="erro" id="erro" role="alert"></p><button class="btn pri">Entrar</button><a class="lk" href="#/recuperar">Esqueci minha senha</a><a class="lk" style="padding-top:0" href="#/conectar">Esta tela é uma TV</a></form></div>
   <div class="dir"><div class="fr">O treino da aula na TV, controlado pelo professor.</div>${tvHTML(null, { c: S.treinos[0].id })}</div></div>`;
 V.recuperar = () => `<div class="login"><div class="esq"><form data-f="recuperar" novalidate>${marca}<div><h1 tabindex="-1">Recuperar senha</h1><p class="mut" id="msg">Informe seu e-mail e enviaremos um link para criar outra senha.</p></div>
   <label class="campo">E-mail<input class="fld" id="email" type="email" autocomplete="username"></label><p class="erro" id="erro" role="alert"></p><button class="btn pri">Enviar link</button><a class="lk" href="#/login">Voltar para entrar</a></form></div>
@@ -564,6 +597,7 @@ let ultima = '';
 function render() {
   const r = rota();
   if (r.n === 'tv') { const tv = S.tvs.find(t => t.id === r.arg) || S.tvs[0]; $('#app').innerHTML = `<div class="tvfull">${tvHTML(tv)}${comSom() ? '' : bot('som', 'Ativar o som desta TV')}</div>`; return; }
+  if (r.n === 'conectar') { $('#app').innerHTML = conectarHTML(); const b = $('.con .btn'); if (b) b.focus(); return; }
   const quer = r.q.get('papel');
   if (PESSOA[quer]) { S.papel = quer; grava(); history.replaceState(null, '', location.pathname + '#/' + r.n + (r.arg ? '/' + r.arg : '')); }
   if (r.n === 'login' || r.n === 'recuperar') { $('#app').innerHTML = V[r.n](); return foco(r); }
@@ -587,7 +621,7 @@ function dialogo(titulo, corpo, ok, fn, cls = 'pri') {
   $('#dlg').showModal();
 }
 const derro = m => { $('#derro').textContent = m; return false; };
-const escolheTVs = marcadas => `<div class="pilha" style="gap:8px">${S.tvs.map(t => `<label class="op"><input type="checkbox" name="tv" value="${t.id}" ${!t.on || emAula(t) ? 'disabled' : marcadas(t) ? 'checked' : ''}><span class="cresce"><b>${esc(t.nome)}</b><br><span class="mut peq">${!t.on ? 'Sem conexão' : emAula(t) ? 'Em aula' : 'Agora: ' + esc(nomeC(noAr(t).c))}</span></span></label>`).join('')}</div>`;
+const escolheTVs = marcadas => `<div class="pilha" style="gap:8px">${S.tvs.map(t => `<label class="op"><input type="checkbox" name="tv" value="${t.id}" ${!t.on || emAula(t) ? 'disabled' : marcadas(t) ? 'checked' : ''}><span class="cresce"><b>${esc(t.nome)}</b><br><span class="mut peq">${!t.on ? 'Sem conexão' : emAula(t) ? 'Em aula' : 'Agora: ' + esc(nomeC(noAr(t).c)) + (t.som === 'ok' ? '' : `<br><span style="color:var(--warn)">${somTV(t)}</span>`)}</span></span></label>`).join('')}</div>`;
 const tvsMarcadas = () => [...document.querySelectorAll('#dlg [name=tv]:checked')].map(x => x.value);
 const junta = ids => ids.map(x => S.tvs.find(t => t.id === x).nome).join(' e ');
 const sobrepoe = (fs, n) => fs.some((f, m) => m !== n && min(fs[n].ini) < min(f.fim) && min(fs[n].fim) > min(f.ini));
@@ -728,15 +762,24 @@ const A = {
   fimdesc: () => { delete S.aula.desc; muda(); $('[data-a="descansar"]').focus({ preventScroll: true }); },
   som: () => {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return toast('Este aparelho não toca som pelo navegador.');
-    audio = audio || new AC(); audio.resume().then(() => { render(); apita(); });
+    audio = audio || new AC(); audio.resume().then(() => { const tv = S.tvs.find(t => t.id === rota().arg); if (tv) { tv.som = 'ok'; grava(); } render(); apita(); });
   },
+  tstsom: () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { con.passo = 'ajuda'; return render(); }
+    audio = audio || new AC(); audio.resume().then(() => { apita(); con.passo = 'ouviu'; render(); });
+  },
+  ouvi: () => { S.tvs.find(t => t.id === con.tv).som = 'ok'; grava(); vai('#/tv/' + con.tv); con = { passo: 'codigo', cod: '', tv: '' }; },
+  naoouvi: () => { con.passo = 'ajuda'; render(); },
+  semsom: () => { S.tvs.find(t => t.id === con.tv).som = 'mudo'; grava(); vai('#/tv/' + con.tv); con = { passo: 'codigo', cod: '', tv: '' }; },
   exaula: v => { S.aula.ex = +v; delete S.aula.desc; muda(); $(`.exs [data-v="${v}"]`).focus({ preventScroll: true }); },
   encerrar: () => dialogo('Encerrar a aula?', '<p class="mut">As TVs voltam para a programação.</p>', 'Encerrar aula', () => { S.aula = null; grava(); vai('#/inicio'); toast('Aula encerrada.'); }),
   trocar: v => { const tv = S.tvs.find(t => t.id === v); dialogo(`Trocar conteúdo da TV ${esc(tv.nome)}`, `<label class="campo">Mostrar<select class="fld" id="tc">${tv.manual ? '<option value="">Voltar para a programação</option>' : ''}${opcoesC(noAr(tv).c)}</select></label><p class="mut peq">Vale até a próxima troca da programação.${tv.on ? '' : ' A TV está sem conexão e recebe a mudança quando voltar.'}</p>`, 'Trocar', () => { const c = $('#tc').value; if (c) tv.manual = { c, ate: fimManual(tv) }; else delete tv.manual; muda(); toast(tv.on ? 'Conteúdo trocado.' : 'A TV recebe a mudança quando voltar.'); }); },
-  parear: () => dialogo('Conectar TV', '<p class="mut">Abra o endereço do Treino na TV no navegador da televisão. Ela mostra um código de 6 dígitos.</p><label class="campo">Código da TV<input class="fld" id="cod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label><label class="campo">Nome da TV<input class="fld" id="tvn" placeholder="Sala de spinning"></label><label class="campo">Conteúdo padrão<select class="fld" id="tvp">' + opcoesC('marca') + '</select></label>', 'Conectar', () => {
-    if (!/^\d{6}$/.test($('#cod').value)) return derro('O código tem 6 dígitos.');
+  parear: () => dialogo('Conectar TV', '<p class="mut">Abra o endereço do Treino na TV no navegador da televisão e toque em "Esta tela é uma TV". Ela mostra um código de 6 dígitos.</p><a class="lk" style="padding:0" href="#/conectar" target="_blank" rel="noreferrer">Simular a TV em outra aba</a><label class="campo">Código da TV<input class="fld" id="cod" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000000"></label><label class="campo">Nome da TV<input class="fld" id="tvn" placeholder="Sala de spinning"></label><label class="campo">Conteúdo padrão<select class="fld" id="tvp">' + opcoesC('marca') + '</select></label>', 'Conectar', () => {
+    const cod = $('#cod').value.replace(/\s/g, ''); if (!/^\d{6}$/.test(cod)) return derro('O código tem 6 dígitos.');
+    const c = codigoVivo(cod); if (!c || c.tv) return derro('Código não encontrado. Confira o número que aparece na TV agora.');
     const nome = $('#tvn').value.trim(); if (!nome) return derro('Dê um nome para a TV.');
-    const n = id(); S.tvs.push({ id: n, nome, on: true, padrao: $('#tvp').value }); S.grade[n] = DIAS.map(() => []); muda(); toast(`TV ${nome} conectada.`);
+    const n = id(); S.tvs.push({ id: n, nome, on: true, padrao: $('#tvp').value }); S.grade[n] = DIAS.map(() => []); c.tv = n; muda(); toast(`TV ${nome} conectada. Agora teste o som na própria TV.`);
   }),
   ptv: v => { pTv = v; render(); }, pdia: v => { pDia = +v; render(); },
   addfaixa: () => { const fs = G(), u = fs[fs.length - 1], a = u ? min(u.fim) : 360; if (a > 1379) return toast('O dia já está preenchido até o fim.'); const h = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); fs.push({ ini: h(a), fim: h(a + 60), c: 'marca' }); muda(); },
@@ -805,7 +848,7 @@ document.addEventListener('change', e => {
 });
 addEventListener('hashchange', () => {
   anterior = null; if ($('#dlg').open) $('#dlg').close(); render(); });
-addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = completa(JSON.parse(e.newValue)); if (rota().n === 'tv' || !$('#dlg').open) render(); } });
+addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { S = completa(JSON.parse(e.newValue)); if (['tv', 'conectar'].includes(rota().n) || !$('#dlg').open) render(); } });
 let contando = null, largando = false; // o que estava na tela, para redesenhar e apitar quando acaba
 setInterval(() => {
   const d = descanso() ? S.aula.desc.id : null, l = !!S.aula && seg() < 0;
@@ -818,7 +861,9 @@ setInterval(() => {
   if (d) document.querySelectorAll('[data-desc]').forEach(x => { x.textContent = tDesc(); });
   if (S.aula) { const r = relogio(); document.querySelectorAll('[data-crono]').forEach(x => { x.textContent = r.t; }); document.querySelectorAll('[data-rot]').forEach(x => { x.textContent = S.aula.pausa ? 'Pausado' : r.l; }); const p = $('[data-prog]'); if (p) p.style.width = r.p + '%'; }
 }, 250);
-setInterval(() => { document.querySelectorAll('[data-hora]').forEach(x => { x.textContent = hm(Date.now()); }); if (rota().n === 'tv') render(); }, 8000);
+setInterval(() => { if (rota().n === 'conectar' && con.passo === 'codigo') render(); document.querySelectorAll('[data-hora]').forEach(x => { x.textContent = hm(Date.now()); }); if (rota().n === 'tv') render(); }, 8000);
+// Ao recarregar, o navegador da TV pede outro toque para liberar o som.
+{ const tv = rota().n === 'tv' && S.tvs.find(t => t.id === rota().arg); if (tv && tv.som === 'ok') { delete tv.som; grava(); } }
 render();
 }
 </script>
