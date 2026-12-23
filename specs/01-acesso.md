@@ -25,6 +25,7 @@ Cada pessoa entra com a própria conta e vê só o que o seu papel permite.
 - **ACE-10** A gestão convida, muda o papel e desativa contas. Conta desativada perde o acesso na hora. **[novo]**
 - **ACE-11** Sempre resta pelo menos uma conta de gestão ativa. **[novo]**
 - **ACE-12** O login tem o atalho "Esta tela é uma TV", que leva à [conexão da TV](02-conexao-da-tv.md) sem conta.
+- **ACE-13** O lançamento atende uma academia. Contas, treinos, TVs e configurações já pertencem a uma academia, para receber outras depois sem refazer os dados.
 
 ## Permissões
 
@@ -45,8 +46,11 @@ Cada pessoa entra com a própria conta e vê só o que o seu papel permite.
 2. Dado um professor, quando chama direto no servidor uma ação da gestão, então ela é recusada e nada muda.
 3. Dado um e-mail sem conta, quando pede nova senha, então vê a mesma mensagem de quem tem conta.
 
+## Decisões
+
+- 23/12/2026, Rafael: uma academia agora, várias depois (ACE-13). O cadastro de novas academias fica fora desta spec.
+
 ## Em aberto
 
-- Várias academias no mesmo sistema? Recomendo lançar com uma e já separar os dados por academia.
 - Quem cria as contas? Recomendo convite pela gestão, sem cadastro aberto.
 - Quanto dura o login? Recomendo 30 dias no aparelho do professor.

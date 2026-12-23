@@ -58,14 +58,13 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 - **GER-04** A TV reflete uma ação em até 2 segundos, com conexão normal. **[novo]**
 - **GER-05** As telas de operação funcionam bem em celular de 360 px, com teclado e com leitor de tela.
 - **GER-06** A TV precisa funcionar no navegador de smart TVs antigas. O modelo mínimo está em aberto.
-- **GER-07** Os dados de uma academia nunca aparecem para outra. **[novo]**
+- **GER-07** Os dados de uma academia nunca aparecem para outra. O lançamento atende uma só.
 
 ## Decisões em aberto mais importantes
 
 | Decisão | Recomendação | Spec |
 | --- | --- | --- |
 | Mais de uma aula ao mesmo tempo? | Sim, uma por TV | [6](06-aula-ao-vivo.md) |
-| Várias academias no mesmo sistema? | Uma no lançamento, com os dados já separados por academia | [1](01-acesso.md) |
 | Quem cria as contas dos professores? | A gestão, por convite | [1](01-acesso.md) |
 | "Agendar um horário" repete toda semana? | Perguntar: só esta data ou toda semana | [4](04-envio-para-a-tv.md) |
 | Aula esquecida aberta prende a TV? | Encerrar sozinha, com aviso | [6](06-aula-ao-vivo.md) |
