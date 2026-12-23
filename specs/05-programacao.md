@@ -1,0 +1,47 @@
+# 5. Programação
+
+**Status:** Rascunho
+
+## Objetivo
+
+As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
+
+## Histórias
+
+- Como gestão, defino por TV e por dia o que aparece em cada horário.
+- Como professor, chego e a TV já mostra o treino da minha aula.
+
+## Regras
+
+### O que a TV mostra
+
+- **PRO-01** A TV mostra o primeiro item disponível desta ordem:
+  1. Aula em andamento
+  2. Envio ou troca manual, enquanto valer
+  3. Horário da programação
+  4. Conteúdo padrão da TV
+- **PRO-02** A lista de TVs sempre explica o motivo: "Programação, 14:00 às 22:00".
+
+### Montar a semana
+
+- **PRO-03** Cada TV tem uma grade própria, de segunda a domingo, que se repete toda semana.
+- **PRO-04** Cada horário tem início, fim e conteúdo: treino já enviado, Propaganda ou Tela da academia.
+- **PRO-05** O início faz parte do horário; o fim não. Das 12:00 às 14:00, às 14:00 já vale o próximo.
+- **PRO-06** O fim é depois do início e não passa da meia-noite. Horários da mesma TV não se sobrepõem. Mudança inválida é recusada com o motivo e o valor anterior volta.
+- **PRO-07** "Adicionar horário" sugere 1 hora depois do último, ou 06:00 em um dia vazio, com Tela da academia.
+- **PRO-08** "Copiar para segunda a sexta" substitui esses dias, com confirmação.
+- **PRO-09** Uma linha do tempo mostra o dia e destaca o horário atual.
+- **PRO-10** A gestão define o conteúdo padrão de cada TV.
+- **PRO-11** A programação segue o fuso da academia, não o do relógio da TV. **[novo]**
+- **PRO-12** Mudança na grade vale na hora e não interrompe aula nem envio manual em andamento.
+
+## Critérios de aceite
+
+1. Dada a grade com treino até 12:00 e propaganda das 12:00 às 14:00, quando dá 12:00, então a TV troca sozinha.
+2. Dado um horário das 09:00 às 12:00, quando a gestão cria outro das 11:00 às 13:00 na mesma TV, então é recusado.
+3. Dada uma aula que passa do fim do horário, quando o horário acaba, então a TV continua na aula.
+
+## Em aberto
+
+- Feriado ou evento em uma data específica? Recomendo entrar junto com "só esta data" do [envio](04-envio-para-a-tv.md).
+- Alguma academia funciona depois da meia-noite? Se não, mantemos o limite.

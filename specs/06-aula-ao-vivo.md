@@ -1,0 +1,64 @@
+# 6. Aula ao vivo
+
+**Status:** Rascunho
+
+## Objetivo
+
+O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e descanso pela TV.
+
+## Histórias
+
+- Como professor, inicio a aula nas TVs que escolher, com contagem para a turma se preparar.
+- Como professor, mostro o bloco inteiro ou um exercício por vez.
+- Como aluno, ouço quando o descanso acaba.
+
+## Regras
+
+### Iniciar
+
+- **AUL-01** A aula começa pelo Início, pela lista de treinos ou depois de um envio, com um treino [válido](03-treinos.md).
+- **AUL-02** A pessoa escolhe uma ou mais TVs. Já vêm marcadas as que mostram o treino ou o têm ainda hoje na programação. TV sem conexão ou em aula não pode ser escolhida.
+- **AUL-03** Contagem antes de iniciar: nenhuma, 5 ou 10 segundos (padrão: 10).
+- **AUL-04** Iniciar também envia as mudanças pendentes do treino, e a tela avisa antes.
+- **AUL-05** A aula usa uma cópia do treino. Editar o treino não muda a aula.
+- **AUL-06** Cada TV tem no máximo uma aula. TVs diferentes podem ter aulas diferentes ao mesmo tempo. **[novo]** (o protótipo permite uma aula em toda a academia)
+
+### Cronômetro
+
+- **AUL-07** Bloco com minutos conta para trás e mostra "Tempo encerrado" no zero, sem avançar sozinho. Bloco livre conta para a frente.
+- **AUL-08** Pausar congela o tempo do bloco e do descanso; Retomar continua de onde parou.
+- **AUL-09** Trocar de bloco zera o tempo, tira a pausa, cancela o descanso e volta ao primeiro exercício.
+- **AUL-10** Celular e TVs mostram o mesmo tempo, com diferença máxima de 1 segundo. **[novo]**
+
+### O que a TV mostra
+
+- **AUL-11** "Bloco inteiro" (padrão): nome do bloco, tempo e todos os exercícios.
+- **AUL-12** "Um exercício": exercício atual em destaque, posição (2 de 4), prescrição, tempo e até 3 seguintes, ou o próximo bloco.
+- **AUL-13** Trocar o modo ou o exercício não para o cronômetro do bloco. Os dois cancelam o descanso.
+- **AUL-14** No último exercício do bloco, o botão de avançar vira "Próximo bloco".
+
+### Descanso
+
+- **AUL-15** Disponível no modo "Um exercício", exceto na pausa e na contagem inicial.
+- **AUL-16** A duração sai da prescrição, depois das séries: `4 × 10 · 90s` dá 90 s. Em `3 × 40s`, o tempo é do exercício e o descanso é o padrão, 60 s. Limites: 5 s a 10 min.
+- **AUL-17** No fim, só a TV toca três toques, e o descanso some da tela. O professor pode encerrar antes, sem som.
+
+### Acompanhar e encerrar
+
+- **AUL-18** Fora da tela da aula, uma faixa fixa mostra tempo e bloco e leva ao controle.
+- **AUL-19** Encerrar pede confirmação e devolve as TVs à [ordem normal](05-programacao.md).
+- **AUL-20** Fechar o app ou perder a internet no celular não para a aula. Outro aparelho logado pode assumir o controle. **[novo]**
+
+## Critérios de aceite
+
+1. Dada uma aula iniciada com 10 s de contagem, quando ela zera, então celular e TV começam o bloco juntos.
+2. Dado um bloco de 12 min pausado aos 5:00 restantes, quando retoma 3 minutos depois, então segue de 5:00.
+3. Dado um descanso de 90 s, quando acaba, então a TV toca três toques e o celular não toca.
+4. Dada uma aula na TV Funcional, quando outro professor inicia aula na TV Musculação, então as duas seguem independentes.
+
+## Em aberto
+
+- Mais de uma aula ao mesmo tempo? Recomendo sim, uma por TV (AUL-06). Muda bastante o plano técnico.
+- Aula esquecida aberta prende a TV. Recomendo avisar o professor após 30 minutos sem toque e encerrar em 3 horas.
+- EMOM e Tabata usam hoje um cronômetro simples. Recomendo intervalos com som (1 min no EMOM, 20/10 s no Tabata) como segunda etapa.
+- Outro professor pode encerrar a aula alheia? Recomendo só quem iniciou ou a gestão.

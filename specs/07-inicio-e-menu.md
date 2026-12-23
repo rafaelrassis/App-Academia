@@ -1,0 +1,30 @@
+# 7. Início e menu
+
+**Status:** Rascunho
+
+## Objetivo
+
+Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
+
+## Regras
+
+- **INI-01** O destaque do Início mostra o primeiro caso que existir:
+  1. Aula em andamento, com "Controlar a aula"
+  2. Treino programado para agora ou o próximo de hoje, com "Iniciar aula" e "Ver treino"
+  3. "Nenhuma aula programada até o fim do dia", com "Escolher treino"
+- **INI-02** "Hoje nas TVs" lista os treinos programados que ainda não terminaram, por horário, com a TV.
+- **INI-03** "Precisa de atenção" lista TVs sem conexão, mudanças não enviadas e rascunhos, cada item com um atalho.
+- **INI-04** A gestão vê também as [mudanças do professor para conferir](08-blocos-salvos-e-travas.md). Um treino com mudanças para conferir não se repete como "não enviadas".
+- **INI-05** Sem pendências, mostra "Tudo em ordem."
+- **INI-06** O botão Menu abre uma gaveta com três grupos: Dia a dia (Início, Treinos, TVs), Gestão (Programação, Propaganda, Aparência, Equipamentos) e a conta. O professor não vê o grupo Gestão.
+- **INI-07** O logo e o item Treinos usam o ícone de kettlebell.
+
+## Critérios de aceite
+
+1. Dado um treino programado para agora, quando o professor abre o app, então inicia a aula com Iniciar aula e Iniciar.
+2. Dadas mudanças do professor em bloco travado, quando a gestão abre o Início, então vê quantas há e chega ao treino com um toque.
+
+## Em aberto
+
+- Com várias aulas ao mesmo tempo, o destaque mostra a aula de quem abriu. As outras aparecem em "Hoje nas TVs".
+- Rascunho antigo em "Precisa de atenção" vira ruído. Recomendo mostrar só os da própria pessoa.

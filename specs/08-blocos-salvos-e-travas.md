@@ -1,0 +1,57 @@
+# 8. Blocos salvos e travas
+
+**Status:** Rascunho
+
+## Objetivo
+
+Reaproveitar blocos prontos na academia toda, com a gestão decidindo o que o professor pode mudar.
+
+## Histórias
+
+- Como professor, salvo um bloco que uso sempre e o adiciono a outro treino.
+- Como gestão, padronizo o aquecimento e deixo o professor ajustar só a carga.
+
+## Regras
+
+### Blocos salvos
+
+- **BLO-01** Os blocos salvos são de toda a academia e mostram quem salvou.
+- **BLO-02** Só bloco completo (com nome e exercícios com nome) pode ser salvo.
+- **BLO-03** Usar um bloco salvo coloca uma cópia no fim do treino. Dá para escolher vários. Mudar o bloco salvo depois não muda os treinos.
+- **BLO-04** Se o treino tem o bloco inicial ainda vazio, ele sai quando entra um bloco salvo.
+- **BLO-05** Salvar com um nome que já existe pede confirmação para substituir. Maiúsculas não diferenciam nomes.
+- **BLO-06** Só quem salvou ou a gestão substitui ou remove. Bloco travado, só a gestão.
+- **BLO-07** Remover da lista permite desfazer enquanto ela estiver aberta.
+
+### Travas
+
+- **BLO-08** A gestão define, em bloco salvo ou de treino, o que o professor pode:
+
+| Nível | Conteúdo do bloco | Prescrição | Ordem do bloco no treino |
+| --- | --- | --- | --- |
+| Mudar tudo | Muda | Muda | Muda |
+| Mudar só carga e repetições | Não muda | Muda | Muda |
+| Só usar | Não muda | Não muda | Muda |
+
+- **BLO-09** A cópia de um bloco travado mantém a trava.
+- **BLO-10** O professor pode remover do treino um bloco travado que veio de bloco salvo ou de cópia de treino. Bloco travado pela gestão no próprio treino, não.
+- **BLO-11** O professor não salva bloco travado. A trava nunca limita a gestão.
+
+### Mudanças do professor
+
+- **BLO-12** Quando o professor muda a prescrição de um bloco travado, o original fica guardado e aparece como "Era 4 × 10".
+- **BLO-13** O professor pode voltar ao original. A gestão pode voltar ou aceitar. Aceitar torna a mudança o novo original.
+- **BLO-14** Digitar de novo o valor original desfaz a marca de mudança.
+- **BLO-15** A mudança do professor pode ir para a TV sem esperar a gestão.
+- **BLO-16** Tirar a trava aceita as mudanças pendentes daquele bloco.
+
+## Critérios de aceite
+
+1. Dado um bloco "só carga e repetições", quando o professor muda `4 × 10` para `4 × 8`, então vê "Era 4 × 10" e a gestão vê 1 mudança para conferir.
+2. Dado um bloco salvo pela Marina, quando o Lucas (professor) salva outro com o mesmo nome, então é recusado e o sistema pede outro nome.
+3. Dado um bloco salvo usado em 3 treinos, quando é substituído, então os 3 treinos não mudam.
+
+## Em aberto
+
+- Bloco padrão que muda não chega aos treinos (BLO-03). Recomendo manter e, depois, oferecer à gestão "atualizar nos treinos que usam".
+- A gestão deve saber quem mudou e quando? Recomendo registrar os dois.
