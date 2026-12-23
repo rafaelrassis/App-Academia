@@ -390,18 +390,24 @@ const equip = x => x.e === undefined ? adivinha(x.n) : x.e;
 const icEq = k => EQUIP[k] ? `<svg class="eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${EQUIP[k][0]}">${EQUIP[k][1]}</svg>` : '';
 const nomeEx = x => icEq(equip(x)) + esc(x.n);
 const semIc = '<svg class="eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
-// O que separar antes da aula. Um de cada até o professor dizer quantos (guardado em "sep").
-const SEPARA = { barra: ['barra', 'barras'], halter: ['par de halteres', 'pares de halteres'], kettlebell: ['kettlebell', 'kettlebells'], corda: ['corda', 'cordas'], elastico: ['elástico', 'elásticos'] };
+// O que separar antes da aula. Sem número de alunos ("alunos"), a lista só diz o quê.
+// Com número, calcula um por aluno; o ajuste do professor fica em "sep".
+const SEPARA = { barra: ['barra', 'barras', 'barras'], halter: ['par de halteres', 'pares de halteres', 'halteres'], kettlebell: ['kettlebell', 'kettlebells', 'kettlebells'], corda: ['corda', 'cordas', 'cordas'], elastico: ['elástico', 'elásticos', 'elásticos'] };
 const usa = (t, k) => [...new Set(t.blocos.flatMap(b => b.itens).filter(x => equip(x) === k).map(x => x.n))];
-const quantos = (t, k) => t.sep && t.sep[k] !== undefined ? t.sep[k] : 1;
+// Em estações a turma se divide entre os exercícios; nos outros formatos, todos fazem o mesmo.
+const calcula = (t, k) => Math.max(0, ...t.blocos.map(b => {
+  const n = b.itens.filter(x => equip(x) === k).length;
+  return !n ? 0 : b.formato === 'Estações' ? Math.min(t.alunos, n * Math.ceil(t.alunos / b.itens.length)) : t.alunos;
+}));
+const quantos = (t, k) => t.sep && t.sep[k] !== undefined ? t.sep[k] : calcula(t, k);
 const aSeparar = t => Object.keys(SEPARA).filter(k => usa(t, k).length);
-const separeTxt = t => aSeparar(t).filter(k => quantos(t, k)).map(k => `${quantos(t, k)} ${SEPARA[k][quantos(t, k) === 1 ? 0 : 1]}`).join(', ');
+const separeTxt = t => !t.alunos ? aSeparar(t).map(k => SEPARA[k][2]).join(', ') : aSeparar(t).filter(k => quantos(t, k)).map(k => `${quantos(t, k)} ${SEPARA[k][quantos(t, k) === 1 ? 0 : 1]}`).join(', ');
 function separaHTML(t) {
   const ks = aSeparar(t), livres = [...usa(t, 'polia'), ...usa(t, 'cardio')];
   const duvida = [...new Set(t.blocos.flatMap(b => b.itens).filter(x => equip(x) === 'outro').map(x => x.n))];
   const nota = (tit, l) => l.length ? `<div><b>${tit}</b><p class="mut peq">${l.map(esc).join(', ')}</p></div>` : '';
-  return `<section class="cx pilha" id="separar"><div><h2>Separe para a aula</h2><p class="mut peq">${ks.length ? 'Ajuste para a sua turma. Só a equipe vê esta lista.' : duvida.length ? 'Alguns exercícios precisam da sua conferência.' : 'Nenhum equipamento para separar neste treino.'}</p></div>${ks.length ? `<div>${ks.map(k => { const n = quantos(t, k), nome = SEPARA[k][n === 1 ? 0 : 1];
-    return `<div class="linha sep">${icEq(k).replace('role="img"', 'aria-hidden="true"')}<div class="cresce"><b>${nome[0].toUpperCase() + nome.slice(1)}</b><span class="mut peq">${usa(t, k).map(esc).join(', ')}</span></div><div class="qt">${bot('separa', '−', 'ico lev', k + '.-1', `aria-label="Diminuir ${SEPARA[k][1]}" ${n ? '' : 'disabled'}`)}<output aria-label="${n} ${nome}">${n}</output>${bot('separa', '+', 'ico lev', k + '.1', `aria-label="Aumentar ${SEPARA[k][1]}" ${n < 99 ? '' : 'disabled'}`)}</div></div>`; }).join('')}</div>` : ''}${nota('Deixe livre no salão', livres)}${nota('Confira o que estes usam', duvida)}</section>`;
+  return `<section class="cx pilha" id="separar"><div><h2>Separe para a aula</h2><p class="mut peq">${ks.length ? 'Só a equipe vê esta lista.' : duvida.length ? 'Alguns exercícios precisam da sua conferência.' : 'Nenhum equipamento para separar neste treino.'}</p></div>${ks.length ? `<label class="campo">Alunos ao mesmo tempo<select class="fld" id="alunos" data-treino="${t.id}"><option value="">Sem quantidade específica</option>${Array.from({ length: 40 }, (_, n) => `<option value="${n + 1}" ${t.alunos === n + 1 ? 'selected' : ''}>${n + 1} ${n ? 'alunos' : 'aluno'}</option>`).join('')}</select></label>${t.alunos ? '<p class="mut peq">Um por aluno; em estações, a turma se divide. Se houver revezamento, diminua. Mudar o número de alunos refaz a conta.</p>' : ''}<div>${ks.map(k => { const n = t.alunos ? quantos(t, k) : 0, nome = SEPARA[k][!t.alunos ? 2 : n === 1 ? 0 : 1];
+    return `<div class="linha sep">${icEq(k).replace('role="img"', 'aria-hidden="true"')}<div class="cresce"><b>${nome[0].toUpperCase() + nome.slice(1)}</b><span class="mut peq">${usa(t, k).map(esc).join(', ')}</span></div>${!t.alunos ? '' : `<div class="qt">${bot('separa', '−', 'ico lev', k + '.-1', `aria-label="Diminuir ${SEPARA[k][1]}" ${n ? '' : 'disabled'}`)}<output aria-label="${n} ${nome}">${n}</output>${bot('separa', '+', 'ico lev', k + '.1', `aria-label="Aumentar ${SEPARA[k][1]}" ${n < 99 ? '' : 'disabled'}`)}</div>`}</div>`; }).join('')}</div>` : ''}${nota('Deixe livre no salão', livres)}${nota('Confira o que estes usam', duvida)}</section>`;
 }
 const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
 const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
@@ -885,6 +891,7 @@ document.addEventListener('input', e => {
   if (d.t) { S.tela[d.t] = v; grava(); $('#previa').innerHTML = tvHTML(null, { c: S.treinos[0].id }); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'alunos') { const t = treino(e.target.dataset.treino); t.alunos = +e.target.value || null; delete t.sep; muda(); return $('#alunos').focus({ preventScroll: true }); }
   const x = e.target, d = x.dataset;
   if (d.g) {
     const [n, k] = d.g.split('.'), fs = G(), antes = fs[n][k]; fs[n][k] = x.value;
