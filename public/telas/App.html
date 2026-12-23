@@ -82,6 +82,8 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 .eq { width: 1.35em; height: 1.35em; margin-right: .45em; vertical-align: -.32em; }
 .btn .eq { width: 24px; height: 24px; margin: 0; }
 .sep .eq { width: 26px; height: 26px; margin: 0; flex: none; }
+.tem .fld { width: 96px; text-align: center; }
+.falta { display: block; color: var(--warn); }
 .qt { display: flex; align-items: center; }
 .qt .btn { font-size: 22px; }
 .qt output { min-width: 26px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -359,6 +361,7 @@ const ic = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 const I = {
   inicio: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), treinos: ic('<path d="M8.4 10.2 7.2 6.1C6.8 4.5 7.8 3.2 9.4 3.2h5.2c1.6 0 2.6 1.3 2.2 2.9l-1.2 4.1"/><path d="M12 9.4a6.1 6.1 0 0 0-4.4 10.3c.4.5 1 .8 1.7.8h5.4c.7 0 1.3-.3 1.7-.8A6.1 6.1 0 0 0 12 9.4z"/>'),
   tvs: ic('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'), programacao: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  equipamentos: ic('<g transform="rotate(-45 12 12)"><path d="M8 12h8M3 8h4.5v8H3zM16.5 8H21v8h-4.5z"/></g>'),
   propaganda: ic('<path d="M4 10v4h3l8 5V5L7 10zM19 9v6"/>'), aparencia: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'), conta: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   cad: ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'), solta: ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>'),
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), abre: ic('<path d="M6 9l6 6 6-6"/>'), cima: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'), baixo: ic('<path d="M12 5v14M6 13l6 6 6-6"/>')
@@ -399,6 +402,11 @@ const calcula = (t, k) => Math.max(0, ...t.blocos.map(b => {
   const n = b.itens.filter(x => equip(x) === k).length;
   return !n ? 0 : b.formato === 'Estações' ? Math.min(t.alunos, n * Math.ceil(t.alunos / b.itens.length)) : t.alunos;
 }));
+// Cadastro opcional da gestão ("tem"): sem número cadastrado não há aviso.
+function falta(t, k) {
+  const tem = (S.tem || {})[k], n = t.alunos ? quantos(t, k) : 1;
+  return tem === undefined || n <= tem ? '' : !tem ? 'A academia não tem' : !t.alunos ? '' : `A academia tem ${tem}, ${n - tem === 1 ? 'falta' : 'faltam'} ${n - tem}`;
+}
 const quantos = (t, k) => t.sep && t.sep[k] !== undefined ? t.sep[k] : calcula(t, k);
 const aSeparar = t => Object.keys(SEPARA).filter(k => usa(t, k).length);
 const separeTxt = t => !t.alunos ? aSeparar(t).map(k => SEPARA[k][2]).join(', ') : aSeparar(t).filter(k => quantos(t, k)).map(k => `${quantos(t, k)} ${SEPARA[k][quantos(t, k) === 1 ? 0 : 1]}`).join(', ');
@@ -407,10 +415,10 @@ function separaHTML(t) {
   const duvida = [...new Set(t.blocos.flatMap(b => b.itens).filter(x => equip(x) === 'outro').map(x => x.n))];
   const nota = (tit, l) => l.length ? `<div><b>${tit}</b><p class="mut peq">${l.map(esc).join(', ')}</p></div>` : '';
   return `<section class="cx pilha" id="separar"><div><h2>Separe para a aula</h2><p class="mut peq">${ks.length ? 'Só a equipe vê esta lista.' : duvida.length ? 'Alguns exercícios precisam da sua conferência.' : 'Nenhum equipamento para separar neste treino.'}</p></div>${ks.length ? `<label class="campo">Alunos ao mesmo tempo<select class="fld" id="alunos" data-treino="${t.id}"><option value="">Sem quantidade específica</option>${Array.from({ length: 40 }, (_, n) => `<option value="${n + 1}" ${t.alunos === n + 1 ? 'selected' : ''}>${n + 1} ${n ? 'alunos' : 'aluno'}</option>`).join('')}</select></label>${t.alunos ? '<p class="mut peq">Um por aluno; em estações, a turma se divide. Se houver revezamento, diminua. Mudar o número de alunos refaz a conta.</p>' : ''}<div>${ks.map(k => { const n = t.alunos ? quantos(t, k) : 0, nome = SEPARA[k][!t.alunos ? 2 : n === 1 ? 0 : 1];
-    return `<div class="linha sep">${icEq(k).replace('role="img"', 'aria-hidden="true"')}<div class="cresce"><b>${nome[0].toUpperCase() + nome.slice(1)}</b><span class="mut peq">${usa(t, k).map(esc).join(', ')}</span></div>${!t.alunos ? '' : `<div class="qt">${bot('separa', '−', 'ico lev', k + '.-1', `aria-label="Diminuir ${SEPARA[k][1]}" ${n ? '' : 'disabled'}`)}<output aria-label="${n} ${nome}">${n}</output>${bot('separa', '+', 'ico lev', k + '.1', `aria-label="Aumentar ${SEPARA[k][1]}" ${n < 99 ? '' : 'disabled'}`)}</div>`}</div>`; }).join('')}</div>` : ''}${nota('Deixe livre no salão', livres)}${nota('Confira o que estes usam', duvida)}</section>`;
+    return `<div class="linha sep">${icEq(k).replace('role="img"', 'aria-hidden="true"')}<div class="cresce"><b>${nome[0].toUpperCase() + nome.slice(1)}</b><span class="mut peq">${usa(t, k).map(esc).join(', ')}</span>${falta(t, k) ? `<span class="peq falta">${falta(t, k)}</span>` : ''}</div>${!t.alunos ? '' : `<div class="qt">${bot('separa', '−', 'ico lev', k + '.-1', `aria-label="Diminuir ${SEPARA[k][1]}" ${n ? '' : 'disabled'}`)}<output aria-label="${n} ${nome}">${n}</output>${bot('separa', '+', 'ico lev', k + '.1', `aria-label="Aumentar ${SEPARA[k][1]}" ${n < 99 ? '' : 'disabled'}`)}</div>`}</div>`; }).join('')}</div>` : ''}${nota('Deixe livre no salão', livres)}${nota('Confira o que estes usam', duvida)}</section>`;
 }
-const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência' };
-const SO_GESTAO = ['programacao', 'propaganda', 'aparencia'];
+const MENU = { inicio: 'Início', treinos: 'Treinos', tvs: 'TVs', programacao: 'Programação', propaganda: 'Propaganda', aparencia: 'Aparência', equipamentos: 'Equipamentos' };
+const SO_GESTAO = ['programacao', 'propaganda', 'aparencia', 'equipamentos'];
 const PESSOA = { professor: ['Lucas Prado', 'Professor', 'LP'], gestao: ['Helena Dias', 'Gestão', 'HD'] };
 const marca = `<span class="marca"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0c0d10" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8.4 10.2 7.2 6.1C6.8 4.5 7.8 3.2 9.4 3.2h5.2c1.6 0 2.6 1.3 2.2 2.9l-1.2 4.1"/><path d="M12 9.4a6.1 6.1 0 0 0-4.4 10.3c.4.5 1 .8 1.7.8h5.4c.7 0 1.3-.3 1.7-.8A6.1 6.1 0 0 0 12 9.4z" fill="#0c0d10"/></svg></i>Treino na TV</span>`;
 const cab = (t, s, a = '') => `<div class="cab"><div><h1 tabindex="-1">${t}</h1>${s ? `<p>${s}</p>` : ''}</div>${a ? `<div class="lin">${a}</div>` : ''}</div>`;
@@ -545,7 +553,7 @@ V.revisar = i => {
 V.pronto = i => {
   const t = treino(i); if (!t) return V.treinos();
   const r = S.ultima || { txt: '' };
-  return cab('Treino enviado', esc(r.txt)) + passos(2) + `<div class="duas">${tvHTML(null, { c: t.id })}<section class="cx pilha"><h2>Próximo passo</h2>${separeTxt(t) ? `<p><b>Separe:</b> ${separeTxt(t)}.</p>` : ''}${bot('aula', 'Iniciar aula', 'pri', t.id, S.aula ? 'disabled' : '')}<a class="btn" href="#/tvs">Ver as TVs</a><a class="btn lev" href="#/inicio">Ir para o início</a></section></div>`;
+  return cab('Treino enviado', esc(r.txt)) + passos(2) + `<div class="duas">${tvHTML(null, { c: t.id })}<section class="cx pilha"><h2>Próximo passo</h2>${separeTxt(t) ? `<p><b>Separe:</b> ${separeTxt(t)}.</p>` : ''}${aSeparar(t).some(k => falta(t, k)) ? `<p class="peq falta">${aSeparar(t).filter(k => falta(t, k)).map(k => { const n = SEPARA[k][t.alunos ? 1 : 2]; return `${n[0].toUpperCase() + n.slice(1)}: ${falta(t, k)[0].toLowerCase() + falta(t, k).slice(1)}.`; }).join('<br>')}</p>` : ''}${bot('aula', 'Iniciar aula', 'pri', t.id, S.aula ? 'disabled' : '')}<a class="btn" href="#/tvs">Ver as TVs</a><a class="btn lev" href="#/inicio">Ir para o início</a></section></div>`;
 };
 V.aula = () => {
   if (!S.aula) return cab('Aula', '') + `<section class="cx pilha"><h2>Nenhuma aula em andamento</h2><p class="mut">Escolha um treino para iniciar.</p><div><a class="btn pri" href="#/treinos">Escolher treino</a></div></section>`;
@@ -577,6 +585,8 @@ V.propaganda = () => {
 };
 V.aparencia = () => cab('Aparência', 'Muda em todas as TVs na hora') + `<div class="duas" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="cx pilha" style="gap:20px"><label class="campo">Nome da academia<input class="fld" data-t="nome" value="${esc(S.tela.nome)}"></label><label class="campo">Recado no rodapé<input class="fld" data-t="recado" value="${esc(S.tela.recado)}"></label>
   <div class="campo">Cor de destaque<div class="lin">${CORES.map(([c, n]) => `<button type="button" class="cor ${S.tela.cor === c ? 'on' : ''}" style="background:${c}" aria-label="${n}" aria-pressed="${S.tela.cor === c}" data-a="cor" data-v="${c}"></button>`).join('')}</div></div><label class="op"><input type="checkbox" data-relogio ${S.tela.relogio ? 'checked' : ''}>Mostrar relógio</label></section><section class="cx pilha"><h2>Prévia</h2><div id="previa">${tvHTML(null, { c: S.treinos[0].id })}</div></section></div>`;
+V.equipamentos = () => cab('Equipamentos', 'Opcional. Serve para avisar quando faltar equipamento na aula') + `<section class="cx pilha" style="max-width:560px"><p class="mut peq">Preencha só o que quiser. O que ficar vazio não gera aviso.</p>${Object.keys(SEPARA).map(k => { const n = SEPARA[k][k === 'halter' ? 1 : 2], v = (S.tem || {})[k];
+  return `<label class="linha sep tem">${icEq(k).replace('role="img"', 'aria-hidden="true"')}<span class="cresce">${n[0].toUpperCase() + n.slice(1)}</span><input class="fld" data-tem="${k}" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Vazio" value="${v === undefined ? '' : v}"></label>`; }).join('')}<p class="mut peq">Salvo automaticamente</p></section>`;
 V.conta = () => { const p = PESSOA[S.papel]; return cab('Minha conta', '') + `<section class="cx pilha" style="max-width:560px"><div class="lin"><span class="ini">${p[2]}</span><div><b>${p[0]}</b><div class="mut peq">${p[1]}, ${esc(S.tela.nome)}</div></div></div><div class="lin">${bot('sair', 'Sair')}${bot('restaurar', 'Restaurar dados de exemplo', 'lev')}</div></section>`; };
 
 // ---- importar PDF ---- (mesmas regras de lib/lepdf.js do app; a leitura acontece no aparelho)
@@ -720,7 +730,7 @@ const A = {
     const n = rota().n, at = { treino: 'treinos', revisar: 'treinos', pronto: 'treinos', aula: 'inicio' }[n] || n;
     const g = ks => ks.map(k => `<a class="nav ${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''} href="#/${k}" data-a="irmenu">${I[k]}${MENU[k] || 'Minha conta'}</a>`).join('');
     $('#dlg').className = 'gaveta';
-    $('#dlg').innerHTML = `<div class="lin entre"><h2 id="dlg-t">Menu</h2>${bot('fecha', I.x, 'ico lev', '', 'aria-label="Fechar menu"')}</div><nav aria-label="Principal"><h3>Dia a dia</h3>${g(['inicio', 'treinos', 'tvs'])}${S.papel === 'gestao' ? `<h3>Gestão das TVs</h3>${g(['programacao', 'propaganda', 'aparencia'])}` : ''}<h3>${PESSOA[S.papel][0]}</h3>${g(['conta'])}</nav>`;
+    $('#dlg').innerHTML = `<div class="lin entre"><h2 id="dlg-t">Menu</h2>${bot('fecha', I.x, 'ico lev', '', 'aria-label="Fechar menu"')}</div><nav aria-label="Principal"><h3>Dia a dia</h3>${g(['inicio', 'treinos', 'tvs'])}${S.papel === 'gestao' ? `<h3>Gestão</h3>${g(['programacao', 'propaganda', 'aparencia', 'equipamentos'])}` : ''}<h3>${PESSOA[S.papel][0]}</h3>${g(['conta'])}</nav>`;
     $('#dlg').showModal();
   },
   irmenu: () => $('#dlg').close(),
@@ -887,6 +897,10 @@ document.addEventListener('input', e => {
     if (p[0] === 'b') { const b = t.blocos[p[1]], q = $('#bl-' + b.id); $('.bl-abre b', q).textContent = b.nome || 'Bloco sem nome'; $('[data-resumo]', q).innerHTML = resumo(b); }
     grava(); $('#estado').innerHTML = selo(estado(t));
     const h = barraHTML(t); if ($('#barra').dataset.h !== h) { $('#barra').innerHTML = h; $('#barra').dataset.h = h; }
+  }
+  if (d.tem) {
+    const n = v.replace(/\D/g, ''); if (n !== v) e.target.value = n;
+    S.tem = { ...S.tem }; if (n) S.tem[d.tem] = +n; else delete S.tem[d.tem]; grava();
   }
   if (d.t) { S.tela[d.t] = v; grava(); $('#previa').innerHTML = tvHTML(null, { c: S.treinos[0].id }); }
 });
