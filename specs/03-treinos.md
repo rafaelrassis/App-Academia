@@ -20,7 +20,9 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-03** Em branco e em cópia, o nome é obrigatório. Modalidade vazia vira "Geral".
 - **TRE-04** Em branco, o treino começa com o bloco Aquecimento, Tempo livre, 10 min.
 - **TRE-05** A cópia é independente do original e nasce como Rascunho.
-- **TRE-06** Dá para arquivar um treino e recuperá-lo. Treino na programação ou em aula não pode ser arquivado; o sistema diz onde ele está. **[novo]**
+- **TRE-06** Qualquer pessoa da equipe arquiva um treino e o recupera quando quiser. Treino não é apagado.
+- **TRE-20** O treino arquivado sai da lista e das escolhas de conteúdo e fica em "Arquivados". Ao voltar, volta igual.
+- **TRE-21** Treino em aula, na programação, como conteúdo padrão ou em um envio que ainda vale não pode ser arquivado; o sistema diz onde ele está. **[novo]**
 
 ### Editar
 
@@ -58,13 +60,14 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 2. Dado um exercício sem nome, quando toca em Revisar, então o bloco dele abre e o aviso explica o erro.
 3. Dada uma cópia, quando ela é editada, então o original não muda.
 4. Dados dois professores com o mesmo treino aberto, quando um salva e depois o outro muda algo, então o segundo vê o aviso e nada é perdido antes da escolha.
+5. Dado um treino na programação de terça, quando alguém tenta arquivar, então o sistema recusa e mostra a TV e o horário.
 
 ## Decisões
 
 - 26/12/2026, Rafael: professor edita treino de outro, mostrando quem mudou (TRE-17).
 - 26/12/2026, Rafael: edição ao mesmo tempo avisa e pede para recarregar (TRE-18).
+- 26/12/2026, Rafael: treino que não usa mais é arquivado, nunca apagado (TRE-06).
 
 ## Em aberto
 
-- Treino que não usa mais (TRE-06): arquivar, apagar ou os dois. Recomendo arquivar.
 - Modalidade: texto livre, com sugestões ou lista da gestão. Recomendo sugestões.
