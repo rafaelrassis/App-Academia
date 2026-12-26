@@ -12,7 +12,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 
 | # | Spec | Prefixo | Status |
 | --- | --- | --- | --- |
-| 1 | [Acesso e papéis](01-acesso.md) | ACE | Rascunho |
+| 1 | [Acesso e papéis](01-acesso.md) | ACE | Aprovada |
 | 2 | [Conexão da TV](02-conexao-da-tv.md) | CON | Rascunho |
 | 3 | [Treinos](03-treinos.md) | TRE | Rascunho |
 | 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Rascunho |
@@ -31,7 +31,7 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
 - Cada regra tem um código (`AUL-05`), usado depois nas tarefas, nos testes e nos commits.
 - Regra sem marca vem do protótipo (`public/telas/App.html`).
-- **[novo]** é proposta que não está no protótipo e precisa de aprovação.
+- **[novo]** é proposta que não está no protótipo e precisa de aprovação. Em spec aprovada, já foi aceita.
 - **Em aberto** lista decisões do Rafael, com uma recomendação.
 - Status: Rascunho, Aprovada, Em construção, Pronta. Só spec aprovada vira plano e código.
 - Se a spec aprovada e o protótipo divergirem, vale a spec.
@@ -57,7 +57,7 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 - **GER-03** Toda ação do celular funciona com TVs em outros aparelhos e redes. **[novo]** (hoje só no mesmo navegador)
 - **GER-04** A TV reflete uma ação em até 2 segundos, com conexão normal. **[novo]**
 - **GER-05** As telas de operação funcionam bem em celular de 360 px, com teclado e com leitor de tela.
-- **GER-06** A TV precisa funcionar no navegador de smart TVs antigas. O modelo mínimo está em aberto.
+- **GER-06** A tela da TV funciona no navegador da smart TV e em um aparelho ligado a ela, como um TV box. O modelo mínimo está em aberto na [spec 2](02-conexao-da-tv.md).
 - **GER-07** Os dados de uma academia nunca aparecem para outra. O lançamento atende uma só.
 
 ## Decisões em aberto mais importantes

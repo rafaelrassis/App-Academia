@@ -1,6 +1,6 @@
 # 1. Acesso e papéis
 
-**Status:** Rascunho
+**Status:** Aprovada em 26/12/2026
 
 ## Objetivo
 
@@ -26,6 +26,7 @@ Cada pessoa entra com a própria conta e vê só o que o seu papel permite.
 - **ACE-10** A gestão muda o papel e desativa contas. Conta desativada perde o acesso na hora. **[novo]**
 - **ACE-11** Sempre resta pelo menos uma conta de gestão ativa. **[novo]**
 - **ACE-12** O login tem o atalho "Esta tela é uma TV", que leva à [conexão da TV](02-conexao-da-tv.md) sem conta.
+- **ACE-22** O login dura 30 dias no aparelho. **[novo]**
 - **ACE-13** O lançamento atende uma academia. Contas, treinos, TVs e configurações já pertencem a uma academia, para receber outras depois sem refazer os dados.
 
 ### Cadastro do professor
@@ -66,7 +67,3 @@ O protótipo ainda não tem estas telas.
 
 - 23/12/2026, Rafael: uma academia agora, várias depois (ACE-13). O cadastro de novas academias fica fora desta spec.
 - 26/12/2026, Rafael: o professor se cadastra e a gestão aprova cada pedido (ACE-14 a ACE-17).
-
-## Em aberto
-
-- Quanto dura o login? Recomendo 30 dias no aparelho do professor.

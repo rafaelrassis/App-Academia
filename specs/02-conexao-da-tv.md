@@ -15,6 +15,8 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 
 ### Conectar
 
+- **CON-18** A TV usa o navegador da própria smart TV ou o de um aparelho ligado a ela, como um TV box. As telas e o código são os mesmos nos dois.
+- **CON-19** Se o navegador for antigo demais, a TV mostra "Esta TV não é compatível. Ligue um aparelho, como um TV box", em vez de uma tela quebrada. **[novo]**
 - **CON-01** A TV mostra um código de 6 dígitos, sem login.
 - **CON-02** O código vale 10 minutos, serve uma única vez e troca sozinho ao vencer.
 - **CON-03** Só a gestão conecta. Informa código, nome da TV e conteúdo padrão (inicial: Tela da academia).
@@ -34,18 +36,24 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 
 - **CON-12** A lista mostra, por TV: prévia, nome, conexão, conteúdo atual, motivo desse conteúdo e som.
 - **CON-13** A TV sem sinal por 60 segundos aparece como "Sem conexão". **[novo]** (o prazo)
-- **CON-14** Sem internet, a TV segue mostrando o último conteúdo recebido e continua o cronômetro da aula. **[novo]** (o cronômetro)
-- **CON-15** Ao voltar, a TV busca o conteúdo atual sozinha.
+- **CON-14** Sem internet, a TV segue com o último conteúdo recebido. Na aula, treino, cronômetro e som do descanso em andamento continuam.
+- **CON-20** Sem internet, a TV mostra um aviso pequeno, "Sem conexão", que não cobre o treino nem o tempo.
+- **CON-21** O controle da aula avisa quais TVs não estão recebendo os comandos.
+- **CON-15** Ao voltar, a TV tira o aviso e vai sozinha para o ponto atual da aula ou da programação.
 - **CON-16** "Tela cheia" abre a tela da TV em outra aba.
-- **CON-17** A gestão pode renomear e desconectar uma TV. A desconectada volta à tela de código. **[novo]**
+- **CON-17** A gestão pode renomear e desconectar uma TV. A desconectada volta à tela de código. Se estiver em aula, pede confirmação e sai da aula; as outras TVs seguem. **[novo]**
 
 ## Critérios de aceite
 
 1. Dado um código na TV, quando a gestão o digita com um nome, então a TV sai da tela de código em até 2 segundos e pede o teste de som.
 2. Dado um código com 11 minutos, quando a gestão o digita, então é recusado e a TV já mostra outro.
-3. Dada uma TV mostrando um treino, quando a internet cai, então o treino continua na tela e a lista mostra "Sem conexão".
+3. Dada uma TV mostrando um treino, quando a internet cai, então o treino continua na tela, com o aviso pequeno, e a lista mostra "Sem conexão".
+4. Dada uma TV sem internet na aula, quando o professor avança dois blocos e a internet volta, então a TV vai direto para o bloco atual, com o tempo certo.
+
+## Decisões
+
+- 26/12/2026, opções recomendadas, a confirmar na aprovação: navegador da TV e aparelho ligado a ela (CON-18); a aula segue sem internet, com aviso pequeno (CON-14, CON-20).
 
 ## Em aberto
 
 - Qual a TV mais antiga que precisamos atender? Preciso das marcas e modelos da academia.
-- TV desconectada durante a aula: recomendo pedir confirmação e tirá-la da aula.
