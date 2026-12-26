@@ -18,6 +18,8 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-01** A lista mostra nome, modalidade, número de blocos e estado de cada treino, com Editar e Iniciar aula.
 - **TRE-02** "Novo treino" começa em branco, copiando um treino ou [importando um PDF](10-importar-pdf.md).
 - **TRE-03** Em branco e em cópia, o nome é obrigatório. Modalidade vazia vira "Geral".
+- **TRE-22** Ao digitar a modalidade, o app sugere as já usadas na academia e aceita uma nova. Maiúsculas, acentos e espaços não criam modalidade repetida.
+- **TRE-23** A lista de treinos pode ser filtrada por modalidade e buscada por nome. **[novo]**
 - **TRE-04** Em branco, o treino começa com o bloco Aquecimento, Tempo livre, 10 min.
 - **TRE-05** A cópia é independente do original e nasce como Rascunho.
 - **TRE-06** Qualquer pessoa da equipe arquiva um treino e o recupera quando quiser. Treino não é apagado.
@@ -61,13 +63,11 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 3. Dada uma cópia, quando ela é editada, então o original não muda.
 4. Dados dois professores com o mesmo treino aberto, quando um salva e depois o outro muda algo, então o segundo vê o aviso e nada é perdido antes da escolha.
 5. Dado um treino na programação de terça, quando alguém tenta arquivar, então o sistema recusa e mostra a TV e o horário.
+6. Dada a modalidade "CrossFit" já usada, quando alguém digita "crossfit", então o treino fica como "CrossFit".
 
 ## Decisões
 
 - 26/12/2026, Rafael: professor edita treino de outro, mostrando quem mudou (TRE-17).
 - 26/12/2026, Rafael: edição ao mesmo tempo avisa e pede para recarregar (TRE-18).
 - 26/12/2026, Rafael: treino que não usa mais é arquivado, nunca apagado (TRE-06).
-
-## Em aberto
-
-- Modalidade: texto livre, com sugestões ou lista da gestão. Recomendo sugestões.
+- 26/12/2026, Rafael: modalidade digitada, com sugestões (TRE-22).
