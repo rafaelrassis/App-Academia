@@ -15,6 +15,7 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - **INI-02** "Hoje nas TVs" lista os treinos programados que ainda não terminaram, por horário, com a TV.
 - **INI-03** "Precisa de atenção" lista TVs sem conexão, mudanças não enviadas e rascunhos, cada item com um atalho.
 - **INI-04** A gestão vê também as [mudanças do professor para conferir](08-blocos-salvos-e-travas.md). Um treino com mudanças para conferir não se repete como "não enviadas".
+- **INI-08** A gestão vê também os [pedidos de conta](01-acesso.md) esperando aprovação.
 - **INI-05** Sem pendências, mostra "Tudo em ordem."
 - **INI-06** O botão Menu abre uma gaveta com três grupos: Dia a dia (Início, Treinos, TVs), Gestão (Programação, Propaganda, Aparência, Equipamentos) e a conta. O professor não vê o grupo Gestão.
 - **INI-07** O logo e o item Treinos usam o ícone de kettlebell.

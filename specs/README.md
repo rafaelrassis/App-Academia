@@ -65,7 +65,6 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 | Decisão | Recomendação | Spec |
 | --- | --- | --- |
 | Mais de uma aula ao mesmo tempo? | Sim, uma por TV | [6](06-aula-ao-vivo.md) |
-| Quem cria as contas dos professores? | A gestão, por convite | [1](01-acesso.md) |
 | "Agendar um horário" repete toda semana? | Perguntar: só esta data ou toda semana | [4](04-envio-para-a-tv.md) |
 | Aula esquecida aberta prende a TV? | Encerrar sozinha, com aviso | [6](06-aula-ao-vivo.md) |
 
