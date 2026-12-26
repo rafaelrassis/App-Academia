@@ -31,7 +31,7 @@ Cada pessoa entra com a própria conta e vê só o que o seu papel permite.
 
 | Ação | Professor | Gestão |
 | --- | --- | --- |
-| Criar, editar e enviar treino | Sim | Sim |
+| Criar, editar e enviar treino, inclusive de outro professor | Sim | Sim |
 | Iniciar e controlar aula | Sim | Sim |
 | Trocar o conteúdo de uma TV | Sim | Sim |
 | Agendar treino em um horário | Não | Sim |

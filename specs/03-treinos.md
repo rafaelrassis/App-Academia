@@ -31,6 +31,7 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-11** O exercício tem nome, prescrição em texto livre e [ícone de equipamento](09-equipamentos.md).
 - **TRE-12** Blocos e exercícios mudam de ordem por setas e podem ser removidos. Remover bloco pede confirmação.
 - **TRE-13** Falha ao salvar aparece na hora e o texto digitado não se perde. **[novo]**
+- **TRE-17** Qualquer professor edita qualquer treino da academia. A lista e a edição mostram quem mudou por último e quando.
 
 ### Validar
 
@@ -55,7 +56,10 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 2. Dado um exercício sem nome, quando toca em Revisar, então o bloco dele abre e o aviso explica o erro.
 3. Dada uma cópia, quando ela é editada, então o original não muda.
 
+## Decisões
+
+- 26/12/2026, Rafael: professor edita treino de outro, mostrando quem mudou (TRE-17).
+
 ## Em aberto
 
 - Duas pessoas editando o mesmo treino: recomendo avisar "Marina mudou este treino" e pedir para recarregar, em vez de um sobrescrever o outro.
-- Professor edita treino de outro professor? O protótipo permite. Recomendo manter e mostrar quem mudou por último.
