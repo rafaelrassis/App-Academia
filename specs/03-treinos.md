@@ -32,6 +32,8 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-12** Blocos e exercícios mudam de ordem por setas e podem ser removidos. Remover bloco pede confirmação.
 - **TRE-13** Falha ao salvar aparece na hora e o texto digitado não se perde. **[novo]**
 - **TRE-17** Qualquer professor edita qualquer treino da academia. A lista e a edição mostram quem mudou por último e quando.
+- **TRE-18** Se outra pessoa mudou o treino enquanto ele estava aberto, a próxima mudança não é salva por cima. O app avisa "Marina mudou este treino" e a pessoa escolhe: recarregar a versão da Marina ou ficar com a sua.
+- **TRE-19** Enquanto a pessoa não escolhe, o que ela digitou continua na tela e o treino não pode ser enviado por ela.
 
 ### Validar
 
@@ -55,11 +57,14 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 1. Dado um treino na TV, quando o professor muda uma carga, então o estado vira "Mudanças não enviadas" e a TV não muda.
 2. Dado um exercício sem nome, quando toca em Revisar, então o bloco dele abre e o aviso explica o erro.
 3. Dada uma cópia, quando ela é editada, então o original não muda.
+4. Dados dois professores com o mesmo treino aberto, quando um salva e depois o outro muda algo, então o segundo vê o aviso e nada é perdido antes da escolha.
 
 ## Decisões
 
 - 26/12/2026, Rafael: professor edita treino de outro, mostrando quem mudou (TRE-17).
+- 26/12/2026, Rafael: edição ao mesmo tempo avisa e pede para recarregar (TRE-18).
 
 ## Em aberto
 
-- Duas pessoas editando o mesmo treino: recomendo avisar "Marina mudou este treino" e pedir para recarregar, em vez de um sobrescrever o outro.
+- Treino que não usa mais (TRE-06): arquivar, apagar ou os dois. Recomendo arquivar.
+- Modalidade: texto livre, com sugestões ou lista da gestão. Recomendo sugestões.
