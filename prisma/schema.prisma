@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Papel {
+  PROFESSOR
+  GESTAO
+}
+
+enum Situacao {
+  AGUARDANDO
+  ATIVA
+  RECUSADA
+  DESATIVADA
+}
+
+model Academia {
+  id        String     @id @default(uuid())
+  nome      String
+  criadaEm  DateTime   @default(now())
+  contas    Conta[]
+  cadastros Cadastro[]
+}
+
+model Conta {
+  id         String      @id @default(uuid())
+  academiaId String
+  academia   Academia    @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  nome       String
+  email      String      @unique
+  senhaHash  String
+  papel      Papel       @default(PROFESSOR)
+  situacao   Situacao    @default(AGUARDANDO)
+  criadaEm   DateTime    @default(now())
+  sessoes    Sessao[]
+  novaSenhas NovaSenha[]
+
+  @@index([academiaId, situacao])
+}
+
+model Sessao {
+  hash     String   @id
+  contaId  String
+  conta    Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  expiraEm DateTime
+
+  @@index([contaId])
+}
+
+/// Cadastro ainda sem e-mail confirmado. Só vira Conta pelo link.
+model Cadastro {
+  hash       String   @id
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  nome       String
+  email      String
+  senhaHash  String
+  criadoEm   DateTime @default(now())
+  expiraEm   DateTime
+
+  @@index([email, criadoEm])
+}
+
+model NovaSenha {
+  hash     String   @id
+  contaId  String
+  conta    Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  criadaEm DateTime @default(now())
+  expiraEm DateTime
+
+  @@index([contaId])
+}
+
+/// Guarda também e-mails sem conta, para o bloqueio não revelar quais existem.
+model TentativaLogin {
+  id    String   @id @default(uuid())
+  email String
+  em    DateTime
+
+  @@index([email, em])
+}

@@ -1,6 +1,6 @@
 # 1. Acesso e papéis
 
-**Status:** Aprovada em 26/12/2026
+**Status:** Em construção (aprovada em 26/12/2026)
 
 ## Objetivo
 

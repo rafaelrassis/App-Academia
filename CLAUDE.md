@@ -1,9 +1,10 @@
 # App-Academia
 
 ## Fase atual
-- O código do app está parado. Só mexa no protótipo (`public/telas`), até o Rafael liberar.
+- Código liberado spec por spec (28/12/2026: spec 1, acesso e papéis). Só spec com status Aprovada, e depois do pedido do Rafael, vira código.
+- O sistema real fica em `app/sistema` e `lib/servidor`. As outras rotas de `app/` e `public/telas` são o protótipo publicado: não quebre, e não dependa do banco nelas.
 - Specs ficam só em `specs/`, uma por funcionalidade. Nunca em `docs/superpowers/`.
-- Spec pronta não libera código: espere o pedido do Rafael.
+- Cite o código da regra (`ACE-05`) nos testes e commits.
 
 ## Superpowers
 O plugin está instalado para a fase de implementação. Estas regras valem sobre as skills dele.
