@@ -9,7 +9,7 @@
     "postinstall": "prisma generate",
     "banco:migrar": "prisma migrate deploy",
     "instalar": "node scripts/instalar.mjs",
-    "test": "node --test --test-concurrency=1 testes/*.test.js"
+    "test": "node --test testes/*.test.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

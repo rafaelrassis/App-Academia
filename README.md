@@ -19,6 +19,19 @@ npm install
 npm run dev
 ```
 
+## Sistema real (`/sistema`)
+
+As rotas acima são o protótipo e não usam banco. O sistema real fica em `/sistema` e segue as [specs](specs/README.md).
+
+```bash
+cp .env.example .env            # ajuste DATABASE_URL
+npm run banco:migrar
+ACADEMIA="Minha Academia" GESTAO_NOME="Nome" GESTAO_EMAIL="email" GESTAO_SENHA="senha" npm run instalar
+npm test                        # PostgreSQL local, usuário e senha "academia" com permissão de criar banco
+```
+
+Sem `RESEND_API_KEY`, os e-mails aparecem no terminal em desenvolvimento. Em produção, sem ela, nenhum e-mail sai.
+
 ## Notas de implementação
 
 - **Cache offline**: `/tv` grava o conteúdo em `localStorage` e mostra um selo discreto quando `navigator.onLine` é falso. Na versão real isso vira um Service Worker com revalidação por ETag.

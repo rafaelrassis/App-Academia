@@ -1,0 +1,74 @@
+"use server";
+
+import { after } from "next/server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { obterBanco } from "../../lib/servidor/banco.js";
+import * as acesso from "../../lib/servidor/acesso.js";
+import * as contas from "../../lib/servidor/contas.js";
+import { enviarEmail } from "../../lib/servidor/correio.js";
+import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
+import { apagarCodigo, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
+
+// Depois da resposta: nem a demora nem uma falha de e-mail revelam se a conta existe.
+const semEsperar = (fazer) => after(async () => {
+  try { await fazer(); } catch (e) { console.error("[acesso]", e.message); }
+});
+const correio = { enviar: async (carta) => semEsperar(() => enviarEmail(carta)) };
+
+export async function entrar(_, form) {
+  const r = await acesso.entrar(obterBanco(), { email: form.get("email"), senha: form.get("senha") });
+  if (r.erro) return { erro: r.erro, email: String(form.get("email") ?? "") };
+  await guardarCodigo(r.codigo);
+  redirect("/sistema");
+}
+
+export async function sair() {
+  await acesso.sair(obterBanco(), await lerCodigo());
+  await apagarCodigo();
+  redirect("/sistema/entrar");
+}
+
+export async function criarConta(_, form) {
+  const dados = { nome: form.get("nome"), email: form.get("email"), senha: form.get("senha") };
+  const { limpo, erro } = acesso.validarCadastro(dados);
+  if (erro) return { erro, nome: limpo.nome, email: limpo.email };
+  const banco = obterBanco();
+  semEsperar(() => acesso.cadastrar(banco, dados, { enviar: enviarEmail }));
+  return { ok: true };
+}
+
+export async function confirmarEmail(_, form) {
+  return acesso.confirmarEmail(obterBanco(), form.get("codigo"));
+}
+
+export async function recuperar(_, form) {
+  const email = limparEmail(form.get("email"));
+  const erro = erroEmail(email);
+  if (erro) return { erro, email };
+  const banco = obterBanco();
+  semEsperar(() => acesso.pedirNovaSenha(banco, { email }, { enviar: enviarEmail }));
+  return { ok: true };
+}
+
+export async function trocarSenha(_, form) {
+  return acesso.trocarSenha(obterBanco(), { codigo: form.get("codigo"), senha: form.get("senha") });
+}
+
+export async function mudarConta(_, form) {
+  const ator = await exigirGestao(); // ACE-08
+  const banco = obterBanco();
+  const id = form.get("id");
+  const acoes = {
+    aprovar: () => contas.responderPedido(banco, ator, { id, aprovar: true }, correio),
+    recusar: () => contas.responderPedido(banco, ator, { id, aprovar: false }, correio),
+    professor: () => contas.mudarPapel(banco, ator, { id, papel: "PROFESSOR" }),
+    gestao: () => contas.mudarPapel(banco, ator, { id, papel: "GESTAO" }),
+    desativar: () => contas.desativar(banco, ator, { id }),
+    reativar: () => contas.reativar(banco, ator, { id }),
+  };
+  const nome = form.get("acao");
+  const r = Object.hasOwn(acoes, nome) ? await acoes[nome]() : { erro: "Ação desconhecida." };
+  revalidatePath("/sistema", "layout");
+  return r;
+}
