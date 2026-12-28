@@ -14,7 +14,7 @@
 | "Visto por último" grava no máximo a cada 5 segundos | Menos escrita no banco, e o prazo de 60 segundos continua certo |
 | O limite de códigos errados usa a regra do login: 5 em 15 minutos, por conta | Mesmo mecanismo, já testado (CON-07) |
 
-**Custo a rever:** com TVs ligadas, o banco na nuvem não descansa. Se pesar, trocar as perguntas por conexão aberta sem mudar as regras.
+**Custo a rever:** uma TV ligada 17 horas por dia faz cerca de 1,2 milhão de consultas por mês, acima do plano grátis da Vercel. Rafael aceitou em 28/12/2026: com a spec 6, a TV consulta menos quando não há aula. Isso pede rever os 2 segundos da GER-04 fora da aula.
 
 ## Tarefas
 
