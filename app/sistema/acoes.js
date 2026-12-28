@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../lib/servidor/banco.js";
 import * as acesso from "../../lib/servidor/acesso.js";
 import * as contas from "../../lib/servidor/contas.js";
+import * as tvs from "../../lib/servidor/tvs.js";
 import { enviarEmail } from "../../lib/servidor/correio.js";
 import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
 import { apagarCodigo, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
@@ -71,4 +72,16 @@ export async function mudarConta(_, form) {
   const r = Object.hasOwn(acoes, nome) ? await acoes[nome]() : { erro: "Ação desconhecida." };
   revalidatePath("/sistema", "layout");
   return r;
+}
+
+export async function mudarTV(_, form) {
+  const ator = await exigirGestao();
+  const banco = obterBanco();
+  const dados = { id: form.get("id"), nome: form.get("nome"), codigo: form.get("codigo") };
+  const acoes = { conectar: tvs.conectarTV, renomear: tvs.renomearTV, desconectar: tvs.desconectarTV };
+  const nome = form.get("acao");
+  const r = Object.hasOwn(acoes, nome) ? await acoes[nome](banco, ator, dados) : { erro: "Ação desconhecida." };
+  revalidatePath("/sistema/tvs");
+  // Em erro, devolve o que a pessoa digitou.
+  return r.ok ? r : { ...r, nome: String(dados.nome ?? ""), codigo: String(dados.codigo ?? "") };
 }

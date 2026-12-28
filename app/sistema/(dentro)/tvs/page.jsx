@@ -1,0 +1,52 @@
+import { exigirConta } from "../../../../lib/servidor/sessao.js";
+import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { listarTVs } from "../../../../lib/servidor/tvs.js";
+import Atualiza from "../../atualiza";
+import Dialogo from "./dialogo";
+import e from "../../sistema.module.css";
+
+const SOM = { FUNCIONANDO: ["ok", "Som funcionando"], SEM_SOM: ["atento", "Sem som"], NAO_ATIVADO: ["atento", "Som não ativado"] };
+
+export default async function TVs() {
+  const conta = await exigirConta();
+  const tvs = await listarTVs(obterBanco(), conta);
+  const gestao = conta.papel === "GESTAO";
+  const on = tvs.filter((t) => t.conectada).length;
+  const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
+  return (
+    <>
+      <Atualiza segundos={5} />
+      <div className={`${e.cab} ${e.entre}`}>
+        <div><h1>TVs</h1><p>{tvs.length ? `${on} de ${tvs.length} ${tvs.length === 1 ? "conectada" : "conectadas"}` : "Nenhuma TV ainda"}</p></div>
+        {gestao && (
+          <Dialogo
+            acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
+            texto={'No navegador da televisão, abra o Treino na TV e toque em "Esta tela é uma TV". Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.'}
+            campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
+          />
+        )}
+      </div>
+      {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
+      <div className={e.tvs}>
+        {tvs.map((t) => (
+          <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
+            <div className={e.previa} aria-hidden="true"><b>{conta.academia.nome}</b></div>
+            <div>
+              <h2>{t.nome}</h2>
+              <p className={`${e.mut} ${e.peq}`}>Tela da academia, por ser o conteúdo padrão</p>
+            </div>
+            <div className={e.lin}>
+              <span className={t.conectada ? e.ok : e.ruim}>{t.conectada ? "Conectada" : "Sem conexão"}</span>
+              {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
+            </div>
+            <div className={e.lin}>
+              <a className={e.btn} href={`/sistema/tela/${t.id}`} target="_blank" rel="noreferrer">Tela cheia</a>
+              {gestao && <Dialogo acao="renomear" id={t.id} abrir="Renomear" titulo={`Renomear ${t.nome}`} ok="Salvar" campos={[{ ...nome, defaultValue: t.nome }]} />}
+              {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto="A TV volta para a tela de código. Para usar de novo, conecte com um código novo." ok="Desconectar" />}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

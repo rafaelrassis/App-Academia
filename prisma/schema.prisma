@@ -24,6 +24,7 @@ model Academia {
   criadaEm  DateTime   @default(now())
   contas    Conta[]
   cadastros Cadastro[]
+  tvs       TV[]
 }
 
 model Conta {
@@ -76,10 +77,39 @@ model NovaSenha {
 }
 
 /// Guarda também e-mails sem conta, para o bloqueio não revelar quais existem.
+/// Em `email` vai também `tv:<conta>`, para quem erra o código da TV (CON-07).
 model TentativaLogin {
   id    String   @id @default(uuid())
   email String
   em    DateTime
 
   @@index([email, em])
+}
+
+enum Som {
+  FUNCIONANDO
+  SEM_SOM
+  NAO_ATIVADO
+}
+
+model TV {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  nome       String
+  chaveHash  String   @unique
+  som        Som      @default(NAO_ATIVADO)
+  vistaEm    DateTime
+  criadaEm   DateTime @default(now())
+
+  @@unique([academiaId, nome])
+}
+
+/// TV que ainda mostra o código, sem academia.
+model CodigoTV {
+  chaveHash String   @id
+  codigo    String   @unique
+  expiraEm  DateTime
+
+  @@index([expiraEm])
 }

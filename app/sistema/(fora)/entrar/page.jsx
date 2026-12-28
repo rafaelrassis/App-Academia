@@ -20,7 +20,7 @@ export default async function Entrar() {
     >
       <Link className={e.btn} href="/sistema/criar-conta">Criar conta</Link>
       <Link className={e.lk} href="/sistema/recuperar">Esqueci minha senha</Link>
-      <Link className={e.lk} href="/sistema/conectar">Esta tela é uma TV</Link>
+      <a className={e.lk} href="/sistema/tv">Esta tela é uma TV</a>
     </Formulario>
   );
 }

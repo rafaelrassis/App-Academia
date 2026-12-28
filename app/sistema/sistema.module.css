@@ -53,7 +53,7 @@
 .topo .ini { margin-left: auto; }
 .main { margin: 0 auto; padding: 32px clamp(16px, 3vw, 44px) 56px; max-width: 1280px; }
 .cab { margin-bottom: 24px; }
-.cab p { color: var(--mut); margin-top: 4px; }
+.cab > p, .cab > div > p { color: var(--mut); margin-top: 4px; }
 .aviso { margin-bottom: 20px; padding: 13px 18px; border-radius: 10px; background: var(--text); color: #0c0d10; font-weight: 600; }
 .cx { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
 .linha { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -61,6 +61,20 @@
 .quem { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
 .quem b { display: block; font-weight: 600; }
 .linha .erro { flex-basis: 100%; }
+
+.entre { composes: lin; justify-content: space-between; align-items: flex-end; }
+.tvs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.previa {
+  container-type: inline-size; aspect-ratio: 16/9; display: grid; place-items: center; padding: 12px; overflow: hidden; text-align: center;
+  background: #08090b; border: 1px solid var(--line); border-radius: 10px;
+}
+.previa b { font: 700 10cqw/1.05 var(--cond); overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.cheia { composes: previa; min-height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; }
+.selo { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--mut); }
+.selo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ok { composes: selo; color: var(--ok); }
+.ruim { composes: selo; color: var(--bad); }
+.atento { composes: selo; color: #ffc24b; }
 
 .dlg {
   width: min(520px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 16px;

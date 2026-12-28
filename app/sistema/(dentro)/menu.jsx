@@ -20,6 +20,7 @@ export default function Menu({ nome, gestao }) {
         <nav aria-label="Principal">
           <h3>Dia a dia</h3>
           {item("/sistema", "Início")}
+          {item("/sistema/tvs", "TVs")}
           {gestao && <><h3>Gestão</h3>{item("/sistema/contas", "Contas")}</>}
           <h3>{nome}</h3>
           {item("/sistema/conta", "Minha conta")}

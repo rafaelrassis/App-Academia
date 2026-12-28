@@ -1,6 +1,6 @@
 # 2. Conexão da TV
 
-**Status:** Rascunho
+**Status:** Em construção (aprovada em 28/12/2026)
 
 ## Objetivo
 
@@ -52,7 +52,8 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 
 ## Decisões
 
-- 26/12/2026, opções recomendadas, a confirmar na aprovação: navegador da TV e aparelho ligado a ela (CON-18); a aula segue sem internet, com aviso pequeno (CON-14, CON-20).
+- 28/12/2026, Rafael: spec aprovada. A tela da TV é uma página leve, fora do React, para abrir em navegador antigo.
+- 26/12/2026, opções recomendadas, confirmadas na aprovação: navegador da TV e aparelho ligado a ela (CON-18); a aula segue sem internet, com aviso pequeno (CON-14, CON-20).
 
 ## Em aberto
 
