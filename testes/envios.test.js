@@ -186,3 +186,20 @@ test("GER-07 envio não alcança TV nem treino de outra academia", async () => {
   assert.ok((await voltarProgramacao(banco, z, { tv: tv1.id })).erro);
   assert.equal((await ondeEsta(banco, z, { agora: T0 })).size, 0);
 });
+
+test("ENV-21 a divisão em duas telas vai no envio, fica no envio direto e volta no desfazer", async () => {
+  const id = await treino();
+  const { versao } = await lerTreino(banco, prof, id);
+  const a = await envia(id, [tv1.id]);
+  assert.equal((await naTela(tv1)).duasTelas, false);
+  const b = await enviarTreino(banco, prof, { id, versao, tvs: [], duasTelas: true }, { agora: T0 });
+  assert.equal(b.anterior, a.envio);
+  assert.equal((await naTela(tv1)).duasTelas, true);
+  await muda(id, blocos("5 × 5"));
+  await envia(id);
+  assert.equal((await naTela(tv1)).duasTelas, true);
+  const c = await enviarTreino(banco, prof, { id, versao: versao + 1, tvs: [], duasTelas: false }, { agora: T0 });
+  assert.equal((await naTela(tv1)).duasTelas, false);
+  assert.ok((await desfazerEnvio(banco, prof, { id, envio: c.envio, anterior: c.anterior })).ok);
+  assert.equal((await naTela(tv1)).duasTelas, true);
+});

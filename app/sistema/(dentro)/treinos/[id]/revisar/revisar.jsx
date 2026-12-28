@@ -8,20 +8,24 @@ import e from "../../../../sistema.module.css";
 
 const SOM = { SEM_SOM: "Sem som", NAO_ATIVADO: "Som não ativado" };
 
-// ENV-04 a 06, 09, 12 e 14
-export default function Revisar({ id, nome, versao, tvs, gestao }) {
+const PEQUENA = 1.5; // % da largura da tela; abaixo disso é difícil ler de longe
+
+// ENV-04 a 06, 09, 12, 14 e 19
+export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial, gestao }) {
   const [marcadas, setMarcadas] = useState(() => tvs.filter((t) => t.mostra).map((t) => t.id));
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [feito, setFeito] = useState(null);
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
-  const [cabe, setCabe] = useState(true);
+  const [letra, setLetra] = useState(null); // 0 quando nem tudo cabe
+  const [dividido, setDividido] = useState(divididoInicial);
+  const podeDividir = blocos > 1;
   const quadro = useRef(null);
   const titulo = useRef(null);
 
   useEffect(() => {
     const ouvir = (ev) => {
-      if (ev.source === quadro.current?.contentWindow && typeof ev.data?.tvCabe === "boolean") setCabe(ev.data.tvCabe);
+      if (ev.source === quadro.current?.contentWindow && typeof ev.data?.tvLetra === "number") setLetra(ev.data.tvLetra);
     };
     window.addEventListener("message", ouvir);
     setPronto(true);
@@ -36,7 +40,7 @@ export default function Revisar({ id, nome, versao, tvs, gestao }) {
     setEnviando(true);
     setErro("");
     let r;
-    try { r = await enviar({ id, versao, tvs: escolhidas.map((t) => t.id) }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
+    try { r = await enviar({ id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
     setEnviando(false);
     if (r.erro) setErro(r.erro); else setFeito(r);
   }
@@ -62,8 +66,19 @@ export default function Revisar({ id, nome, versao, tvs, gestao }) {
       <div className={e.cab}><h1>Revisar {nome.trim()}</h1><p>É assim que o treino fica na TV</p></div>
       <div className={e.revisar}>
         <div className={e.pilha} style={{ gap: 10 }}>
-          <div className={e.quadro}>{pronto && <iframe ref={quadro} key={versao} title="Prévia da TV" src={`/sistema/tv/previa?treino=${id}&v=${versao}`} />}</div>
-          {!cabe && <p className={e.erro} role="alert">Tem conteúdo demais: uma parte não aparece na TV. Volte para a edição e tire blocos ou exercícios.</p>}
+          <div className={e.quadro}>{pronto && <iframe ref={quadro} key={`${versao}-${dividido}`} title="Prévia da TV" src={`/sistema/tv/previa?treino=${id}&v=${versao}${dividido ? "&duas=1" : ""}`} />}</div>
+          {letra !== null && letra < PEQUENA && (
+            <p className={letra ? e.alerta : e.erro} role="alert">
+              {letra ? "A letra ficou pequena e pode ser difícil ler de longe." : "Tem conteúdo demais: uma parte não aparece na TV."}
+              {podeDividir && !dividido ? " Experimente dividir em duas telas." : " Volte para a edição e tire blocos ou exercícios."}
+            </p>
+          )}
+          {podeDividir && (dividido || (letra !== null && letra < PEQUENA)) && (
+            <label className={e.op}>
+              <input type="checkbox" checked={dividido} onChange={(ev) => { setLetra(null); setDividido(ev.target.checked); }} />
+              <span className={e.quem} style={{ flexBasis: 0 }}><b>Dividir em duas telas</b><span className={`${e.mut} ${e.peq}`}>Na TV, elas se alternam a cada 20 segundos</span></span>
+            </label>
+          )}
         </div>
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
           <h2 id="onde">Em quais TVs?</h2>

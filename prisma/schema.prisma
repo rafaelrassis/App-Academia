@@ -158,6 +158,7 @@ model Envio {
   nome       String
   modalidade String
   blocos     Json
+  duasTelas  Boolean  @default(false)
   em         DateTime
   porId      String
   por        Conta    @relation(fields: [porId], references: [id], onDelete: Restrict)

@@ -23,6 +23,7 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 /* Treino: medidas em vw, e o tv.js escolhe a maior letra que cabe. */
 .treino { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 2.4vw 2.4vw 0; overflow: hidden; text-align: left; }
 .treino .casa { font: 700 2.2vw/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: #a3a9b2; }
+.treino .casa span { float: right; }
 .treino h1 { margin: .6vw 0 1.2vw; font-size: 4.6vw; line-height: 1; color: #ff5c1a; }
 .fila { display: table; table-layout: fixed; width: 100%; border-spacing: 1vw; margin: 0 -1vw; width: calc(100% + 2vw); }
 .fila + .fila { margin-top: -1vw; }
