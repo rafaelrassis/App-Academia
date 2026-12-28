@@ -61,6 +61,8 @@ main { margin: 0 auto; padding: 32px clamp(16px,3vw,44px) 56px; width: 100%; max
 
 .cx { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
 .duas { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; align-items: start; }
+.par { display: flex; flex-wrap: wrap; gap: 4px; }
+.par .btn { flex: 1 1 auto; padding: 0 10px; }
 .tres { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; }
 .dest { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,420px); gap: 28px; align-items: center; padding: 28px; }
 .dest .nome { font: 700 40px/1.05 var(--cond); }
@@ -144,6 +146,13 @@ main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color
 .tv .g > div { background: #15171c; border-radius: 1cqw; padding: 1.8cqw; overflow: hidden; }
 .tv .g h4 { margin: 0 0 1cqw; font: 700 2.8cqw/1.1 var(--cond); }
 .tv .e { display: flex; justify-content: space-between; gap: 1cqw; padding: .9cqw 0; border-top: 1px solid rgba(255,255,255,.09); }
+/* nome longo quebra ao lado do ícone, não embaixo dele */
+.tv .e > span { display: flex; }
+.tv .e .eq { flex: none; }
+.tv .g .e { font-size: var(--letra, 1.7cqw); line-height: 1.25; padding: .5em 0; }
+.tv .g.emb .e { flex-direction: column; gap: 0; }
+.tv .g.emb .e b { white-space: normal; }
+.tv .g.emb .e:has(.eq) b { padding-left: 1.8em; }
 .tv .e b { white-space: nowrap; flex: none; }
 .tv .ao { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqw; align-items: center; }
 .tv .ao .c { font: 700 17cqw/.9 var(--cond); font-variant-numeric: tabular-nums; }
@@ -157,7 +166,7 @@ main:has(.barra:not(:empty)) .cab .btn.pri { background: var(--s2); border-color
 .tv .fo .c { font: 700 12cqw/.95 var(--cond); font-variant-numeric: tabular-nums; }
 .tv .fo .k { font-size: 2.2cqw; color: #a3a9b2; }
 .tv .fo .e { font-size: 2cqw; padding: 1.1cqw 0; }
-.tv .fo .e span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv .fo .e span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv .fo .desc { padding: 2cqw 2.4cqw; border-radius: 1cqw; color: #0c0d10; }
 .tv .fo .desc .k { color: inherit; font-weight: 600; }
 .tv .cheio { height: 100%; align-items: center; justify-content: center; text-align: center; }
@@ -431,6 +440,31 @@ function focoTV(b, r, h, rod) {
   return `<div><header><span>${esc(b.nome)}${d ? ` · <span data-crono>${r.t}</span>` : ''}</span>${h}</header><div class="fo"><div>${icEq(equip(x)).replace('<svg', `<svg style="color:${S.tela.cor}"`)}<div class="k">Exercício ${n + 1} de ${b.itens.length}</div><div class="n ${x.n.length > 26 ? 'longo' : ''}">${esc(x.n)}</div><div class="p" style="color:${S.tela.cor}">${esc(x.p)}</div></div>
     <div>${d ? `<div class="desc" style="background:${S.tela.cor};margin-bottom:2.4cqw"><div class="k">${a.pausa ? 'Pausado' : 'Descanso'}</div><div class="c" data-desc>${tDesc()}</div></div>` : `<div class="c" data-crono>${r.t}</div><div class="k" data-rot style="margin-bottom:2.4cqw">${a.pausa ? 'Pausado' : r.l}</div>`}${resto.length ? `<div class="k">A seguir</div>${lista({ itens: resto })}` : prox ? `<div class="k">Próximo bloco</div><div class="e"><span>${esc(prox.nome)}</span></div>` : '<div class="k">Último exercício da aula</div>'}</div></div>${rod}</div>`;
 }
+// Letra da TV: a maior que cabe no bloco mais cheio, com a prescrição ao lado ou embaixo do nome.
+// Medidas em cqw (1% da largura da TV).
+const regua = document.createElement('canvas').getContext('2d');
+const larguraTxt = (txt, fonte) => { regua.font = fonte; return regua.measureText(txt).width / 100 * 1.02; }; // em relação ao corpo da letra
+const INTER = '400 100px Inter, system-ui, sans-serif', INTERB = '700 100px Inter, system-ui, sans-serif', COND = "700 100px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+function linhasTxt(txt, max, fonte) { // quebra por palavra; palavra maior que a linha não cabe
+  let n = 1, l = '';
+  for (const w of String(txt).split(/\s+/)) {
+    if (larguraTxt(w, fonte) > max) return 99;
+    const j = l ? l + ' ' + w : w;
+    if (larguraTxt(j, fonte) > max) { n++; l = w; } else l = j;
+  }
+  return n;
+}
+function letraTV(bs, nome, recado) {
+  const col = (94 - 1.6 * (bs.length - 1)) / (bs.length || 1) - 3.6;
+  const alt = 56.25 - 6 - 2.6 - 4 - 5 * linhasTxt(nome, 94 / 5, COND) - (recado ? 2 + 2.1 * linhasTxt(recado, 94 / 1.6, INTER) : 0) - 3.6;
+  const tit = bs.map(b => 1 + 3.1 * linhasTxt(b.nome, col / 2.8, COND));
+  const cabe = (f, emb) => bs.every((b, k) => b.itens.reduce((a, i) => {
+    const larg = col / f - (equip(i) ? 1.8 : 0), p = larguraTxt(i.p, INTERB);
+    return a + .1 + f + f * Math.max(1.35, 1.25 * (emb ? linhasTxt(i.n, larg, INTER) + (i.p ? linhasTxt(i.p, larg, INTERB) + .1 : 0) : linhasTxt(i.n, larg - p - 1 / f, INTER)));
+  }, tit[k]) <= alt);
+  for (let d = 30; d >= 12; d--) for (const emb of [false, true]) if (cabe(d / 10, emb)) return { f: d / 10, emb };
+  return { f: 1.2, emb: true };
+}
 function tvHTML(tv, forca) {
   const c = forca ? forca.c : noAr(tv).c, T = S.tela, h = T.relogio ? `<span data-hora>${hm(Date.now())}</span>` : '';
   const rod = T.recado ? `<footer><span>${esc(T.recado)}</span></footer>` : '';
@@ -444,11 +478,12 @@ function tvHTML(tv, forca) {
   } else if (!treino(c)) m = `<div class="cheio"><div class="t">${esc(T.nome)}</div><p>Bom treino</p></div>`;
   else {
     const t = treino(c), rasc = forca && forca.rascunho, bs = rasc ? t.blocos : t.pub || t.blocos; // só a revisão mostra o que ainda não foi publicado
-    m = `<div><header><span>${esc(T.nome)}</span>${h}</header><div class="t" style="color:${T.cor}">${esc(rasc ? t.nome : t.pubNome || t.nome)}</div><div class="g">${bs.map(b => `<div><h4>${esc(b.nome)}</h4>${lista(b)}</div>`).join('')}</div>${rod}</div>`;
+    const L = letraTV(bs, rasc ? t.nome : t.pubNome || t.nome, T.recado);
+    m = `<div><header><span>${esc(T.nome)}</span>${h}</header><div class="t" style="color:${T.cor}">${esc(rasc ? t.nome : t.pubNome || t.nome)}</div><div class="g ${L.emb ? 'emb' : ''}" style="--letra:${L.f}cqw">${bs.map(b => `<div><h4>${esc(b.nome)}</h4>${lista(b)}</div>`).join('')}</div>${rod}</div>`;
   }
   return `<div class="tv" role="img" aria-label="Prévia da TV">${m}</div>`;
 }
-const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo recebido'}${tv.on ? `<br><span ${tv.som === 'ok' ? '' : 'style="color:var(--warn)"'}>${somTV(tv)}</span>` : ''}</p></div><div class="lin">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
+const cartaoTV = tv => { const n = noAr(tv); return `<div class="cx pilha">${tvHTML(tv)}<div><div class="lin entre"><h2>${esc(tv.nome)}</h2>${selo(!tv.on ? ['bad', 'Sem conexão'] : emAula(tv) ? ['ar', 'Em aula'] : ['ok', 'Conectada'])}</div><p class="mut peq">${esc(nomeC(n.c))}<br>${tv.on ? n.porque : 'Mostra o último conteúdo recebido'}${tv.on ? `<br><span ${tv.som === 'ok' ? '' : 'style="color:var(--warn)"'}>${somTV(tv)}</span>` : ''}</p></div><div class="par">${bot('trocar', 'Trocar conteúdo', '', tv.id, emAula(tv) ? 'disabled' : '')}<a class="btn lev" href="#/tv/${tv.id}" target="_blank" rel="noreferrer">Tela cheia</a></div></div>`; };
 
 const faixaAula = () => {
   if (!S.aula) return '';
@@ -948,6 +983,8 @@ setInterval(() => { if (rota().n === 'conectar' && con.passo === 'codigo') rende
 // Ao recarregar, o navegador da TV pede outro toque para liberar o som.
 { const tv = rota().n === 'tv' && S.tvs.find(t => t.id === rota().arg); if (tv && tv.som === 'ok') { delete tv.som; grava(); } }
 render();
+// A letra da TV é medida com a fonte certa: refaz a conta quando ela termina de baixar.
+if (document.fonts) Promise.all([INTER, INTERB, COND].map(f => document.fonts.load(f))).then(() => { if (!$('#dlg').open && !(document.activeElement || {}).matches?.('input, select')) render(); }).catch(() => {});
 }
 </script>
 </body>
