@@ -84,11 +84,20 @@
     return h;
   }
   function htmlTreino(c) {
-    return '<div class="treino"><div class="casa">' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div></div>';
+    return '<div class="treino"><div class="casa"><span id="qual"></span>' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div></div>';
   }
-  function ajusta() {
-    var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
-    if (!bs) return;
+  // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
+  function divide(bs) {
+    function peso(l) { var n = 0; for (var i = 0; i < l.length; i++) n += 2 + l[i].exercicios.length; return n; }
+    var corte = 1, menor = Infinity;
+    for (var i = 1; i < bs.length; i++) {
+      var maior = Math.max(peso(bs.slice(0, i)), peso(bs.slice(i)));
+      if (maior < menor) { menor = maior; corte = i; }
+    }
+    return [bs.slice(0, corte), bs.slice(corte)];
+  }
+  // A maior letra que cabe, em vw; 0 se nem a menor cabe.
+  function mede(alvo, bs) {
     var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012;
     var melhor = { letra: 0, porFila: Math.min(6, bs.length), junto: true };
     // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
@@ -104,11 +113,27 @@
         }
       }
     }
-    alvo.className = melhor.junto ? "junto" : "";
-    alvo.innerHTML = htmlFilas(bs, melhor.porFila);
-    alvo.style.fontSize = (melhor.letra || 1) + "vw";
-    if (previa && window.parent !== window) window.parent.postMessage({ tvCabe: !!melhor.letra }, location.origin);
+    return melhor;
   }
+  // Pelo relógio, para as TVs trocarem juntas. Na prévia é mais rápido.
+  function qualLado() { return Math.floor(Date.now() / (previa && !previa.viva ? 4000 : 20000)) % 2; }
+  var lado = 0;
+  function ajusta() {
+    var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
+    if (!bs) return;
+    var partes = dados.conteudo.duasTelas && bs.length > 1 ? divide(bs) : [bs];
+    lado = qualLado();
+    var n = lado % partes.length, medidas = [], letra = 3;
+    for (var i = 0; i < partes.length; i++) { medidas[i] = mede(alvo, partes[i]); letra = Math.min(letra, medidas[i].letra); }
+    alvo.className = medidas[n].junto ? "junto" : "";
+    alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila);
+    alvo.style.fontSize = (letra || 1) + "vw"; // a mesma nas duas telas
+    document.getElementById("qual").innerHTML = partes.length > 1 ? n + 1 + " de 2" : "";
+    if (previa && window.parent !== window) window.parent.postMessage({ tvLetra: letra }, location.origin);
+  }
+  setInterval(function () {
+    if (dados && dados.conteudo && dados.conteudo.duasTelas && qualLado() !== lado) ajusta();
+  }, 500);
 
   function mostra() {
     var teste = !previa && dados && dados.estado === "conectada" && !le("som");

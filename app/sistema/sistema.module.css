@@ -30,6 +30,7 @@
   border: 1px solid var(--line); border-radius: 10px; font: 400 16px Inter, sans-serif;
 }
 .erro { color: var(--bad); font-size: 14px; }
+.alerta { color: #ffc24b; font-size: 14px; }
 .erro:empty { display: none; }
 .lk { color: var(--mut); text-decoration: underline; text-underline-offset: 3px; justify-self: start; padding: 6px 0; }
 

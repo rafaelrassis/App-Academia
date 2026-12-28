@@ -5,7 +5,7 @@ import { lerTreino } from "../../../../lib/servidor/treinos.js";
 import { limparBlocos } from "../../../../lib/treino.js";
 import { pagina } from "../pagina.js";
 
-// ?treino= mostra o texto em edição (ENV-04); ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
+// ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
 // Com &viva=1 a página se atualiza, pedindo &json=1.
 export async function GET(req) {
   const conta = await exigirConta();
@@ -15,7 +15,7 @@ export async function GET(req) {
   let dados = null;
   if (q.has("treino")) {
     const t = await lerTreino(banco, conta, q.get("treino"));
-    if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: limparBlocos(t.blocos) } };
+    if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: limparBlocos(t.blocos), duasTelas: q.has("duas") } };
   } else {
     const tv = await verTV(banco, conta, q.get("tv"));
     if (tv) dados = { ...base, conteudo: await conteudoParaTela(banco, tv, new Date()) };

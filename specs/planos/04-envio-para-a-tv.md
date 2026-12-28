@@ -21,6 +21,7 @@
 - [x] **1. Regras.** `lib/servidor/envios.js`: `enviarTreino`, `desfazerEnvio`, `trocarConteudo`, `voltarProgramacao`, `conteudoDaTV`, `ondeEsta`. ENV-01, 02, 05 a 07, 13, 15, 16, 18; TRE-16, 21.
 - [x] **2. TV.** `tv.js`, `/sistema/tv/previa`, `tv-guarda.js`. ENV-01, CON-14.
 - [x] **3. Telas.** Editor com aviso fixo, `/sistema/treinos/[id]/revisar`, troca na lista de TVs. ENV-04, 05, 06, 09 a 12, 14, 15, 16.
+- [x] **5. Duas telas.** `Envio.duasTelas`, `tv.js`, Revisar. ENV-19 a 21 e critério 5.
 - [x] **4. Verificação.** Critérios 1 e 2 da spec 4 e critério 1 da spec 3.
 
 ## Fica para as próximas specs

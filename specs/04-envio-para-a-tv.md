@@ -20,6 +20,12 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 - **ENV-18** O sistema guarda as 10 últimas versões enviadas, sem tela para elas.
 - **ENV-03** A aula em andamento não muda com um envio; as mudanças valem depois dela.
 
+### Letra pequena
+
+- **ENV-19** Se a letra ficar pequena demais para ler de longe, Revisar avisa e oferece "Dividir em duas telas".
+- **ENV-20** Dividido, o treino vira duas telas que se alternam a cada 20 segundos, com "1 de 2" e "2 de 2" no alto. Os blocos seguem na ordem e nunca são cortados ao meio.
+- **ENV-21** A divisão faz parte do envio: o envio direto mantém a escolha e Desfazer também volta a divisão.
+
 ### Primeiro envio: Montar, Revisar, Enviar
 
 - **ENV-04** Revisar mostra a prévia da TV e [o que separar para a aula](09-equipamentos.md).
@@ -49,8 +55,10 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 2. Dado um exercício novo, quando a pessoa envia, então vê a prévia antes de a TV mudar.
 3. Dado um envio às 10h em TV com troca às 12h, quando dá 12h, então a TV segue a programação.
 4. Dada uma aula em andamento, quando chega um envio do mesmo treino, então a tela da aula não muda.
+5. Dado um treino com letra pequena, quando a pessoa divide e envia, então a TV alterna duas telas com letra maior.
 
 ## Decisões
 
 - 28/12/2026, Rafael: spec aprovada. Enviar muda todas as TVs que mostram o treino, com aviso antes (ENV-02). Ao agendar, a gestão escolhe só a data ou toda semana (ENV-08).
+- 28/12/2026, Rafael: letra pequena ganha aviso e a opção de duas telas (ENV-19 a 21). "Pequena" é menos de 1,5% da largura da tela, valor a conferir em uma TV real.
 - 28/12/2026: o agendamento (ENV-08) entra no código junto com a [programação](05-programacao.md), de que depende.

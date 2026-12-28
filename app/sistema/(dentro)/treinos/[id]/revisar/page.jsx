@@ -19,7 +19,7 @@ export default async function RevisarTreino({ params }) {
   return (
     <>
       <Atualiza segundos={5} />
-      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} gestao={conta.papel === "GESTAO"} />
+      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} gestao={conta.papel === "GESTAO"} />
     </>
   );
 }
