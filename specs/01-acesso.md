@@ -1,0 +1,69 @@
+# 1. Acesso e papéis
+
+**Status:** Aprovada em 26/12/2026
+
+## Objetivo
+
+Cada pessoa entra com a própria conta e vê só o que o seu papel permite.
+
+## Histórias
+
+- Como professor, entro com e-mail e senha para montar treinos e dar aula.
+- Como professor novo, peço acesso pelo app e entro quando a gestão aprovar.
+- Como gestão, controlo também TVs, programação, anúncios, aparência e equipamentos.
+
+## Regras
+
+- **ACE-01** Login por e-mail e senha. O papel vem da conta; a pessoa não escolhe o papel ao entrar.
+- **ACE-02** Erro de login não revela se o e-mail existe. **[novo]**
+- **ACE-03** "Esqueci minha senha" sempre responde a mesma mensagem, exista ou não a conta.
+- **ACE-04** O link de nova senha vale 1 hora e uma única vez. **[novo]**
+- **ACE-05** Após 5 senhas erradas em 15 minutos, novas tentativas esperam 15 minutos. **[novo]**
+- **ACE-06** Quem abre uma área sem estar logado vai para o login.
+- **ACE-07** Professor que abre uma área da gestão volta ao Início com o aviso "Essa área é da gestão."
+- **ACE-08** A permissão é conferida no servidor, não só escondida na tela. **[novo]**
+- **ACE-09** "Minha conta" mostra nome, papel e academia, e permite sair.
+- **ACE-10** A gestão muda o papel e desativa contas. Conta desativada perde o acesso na hora. **[novo]**
+- **ACE-11** Sempre resta pelo menos uma conta de gestão ativa. **[novo]**
+- **ACE-12** O login tem o atalho "Esta tela é uma TV", que leva à [conexão da TV](02-conexao-da-tv.md) sem conta.
+- **ACE-22** O login dura 30 dias no aparelho. **[novo]**
+- **ACE-13** O lançamento atende uma academia. Contas, treinos, TVs e configurações já pertencem a uma academia, para receber outras depois sem refazer os dados.
+
+### Cadastro do professor
+
+O protótipo ainda não tem estas telas.
+
+- **ACE-14** O login tem "Criar conta": nome, e-mail e senha de pelo menos 8 caracteres.
+- **ACE-15** A pessoa confirma o e-mail por um link. Só então o pedido chega à gestão. **[novo]**
+- **ACE-16** A conta nasce aguardando aprovação. Até lá, a pessoa vê só "Seu pedido está com a gestão" e nenhum dado da academia.
+- **ACE-17** A gestão aprova ou recusa cada pedido, vendo nome, e-mail e data. A conta aprovada entra como professor; só a gestão pode torná-la gestão.
+- **ACE-18** Pedidos esperando aparecem em "Precisa de atenção" no [Início](07-inicio-e-menu.md) da gestão.
+- **ACE-19** A pessoa recebe um e-mail com a resposta. **[novo]**
+- **ACE-20** Cadastro com e-mail que já tem conta mostra a mesma mensagem dos outros e avisa o dono por e-mail. **[novo]**
+- **ACE-21** A primeira conta de gestão é criada na instalação do sistema, não pelo cadastro. **[novo]**
+
+## Permissões
+
+| Ação | Professor | Gestão |
+| --- | --- | --- |
+| Criar, editar e enviar treino, inclusive de outro professor | Sim | Sim |
+| Iniciar e controlar aula | Sim | Sim |
+| Trocar o conteúdo de uma TV | Sim | Sim |
+| Agendar treino em um horário | Não | Sim |
+| Conectar TV | Não | Sim |
+| Travar bloco, aceitar mudança do professor | Não | Sim |
+| Programação, Propaganda, Aparência, Equipamentos | Não | Sim |
+| Aprovar pedidos e gerenciar contas | Não | Sim |
+
+## Critérios de aceite
+
+1. Dado um professor logado, quando ele abre o endereço da Programação, então volta ao Início com o aviso.
+2. Dado um professor, quando chama direto no servidor uma ação da gestão, então ela é recusada e nada muda.
+3. Dado um e-mail sem conta, quando pede nova senha, então vê a mesma mensagem de quem tem conta.
+4. Dado um pedido ainda não aprovado, quando a pessoa entra, então vê só o aviso de espera.
+5. Dado um pedido aprovado, quando o professor entra, então chega ao Início como professor.
+
+## Decisões
+
+- 23/12/2026, Rafael: uma academia agora, várias depois (ACE-13). O cadastro de novas academias fica fora desta spec.
+- 26/12/2026, Rafael: o professor se cadastra e a gestão aprova cada pedido (ACE-14 a ACE-17).
