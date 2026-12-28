@@ -15,7 +15,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 1 | [Acesso e papéis](01-acesso.md) | ACE | Em construção |
 | 2 | [Conexão da TV](02-conexao-da-tv.md) | CON | Em construção |
 | 3 | [Treinos](03-treinos.md) | TRE | Em construção |
-| 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Rascunho |
+| 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Em construção |
 | 5 | [Programação](05-programacao.md) | PRO | Rascunho |
 | 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Rascunho |
 | 7 | [Início e menu](07-inicio-e-menu.md) | INI | Rascunho |
@@ -65,7 +65,6 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 | Decisão | Recomendação | Spec |
 | --- | --- | --- |
 | Mais de uma aula ao mesmo tempo? | Sim, uma por TV | [6](06-aula-ao-vivo.md) |
-| "Agendar um horário" repete toda semana? | Perguntar: só esta data ou toda semana | [4](04-envio-para-a-tv.md) |
 | Aula esquecida aberta prende a TV? | Encerrar sozinha, com aviso | [6](06-aula-ao-vivo.md) |
 
 ## Fora do escopo por enquanto

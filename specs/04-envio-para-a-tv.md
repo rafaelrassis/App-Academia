@@ -1,6 +1,6 @@
 # 4. Envio para a TV
 
-**Status:** Rascunho
+**Status:** Em construção (aprovada em 28/12/2026)
 
 ## Objetivo
 
@@ -16,7 +16,8 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 ### Versões
 
 - **ENV-01** Cada treino tem o texto em edição e a versão enviada. As TVs mostram só a enviada.
-- **ENV-02** A versão enviada é uma por treino. Enviar atualiza todas as TVs que mostram esse treino, não só as escolhidas.
+- **ENV-02** A versão enviada é uma por treino. Enviar atualiza todas as TVs que mostram esse treino, não só as escolhidas. Antes de enviar, a tela diz quais outras TVs também mudam.
+- **ENV-18** O sistema guarda as 10 últimas versões enviadas, sem tela para elas.
 - **ENV-03** A aula em andamento não muda com um envio; as mudanças valem depois dela.
 
 ### Primeiro envio: Montar, Revisar, Enviar
@@ -25,7 +26,7 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 - **ENV-05** Ao enviar, a pessoa escolhe uma ou mais TVs. Já vêm marcadas as que mostram esse treino.
 - **ENV-06** TV sem conexão ou em aula não pode ser escolhida. TV com problema de som mostra aviso.
 - **ENV-07** "Agora" vale até a próxima troca da programação daquela TV ou, sem troca, até o fim do dia.
-- **ENV-08** "Agendar um horário" é só da gestão: dia, início e fim. Recusa fim antes do início e conflito com outro horário, dizendo a TV.
+- **ENV-08** "Agendar um horário" é só da gestão: dia, início e fim, e se vale só nesta data ou toda semana. Recusa fim antes do início e conflito com outro horário, dizendo a TV.
 - **ENV-09** Depois de enviar, a tela diz o que aconteceu e oferece Iniciar aula, Ver as TVs e Início.
 
 ### Enviar mudanças
@@ -49,8 +50,7 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 3. Dado um envio às 10h em TV com troca às 12h, quando dá 12h, então a TV segue a programação.
 4. Dada uma aula em andamento, quando chega um envio do mesmo treino, então a tela da aula não muda.
 
-## Em aberto
+## Decisões
 
-- No protótipo, "Agendar um horário" repete toda semana, mas a tela não avisa. Recomendo perguntar: só esta data ou toda semana.
-- ENV-02 pode surpreender quem escolheu uma TV só. Recomendo avisar no envio quais outras TVs também mudam.
-- Guardar o histórico das versões enviadas? Recomendo guardar as 10 últimas, sem tela no começo.
+- 28/12/2026, Rafael: spec aprovada. Enviar muda todas as TVs que mostram o treino, com aviso antes (ENV-02). Ao agendar, a gestão escolhe só a data ou toda semana (ENV-08).
+- 28/12/2026: o agendamento (ENV-08) entra no código junto com a [programação](05-programacao.md), de que depende.

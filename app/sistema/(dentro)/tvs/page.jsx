@@ -1,6 +1,8 @@
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { listarTVs } from "../../../../lib/servidor/tvs.js";
+import { listarTreinos } from "../../../../lib/servidor/treinos.js";
+import { voltarTV } from "../../acoes";
 import Atualiza from "../../atualiza";
 import Dialogo from "./dialogo";
 import e from "../../sistema.module.css";
@@ -9,7 +11,9 @@ const SOM = { FUNCIONANDO: ["ok", "Som funcionando"], SEM_SOM: ["atento", "Sem s
 
 export default async function TVs() {
   const conta = await exigirConta();
-  const tvs = await listarTVs(obterBanco(), conta);
+  const banco = obterBanco();
+  const [tvs, todos] = await Promise.all([listarTVs(banco, conta), listarTreinos(banco, conta)]);
+  const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const gestao = conta.papel === "GESTAO";
   const on = tvs.filter((t) => t.conectada).length;
   const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
@@ -30,17 +34,24 @@ export default async function TVs() {
       <div className={e.tvs}>
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
-            <div className={e.previa} aria-hidden="true"><b>{conta.academia.nome}</b></div>
+            {t.envioId
+              ? <div className={e.quadro} aria-hidden="true"><iframe key={t.envioId} tabIndex={-1} title={`Tela da ${t.nome}`} src={`/sistema/tv/previa?tv=${t.id}&v=${t.envioId}`} /></div>
+              : <div className={e.previa} aria-hidden="true"><b>{conta.academia.nome}</b></div>}
             <div>
               <h2>{t.nome}</h2>
-              <p className={`${e.mut} ${e.peq}`}>Tela da academia, por ser o conteúdo padrão</p>
+              <p className={e.peq}>{t.conteudo}<br /><span className={e.mut}>{t.motivo}</span></p>
             </div>
             <div className={e.lin}>
               <span className={t.conectada ? e.ok : e.ruim}>{t.conectada ? "Conectada" : "Sem conexão"}</span>
               {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
             </div>
             <div className={e.lin}>
-              <a className={e.btn} href={`/sistema/tela/${t.id}`} target="_blank" rel="noreferrer">Tela cheia</a>
+              <Dialogo
+                acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
+                texto={`Vale até o fim do dia.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
+              />
+              {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}
+              <a className={e.btn} href={`/sistema/tv/previa?tv=${t.id}&viva=1`} target="_blank" rel="noreferrer">Tela cheia</a>
               {gestao && <Dialogo acao="renomear" id={t.id} abrir="Renomear" titulo={`Renomear ${t.nome}`} ok="Salvar" campos={[{ ...nome, defaultValue: t.nome }]} />}
               {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto="A TV volta para a tela de código. Para usar de novo, conecte com um código novo." ok="Desconectar" />}
             </div>

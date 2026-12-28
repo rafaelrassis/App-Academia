@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { lerTreino, listarModalidades } from "../../../../../lib/servidor/treinos.js";
+import { ondeEsta } from "../../../../../lib/servidor/envios.js";
 import { limparBlocos } from "../../../../../lib/treino.js";
 import { quandoMudou } from "../quando";
 import { recuperar } from "../acoes";
@@ -27,6 +28,8 @@ export default async function EditarTreino({ params }) {
       contaId={conta.id}
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}
       mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}
+      enviado={t.envioAtual && { nome: t.envioAtual.nome, modalidade: t.envioAtual.modalidade, blocos: limparBlocos(t.envioAtual.blocos) }}
+      tvs={((await ondeEsta(banco, conta)).get(t.id) ?? []).map((v) => v.nome)}
       modalidades={await listarModalidades(banco, conta)}
     />
   );

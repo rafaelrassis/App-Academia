@@ -7,9 +7,10 @@ import { obterBanco } from "../../lib/servidor/banco.js";
 import * as acesso from "../../lib/servidor/acesso.js";
 import * as contas from "../../lib/servidor/contas.js";
 import * as tvs from "../../lib/servidor/tvs.js";
+import { trocarConteudo, voltarProgramacao } from "../../lib/servidor/envios.js";
 import { enviarEmail } from "../../lib/servidor/correio.js";
 import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
-import { apagarCodigo, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
+import { apagarCodigo, exigirConta, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
 
 // Depois da resposta: nem a demora nem uma falha de e-mail revelam se a conta existe.
 const semEsperar = (fazer) => after(async () => {
@@ -72,6 +73,19 @@ export async function mudarConta(_, form) {
   const r = Object.hasOwn(acoes, nome) ? await acoes[nome]() : { erro: "Ação desconhecida." };
   revalidatePath("/sistema", "layout");
   return r;
+}
+
+// ENV-15 e ENV-16: qualquer papel.
+export async function trocarTV(_, form) {
+  const dados = { tv: form.get("id"), treino: form.get("treino") };
+  const r = await trocarConteudo(obterBanco(), await exigirConta(), dados);
+  revalidatePath("/sistema/tvs");
+  return r;
+}
+
+export async function voltarTV(form) {
+  await voltarProgramacao(obterBanco(), await exigirConta(), { tv: form.get("id") });
+  revalidatePath("/sistema/tvs");
 }
 
 export async function mudarTV(_, form) {

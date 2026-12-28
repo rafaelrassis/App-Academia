@@ -69,7 +69,9 @@
   background: #08090b; border: 1px solid var(--line); border-radius: 10px;
 }
 .previa b { font: 700 10cqw/1.05 var(--cond); overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-.cheia { composes: previa; min-height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; }
+.quadro { aspect-ratio: 16/9; overflow: hidden; background: #08090b; border: 1px solid var(--line); border-radius: 10px; }
+.quadro iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.revisar { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .selo { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--mut); }
 .selo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .ok { composes: selo; color: var(--ok); }
@@ -98,6 +100,7 @@
 .op input { width: 20px; height: 20px; accent-color: var(--acc); }
 
 .editor { display: grid; gap: 14px; max-width: 860px; }
+.tudo { display: contents; }
 .duplo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 12px; }
 .bloco { composes: cx; padding: 10px 12px 10px 20px; }
 .blocoTopo { display: flex; align-items: center; }
@@ -118,7 +121,7 @@
 .conflito { composes: cx; border-color: #ffc24b; display: grid; gap: 12px; }
 
 @media (max-width: 760px) {
-  .duplo, .filtros { grid-template-columns: minmax(0, 1fr); }
+  .duplo, .filtros, .revisar { grid-template-columns: minmax(0, 1fr); }
   .trio { grid-template-columns: minmax(0, 1fr) 96px; }
   .trio > :first-child { grid-column: 1 / -1; }
   .bloco { padding: 8px 4px 8px 14px; }

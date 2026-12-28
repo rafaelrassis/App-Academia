@@ -5,6 +5,8 @@ import Link from "next/link";
 import { chaveBusca, contarBlocos } from "../../../../lib/treino.js";
 import e from "../../sistema.module.css";
 
+const COR = { "Na TV": "ok", "Mudanças não enviadas": "atento" };
+
 // TRE-01 e TRE-23
 export default function Lista({ treinos, modalidades }) {
   const [busca, setBusca] = useState("");
@@ -28,7 +30,7 @@ export default function Lista({ treinos, modalidades }) {
         {vistos.map((t) => (
           <div key={t.id} className={e.linha}>
             <div className={e.quem}><b>{t.nome}</b><span className={`${e.mut} ${e.peq}`}>{t.modalidade}, {contarBlocos(t.blocos)}<br />{t.mudou}</span></div>
-            <span className={e.selo}>Rascunho</span>
+            <span className={e[COR[t.estado]] ?? e.selo}>{t.estado}</span>
             <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Editar: ${t.nome}`}>Editar</Link>
           </div>
         ))}

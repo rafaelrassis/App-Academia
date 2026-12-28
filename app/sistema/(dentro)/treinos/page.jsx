@@ -2,6 +2,8 @@ import Link from "next/link";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
+import { ondeEsta } from "../../../../lib/servidor/envios.js";
+import { estadoTreino } from "../../../../lib/treino.js";
 import { quandoMudou } from "./quando";
 import Lista from "./lista";
 import Novo from "./novo";
@@ -10,9 +12,11 @@ import e from "../../sistema.module.css";
 export default async function Treinos({ searchParams }) {
   const conta = await exigirConta();
   const { aviso } = await searchParams;
-  const todos = await listarTreinos(obterBanco(), conta);
+  const banco = obterBanco();
+  const [todos, onde] = await Promise.all([listarTreinos(banco, conta), ondeEsta(banco, conta)]);
   const treinos = todos.map((t) => ({
     id: t.id, nome: t.nome.trim() || "Sem nome", modalidade: t.modalidade, blocos: t.blocos.length, mudou: quandoMudou(t.mudadoPor.nome, t.mudadoEm),
+    estado: estadoTreino(t, onde.get(t.id)),
   }));
   const modalidades = [...new Set(treinos.map((t) => t.modalidade))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   return (

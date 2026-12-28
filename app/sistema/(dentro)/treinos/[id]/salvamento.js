@@ -6,10 +6,10 @@ import { salvar } from "../acoes";
 
 const conteudo = ({ nome, modalidade, blocos }) => ({ nome, modalidade, blocos });
 
-// Salva sozinho, uma gravação por vez (TRE-07, 13, 18). Estados: salvo, salvando, falha, erro, conflito.
+// Salva sozinho, uma gravação por vez (TRE-07, 13, 18). Estados: carregando, salvo, salvando, falha, erro, conflito.
 export function useSalvamento(inicial, contaId, mudouInicial) {
   const [doc, setDoc] = useState(() => conteudo(inicial));
-  const [status, setStatus] = useState({ tipo: "salvo" });
+  const [status, setStatus] = useState({ tipo: "carregando" }); // até o script rodar, nada seria salvo
   const [mudou, setMudou] = useState(mudouInicial);
   const chave = `treino:${contaId}:${inicial.id}`;
   const m = useRef({ doc, versao: inicial.versao, sujo: false, enviando: false, pendente: null, conflito: null, timer: 0, vivo: true }).current;
@@ -55,7 +55,9 @@ export function useSalvamento(inicial, contaId, mudouInicial) {
     aplicar(fn(m.doc));
     m.sujo = true;
     guardar();
-    if (!m.conflito) agendar(700);
+    if (m.conflito) return;
+    setStatus((s) => (s.tipo === "salvo" ? { tipo: "salvando" } : s)); // "salvo" só vale sem nada pendente
+    agendar(700);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -73,9 +75,10 @@ export function useSalvamento(inicial, contaId, mudouInicial) {
 
   useEffect(() => {
     m.vivo = true;
+    setStatus({ tipo: "salvo" });
     try {
       const g = JSON.parse(localStorage.getItem(chave));
-      if (g && !mesmoConteudo(g.doc, m.doc)) { m.versao = g.versao; m.sujo = true; aplicar(g.doc); agendar(0); } else if (g) esquecer();
+      if (g && !mesmoConteudo(g.doc, m.doc)) { m.versao = g.versao; m.sujo = true; aplicar(g.doc); setStatus({ tipo: "salvando" }); agendar(0); } else if (g) esquecer();
     } catch { esquecer(); }
     const saindo = (ev) => { if (m.sujo) ev.preventDefault(); };
     const voltou = () => gravar();
@@ -90,5 +93,5 @@ export function useSalvamento(inicial, contaId, mudouInicial) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { doc, mudar, status, mudou, escolher, tentarJa: gravar };
+  return { doc, mudar, status, mudou, escolher, tentarJa: gravar, versao: () => m.versao };
 }

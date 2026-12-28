@@ -17,6 +17,7 @@
   var passo = "testar";    // testar, ouviu, dicas
   var audio = null;
   var ultimoHtml = "";
+  var previa = window.tvPrevia || null; // a mesma tela, dentro do sistema
 
   function esc(t) {
     return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
@@ -59,14 +60,65 @@
       + botao("testar", "Ativar e testar o som", "pri");
   }
   function htmlConteudo() {
-    return '<h1 class="academia">' + esc(dados.academia) + "</h1>" + (som === "FUNCIONANDO" ? "" : botao("ativar", "Ativar o som", "canto"));
+    var c = dados.conteudo;
+    return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>")
+      + (som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"));
+  }
+
+  // Blocos em filas; o ajuste escolhe quantos por fila e o tamanho da letra.
+  function htmlFilas(bs, porFila) {
+    var h = "";
+    for (var i = 0; i < bs.length; i += porFila) {
+      h += '<div class="fila">';
+      for (var k = i; k < i + porFila; k++) {
+        var b = bs[k];
+        if (!b) { h += '<div class="bl nada"></div>'; continue; }
+        h += '<div class="bl"><h2>' + esc(b.nome) + "</h2><small>" + esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
+        for (var e = 0; e < b.exercicios.length; e++) {
+          h += '<div class="ex">' + esc(b.exercicios[e].nome) + (b.exercicios[e].prescricao ? " <b>" + esc(b.exercicios[e].prescricao) + "</b>" : "") + "</div>";
+        }
+        h += "</div>";
+      }
+      h += "</div>";
+    }
+    return h;
+  }
+  function htmlTreino(c) {
+    return '<div class="treino"><div class="casa">' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div></div>';
+  }
+  function ajusta() {
+    var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
+    if (!bs) return;
+    var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012;
+    var melhor = { letra: 0, porFila: Math.min(6, bs.length), junto: true };
+    // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
+    for (var junto = 0; junto < 2 && melhor.letra < 1.5; junto++) {
+      alvo.className = junto ? "junto" : "";
+      for (var filas = 1; filas <= Math.min(4, bs.length); filas++) {
+        var porFila = Math.ceil(bs.length / filas);
+        if (porFila > 6) continue;
+        alvo.innerHTML = htmlFilas(bs, porFila);
+        for (var letra = 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
+          alvo.style.fontSize = letra + "vw";
+          if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, junto: !!junto }; break; }
+        }
+      }
+    }
+    alvo.className = melhor.junto ? "junto" : "";
+    alvo.innerHTML = htmlFilas(bs, melhor.porFila);
+    alvo.style.fontSize = (melhor.letra || 1) + "vw";
+    if (previa && window.parent !== window) window.parent.postMessage({ tvCabe: !!melhor.letra }, location.origin);
   }
 
   function mostra() {
-    var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : le("som") ? htmlConteudo() : htmlSom();
-    if (h !== ultimoHtml) {
-      ultimoHtml = h;
+    var teste = !previa && dados && dados.estado === "conectada" && !le("som");
+    var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : teste ? htmlSom() : htmlConteudo();
+    // Mudança só nos blocos não aparece em h: o envio entra na comparação.
+    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio : "");
+    if (chaveTela !== ultimoHtml) {
+      ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";
+      if (!teste) ajusta();
       var b = tela.querySelector("button"); // controle remoto: já chega no botão
       if (b) b.focus();
     }
@@ -95,8 +147,13 @@
       guarda("chave", r.chave);
       guarda("som", ""); som = "NAO_ATIVADO"; passo = "testar";
       venceEm = Date.now() + r.restam * 1000;
+    } else if (r.conteudo.envio && !r.conteudo.blocos) {
+      r.conteudo = dados.conteudo; // nada mudou: o servidor não repete os blocos
     }
     dados = r;
+    // Para ligar sem internet já com o último conteúdo (CON-14).
+    var texto = r.estado === "conectada" ? JSON.stringify(r) : "";
+    if (texto !== le("ultimo")) guarda("ultimo", texto);
   }
   function sinal() {
     if (som === "FUNCIONANDO" && !audioLiberado()) som = "NAO_ATIVADO";
@@ -117,12 +174,33 @@
       acaba(ok);
     };
     x.onerror = x.ontimeout = x.onabort = function () { acaba(false); };
-    x.send(JSON.stringify({ chave: le("chave"), som: som }));
+    var tem = dados && dados.conteudo && dados.conteudo.envio;
+    x.send(JSON.stringify({ chave: le("chave"), som: som, tem: tem || "" }));
   }
 
+  // Prévia ao vivo: "Tela cheia" na lista de TVs.
+  function acompanha() {
+    var x = new XMLHttpRequest();
+    x.open("GET", location.pathname + location.search + "&json=1", true);
+    x.timeout = 8000;
+    x.onload = function () { if (x.status === 200) try { dados = JSON.parse(x.responseText); mostra(); } catch (e) { /* tenta na próxima */ } };
+    x.onloadend = function () { setTimeout(acompanha, 2000); };
+    x.send();
+  }
+
+  window.addEventListener("resize", ajusta);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
+  window.tvPronta = true;
+  if (previa) {
+    dados = previa.dados;
+    mostra();
+    if (previa.viva) setTimeout(acompanha, 2000);
+    return;
+  }
   window.addEventListener("online", mostra);
   window.addEventListener("offline", mostra);
-  window.tvPronta = true;
+  try { dados = JSON.parse(le("ultimo")); } catch (e) { dados = null; }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sistema/tv-guarda.js", { scope: "/sistema/tv" })["catch"](function () { /* sem ele, só não abre sem internet */ });
   mostra();
   sinal();
 })();

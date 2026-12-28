@@ -1,0 +1,25 @@
+import { notFound, redirect } from "next/navigation";
+import { exigirConta } from "../../../../../../lib/servidor/sessao.js";
+import { obterBanco } from "../../../../../../lib/servidor/banco.js";
+import { lerTreino } from "../../../../../../lib/servidor/treinos.js";
+import { listarTVs } from "../../../../../../lib/servidor/tvs.js";
+import { limparBlocos, problema } from "../../../../../../lib/treino.js";
+import Atualiza from "../../../../atualiza";
+import Revisar from "./revisar";
+
+export default async function RevisarTreino({ params }) {
+  const conta = await exigirConta();
+  const banco = obterBanco();
+  const t = await lerTreino(banco, conta, (await params).id);
+  if (!t) notFound();
+  if (t.arquivadoEm || problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}`);
+  const tvs = (await listarTVs(banco, conta)).map((v) => ({
+    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: v.treinoId === t.id,
+  }));
+  return (
+    <>
+      <Atualiza segundos={5} />
+      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} gestao={conta.papel === "GESTAO"} />
+    </>
+  );
+}

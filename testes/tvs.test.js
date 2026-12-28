@@ -42,7 +42,7 @@ test("CON-03, CON-05 e CON-06 a gestão conecta e a TV continua conectada", asyn
   const chave = await tvPronta("  Sala   1 ");
   for (const m of [0, 60 * 24 * 90]) {
     const s = await sinal(banco, { chave }, { agora: em(m) });
-    assert.deepEqual(s, { estado: "conectada", nome: "Sala 1", academia: "Academia Um", som: "NAO_ATIVADO" });
+    assert.deepEqual(s, { estado: "conectada", nome: "Sala 1", academia: "Academia Um", som: "NAO_ATIVADO", conteudo: { tipo: "academia" } });
   }
 });
 
@@ -104,7 +104,7 @@ test("CON-12 e CON-13 professor vê a lista, e 60 segundos sem sinal é sem cone
   const lista = async (min) => (await listarTVs(banco, prof, { agora: em(min) }))[0];
   assert.equal((await lista(1.9)).conectada, true);
   assert.equal((await lista(2)).conectada, false);
-  assert.deepEqual(Object.keys(await lista(1)).sort(), ["conectada", "id", "nome", "som"]);
+  assert.deepEqual(Object.keys(await lista(1)).sort(), ["conectada", "conteudo", "envioId", "id", "manual", "motivo", "nome", "som", "treinoId"]);
 });
 
 test("CON-17 renomear aparece na TV; desconectar volta ao código com outra chave", async () => {
@@ -132,4 +132,5 @@ test("GER-07 TV de outra academia não aparece nem muda", async () => {
 
 test("CON-18 o código da tela da TV roda em navegador antigo (ES5)", () => {
   parse(readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), { ecmaVersion: 5 });
+  parse(readFileSync(new URL("../public/sistema/tv-guarda.js", import.meta.url), "utf8"), { ecmaVersion: 5 });
 });

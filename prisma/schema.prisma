@@ -21,6 +21,7 @@ enum Situacao {
 model Academia {
   id        String     @id @default(uuid())
   nome      String
+  fuso      String     @default("America/Sao_Paulo")
   criadaEm  DateTime   @default(now())
   contas    Conta[]
   cadastros Cadastro[]
@@ -41,6 +42,7 @@ model Conta {
   sessoes    Sessao[]
   novaSenhas NovaSenha[]
   treinos    Treino[]
+  envios     Envio[]
 
   @@index([academiaId, situacao])
 }
@@ -104,7 +106,13 @@ model TV {
   vistaEm    DateTime
   criadaEm   DateTime @default(now())
 
+  /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
+  manualAte      DateTime?
+  manualTreinoId String?
+  manualTreino   Treino?   @relation(fields: [manualTreinoId], references: [id], onDelete: SetNull)
+
   @@unique([academiaId, nome])
+  @@index([manualTreinoId])
 }
 
 /// TV que ainda mostra o código, sem academia.
@@ -132,5 +140,27 @@ model Treino {
   arquivadoEm DateTime?
   criadoEm    DateTime  @default(now())
 
+  /// A versão que as TVs mostram (ENV-01).
+  envioAtualId String? @unique
+  envioAtual   Envio?  @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
+  envios       Envio[] @relation("historico")
+  tvs          TV[]
+
   @@index([academiaId, arquivadoEm])
+}
+
+/// Uma versão enviada do treino. Nunca muda depois de criada.
+model Envio {
+  id         String   @id @default(uuid())
+  treinoId   String
+  treino     Treino   @relation("historico", fields: [treinoId], references: [id], onDelete: Cascade)
+  atualDe    Treino?  @relation("atual")
+  nome       String
+  modalidade String
+  blocos     Json
+  em         DateTime
+  porId      String
+  por        Conta    @relation(fields: [porId], references: [id], onDelete: Restrict)
+
+  @@index([treinoId, em])
 }

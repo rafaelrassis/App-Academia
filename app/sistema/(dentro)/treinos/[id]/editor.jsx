@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FORMATOS, LIMITE, novoBloco, novoExercicio, problema, resumoBloco } from "../../../../../lib/treino.js";
-import { arquivar } from "../acoes";
+import { useRouter } from "next/navigation";
+import { FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, problema, resumoBloco } from "../../../../../lib/treino.js";
+import { arquivar, desfazer, enviar } from "../acoes";
 import { useSalvamento } from "./salvamento";
 import e from "../../../sistema.module.css";
 
@@ -19,8 +20,12 @@ function Icone({ nome }) {
   );
 }
 
-export default function Editor({ inicial, contaId, mudouInicial, modalidades }) {
-  const { doc, mudar, status, mudou, escolher, tentarJa } = useSalvamento(inicial, contaId, mudouInicial);
+export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, modalidades }) {
+  const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
+  const router = useRouter();
+  const [indo, setIndo] = useState(false); // clicou em enviar ou revisar: espera salvar e segue
+  const [feito, setFeito] = useState(null); // último envio direto, para o Desfazer (ENV-13)
+  const [arq, acaoArquivar, arquivando] = useActionState(arquivar, null);
   const [aberto, setAberto] = useState(inicial.blocos.length === 1 ? inicial.blocos[0].id : null); // TRE-08
   const [aviso, setAviso] = useState(null);
   const [tirando, setTirando] = useState(null);
@@ -29,6 +34,34 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
   const dlgTirar = useRef(null);
   const dlgArquivar = useRef(null);
   const emConflito = status.tipo === "conflito";
+  const naTV = enviado && tvs.length > 0;
+  const antiga = naTV && !mesmoConteudo(doc, enviado); // ENV-10
+  const mudar = (fn) => { setFeito(null); mudarDoc(fn); };
+
+  // ENV-11, 12 e 14: direto só se a TV já mostra o treino e mudaram apenas textos.
+  async function seguir() {
+    if (!antiga || mudouEstrutura(doc.blocos, enviado.blocos)) return router.push(`/sistema/treinos/${inicial.id}/revisar`);
+    let r;
+    try { r = await enviar({ id: inicial.id, versao: versao(), tvs: [] }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
+    setIndo(false);
+    if (r.erro) setAviso({ texto: r.erro }); else setFeito(r);
+  }
+  async function voltarEnvio() {
+    const f = feito;
+    setFeito(null);
+    let r;
+    try { r = await desfazer({ id: inicial.id, envio: f.envio, anterior: f.anterior }); } catch { r = null; }
+    if (!r) { setFeito(f); setAviso({ texto: "Não deu para desfazer agora. Tente de novo." }); return; }
+    setAviso(r.erro ? { texto: r.erro } : { ok: true, texto: "A versão anterior voltou para a TV. O que você editou continua aqui." });
+  }
+  const espera = useRef(false);
+  useEffect(() => {
+    if (!indo) { espera.current = false; return; }
+    if (status.tipo === "salvando" || espera.current) return;
+    if (status.tipo !== "salvo") { setIndo(false); return; }
+    espera.current = true; // uma vez por clique
+    seguir();
+  });
 
   // Depois de mover, adicionar ou validar, o foco vai para o lugar certo.
   useEffect(() => {
@@ -63,7 +96,7 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
   // TRE-14 e TRE-15
   function revisar() {
     const p = problema(doc);
-    if (!p) return setAviso({ ok: true, texto: "Tudo certo com este treino. O envio para a TV ainda está em construção." });
+    if (!p) { setAviso(null); tentarJa(); setIndo(true); return; }
     const b = doc.blocos[p.bloco];
     if (b) setAberto(b.id);
     focar.current = [p.exercicio !== undefined ? `nome-${b.exercicios[p.exercicio].id}` : b ? (b.nome.trim() ? `novo-ex-${b.id}` : `nome-${b.id}`) : p.erro.includes("bloco") ? "novo-bloco" : "nome-treino"];
@@ -71,7 +104,7 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
   }
 
   const quem = emConflito && status.por.split(" ")[0];
-  const SITUACAO = { salvo: "Salvo automaticamente", salvando: "Salvando…", falha: "Não salvou. Vamos tentar de novo, e o texto está guardado neste aparelho.", erro: status.texto, conflito: "Outra versão deste treino foi salva. Escolha no alto da tela qual fica." };
+  const SITUACAO = { carregando: "Carregando…", salvo: "Salvo automaticamente", salvando: "Salvando…", falha: "Não salvou. Vamos tentar de novo, e o texto está guardado neste aparelho.", erro: status.texto, conflito: "Outra versão deste treino foi salva. Escolha no alto da tela qual fica." };
 
   return (
     <div className={e.editor}>
@@ -87,6 +120,7 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
           </div>
         </section>
       )}
+      <fieldset className={e.tudo} disabled={status.tipo === "carregando"}>
       <section className={`${e.cx} ${e.duplo}`}>
         <label className={e.campo}>Nome<input id="nome-treino" className={e.fld} maxLength={LIMITE.nome} autoComplete="off" value={doc.nome} onChange={(ev) => { const nome = ev.target.value; setAviso(null); mudar((d) => ({ ...d, nome })); }} /></label>
         <label className={e.campo}>Modalidade
@@ -143,14 +177,18 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
         <button type="button" id="novo-bloco" className={e.btn} disabled={doc.blocos.length >= LIMITE.blocos} onClick={novoBlocoNoFim}>Adicionar bloco</button>
         <button type="button" className={e.btn} onClick={() => dlgArquivar.current.showModal()}>Arquivar treino</button>
       </div>
+      </fieldset>
 
       <div className={e.barra}>
         <div className={e.quem}>
           {aviso && <p role="alert" className={aviso.ok ? undefined : e.erro}>{aviso.texto}</p>}
+          {feito && <p role="status">Enviado. {frase(feito.tvs, "já mostra", "já mostram")} a mudança.</p>}
+          {!aviso && antiga && <p>{frase(tvs, "ainda mostra", "ainda mostram")} o treino antigo.</p>}
           <p role="status" className={`${e.peq} ${["falha", "erro"].includes(status.tipo) ? e.erro : e.mut}`}>{SITUACAO[status.tipo]}{status.tipo === "salvo" && mudou ? `. ${mudou}` : ""}</p>
         </div>
         {status.tipo === "falha" && <button type="button" className={e.btn} onClick={tentarJa}>Tentar agora</button>}
-        <button type="button" className={e.pri} disabled={emConflito} onClick={revisar}>Revisar</button>
+        {feito?.anterior && <button type="button" className={e.btn} onClick={voltarEnvio}>Desfazer</button>}
+        <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : antiga ? "Enviar para a TV" : "Revisar"}</button>
       </div>
 
       <dialog ref={dlgTirar} className={e.dlg} aria-labelledby="tirar-t">
@@ -161,13 +199,14 @@ export default function Editor({ inicial, contaId, mudouInicial, modalidades }) 
         </form>
       </dialog>
       <dialog ref={dlgArquivar} className={e.dlg} aria-labelledby="arq-t">
-        <form action={arquivar}>
+        <form action={acaoArquivar}>
           <h2 id="arq-t">Arquivar este treino?</h2>
           <p className={e.mut}>Ele sai da lista e fica em Arquivados. Dá para recuperar quando quiser.</p>
           <input type="hidden" name="id" value={inicial.id} />
+          <p className={e.erro} role="alert">{arq?.erro}</p>
           <div className={e.lin}>
             <button type="button" className={e.btn} onClick={() => dlgArquivar.current.close()}>Cancelar</button>
-            <button className={e.pri} disabled={status.tipo !== "salvo"}>Arquivar</button>
+            <button className={e.pri} disabled={arquivando || status.tipo !== "salvo"}>Arquivar</button>
           </div>
         </form>
       </dialog>

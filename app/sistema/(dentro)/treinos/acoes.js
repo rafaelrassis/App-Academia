@@ -5,10 +5,11 @@ import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
+import * as envios from "../../../../lib/servidor/envios.js";
 import { quandoMudou } from "./quando";
 
 // Sem isto, voltar para a edição mostraria uma versão velha guardada no aparelho.
-const atualizar = () => revalidatePath("/sistema/treinos", "layout");
+const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); };
 
 export async function criar(_, form) {
   const ator = await exigirConta();
@@ -27,9 +28,22 @@ export async function salvar(dados) {
   return r.versao ? { ...r, mudou: quandoMudou(ator.nome, new Date()) } : r;
 }
 
-export async function arquivar(form) {
-  await treinos.arquivarTreino(obterBanco(), await exigirConta(), { id: form.get("id") });
+export async function enviar(dados) {
+  const r = await envios.enviarTreino(obterBanco(), await exigirConta(), dados);
   atualizar();
+  return r;
+}
+
+export async function desfazer(dados) {
+  const r = await envios.desfazerEnvio(obterBanco(), await exigirConta(), dados);
+  atualizar();
+  return r;
+}
+
+export async function arquivar(_, form) {
+  const r = await treinos.arquivarTreino(obterBanco(), await exigirConta(), { id: form.get("id") });
+  atualizar();
+  if (r.erro) return r;
   redirect("/sistema/treinos?aviso=arquivado");
 }
 
