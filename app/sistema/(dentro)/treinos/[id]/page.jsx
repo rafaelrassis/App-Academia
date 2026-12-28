@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import { exigirConta } from "../../../../../lib/servidor/sessao.js";
+import { obterBanco } from "../../../../../lib/servidor/banco.js";
+import { lerTreino, listarModalidades } from "../../../../../lib/servidor/treinos.js";
+import { limparBlocos } from "../../../../../lib/treino.js";
+import { quandoMudou } from "../quando";
+import { recuperar } from "../acoes";
+import Editor from "./editor";
+import e from "../../../sistema.module.css";
+
+export default async function EditarTreino({ params }) {
+  const conta = await exigirConta();
+  const banco = obterBanco();
+  const t = await lerTreino(banco, conta, (await params).id);
+  if (!t) notFound();
+  if (t.arquivadoEm) {
+    return (
+      <>
+        <div className={e.cab}><h1>{t.nome.trim() || "Sem nome"}</h1><p>Este treino está arquivado.</p></div>
+        <form action={recuperar}><input type="hidden" name="id" value={t.id} /><button className={e.pri}>Recuperar</button></form>
+      </>
+    );
+  }
+  return (
+    <Editor
+      key={t.id}
+      contaId={conta.id}
+      inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}
+      mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}
+      modalidades={await listarModalidades(banco, conta)}
+    />
+  );
+}

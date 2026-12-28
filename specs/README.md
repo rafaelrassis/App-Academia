@@ -14,7 +14,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | --- | --- | --- | --- |
 | 1 | [Acesso e papéis](01-acesso.md) | ACE | Em construção |
 | 2 | [Conexão da TV](02-conexao-da-tv.md) | CON | Em construção |
-| 3 | [Treinos](03-treinos.md) | TRE | Rascunho |
+| 3 | [Treinos](03-treinos.md) | TRE | Em construção |
 | 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Rascunho |
 | 5 | [Programação](05-programacao.md) | PRO | Rascunho |
 | 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Rascunho |

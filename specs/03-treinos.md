@@ -1,6 +1,6 @@
 # 3. Treinos
 
-**Status:** Rascunho
+**Status:** Em construção (aprovada em 28/12/2026)
 
 ## Objetivo
 
@@ -67,6 +67,7 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 
 ## Decisões
 
+- 28/12/2026, Rafael: spec aprovada.
 - 26/12/2026, Rafael: professor edita treino de outro, mostrando quem mudou (TRE-17).
 - 26/12/2026, Rafael: edição ao mesmo tempo avisa e pede para recarregar (TRE-18).
 - 26/12/2026, Rafael: treino que não usa mais é arquivado, nunca apagado (TRE-06).

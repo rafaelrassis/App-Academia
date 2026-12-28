@@ -25,6 +25,7 @@ model Academia {
   contas    Conta[]
   cadastros Cadastro[]
   tvs       TV[]
+  treinos   Treino[]
 }
 
 model Conta {
@@ -39,6 +40,7 @@ model Conta {
   criadaEm   DateTime    @default(now())
   sessoes    Sessao[]
   novaSenhas NovaSenha[]
+  treinos    Treino[]
 
   @@index([academiaId, situacao])
 }
@@ -112,4 +114,23 @@ model CodigoTV {
   expiraEm  DateTime
 
   @@index([expiraEm])
+}
+
+/// O texto em edição. `blocos` é o documento descrito em lib/treino.js.
+/// `versao` sobe a cada gravação: quem grava sobre uma versão velha recebe um aviso (TRE-18).
+model Treino {
+  id          String    @id @default(uuid())
+  academiaId  String
+  academia    Academia  @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  nome        String
+  modalidade  String
+  blocos      Json
+  versao      Int       @default(1)
+  mudadoEm    DateTime
+  mudadoPorId String
+  mudadoPor   Conta     @relation(fields: [mudadoPorId], references: [id], onDelete: Restrict)
+  arquivadoEm DateTime?
+  criadoEm    DateTime  @default(now())
+
+  @@index([academiaId, arquivadoEm])
 }
