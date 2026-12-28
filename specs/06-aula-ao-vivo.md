@@ -36,6 +36,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-12** "Um exercício": exercício atual em destaque, posição (2 de 4), prescrição, tempo e até 3 seguintes, ou o próximo bloco.
 - **AUL-13** Trocar o modo ou o exercício não para o cronômetro do bloco. Os dois cancelam o descanso.
 - **AUL-14** No último exercício do bloco, o botão de avançar vira "Próximo bloco".
+- **AUL-21** Treino [dividido em duas telas](04-envio-para-a-tv.md) não alterna durante a aula: a TV fica no bloco que está acontecendo. Quando a aula acaba, volta a alternar.
 
 ### Descanso
 
