@@ -32,6 +32,8 @@ npm test                        # PostgreSQL local, usuário e senha "academia" 
 
 Sem `RESEND_API_KEY`, os e-mails aparecem no terminal em desenvolvimento. Em produção, sem ela, nenhum e-mail sai.
 
+Na Vercel, a publicação em produção cria as tabelas sozinha. Se ainda não houver academia, cria também a primeira conta de gestão a partir de `ACADEMIA`, `GESTAO_NOME`, `GESTAO_EMAIL` e `GESTAO_SENHA` (apague a senha depois).
+
 ## Notas de implementação
 
 - **Cache offline**: `/tv` grava o conteúdo em `localStorage` e mostra um selo discreto quando `navigator.onLine` é falso. Na versão real isso vira um Service Worker com revalidação por ETag.

@@ -7,5 +7,6 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
   // Sem banco configurado, gerar o cliente e publicar o protótipo continuam funcionando.
-  datasource: { url: process.env.DATABASE_URL ?? "" },
+  // O Neon tem um endereço direto para migrações; o outro passa por um intermediário.
+  datasource: { url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "" },
 });
