@@ -5,10 +5,11 @@ import { listarTVs } from "../../../../lib/servidor/tvs.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { conteudoDe, lerGrade } from "../../../../lib/servidor/programacao.js";
 import { dataCurta, DIAS, doDia, faixa } from "../../../../lib/horario.js";
+import { juntar } from "../../../../lib/treino.js";
 import { soAds } from "../../../../lib/anuncio.js";
 import Uso from "../tvs/uso";
 import Atualiza from "../../atualiza";
-import { Acoes, CopiarTV, Horario, Padrao, Remover } from "./partes";
+import { Acoes, CopiarTV, Horario, Padrao, Remover, Tempo } from "./partes";
 import e from "../../sistema.module.css";
 
 const parte = (min) => `${(min / 1440) * 100}%`;
@@ -24,8 +25,9 @@ export default async function Programacao({ searchParams }) {
   if (!g) return <>{cab}<section className={`${e.cx} ${e.pilha}`}><p className={e.mut}>Para programar, conecte uma TV primeiro.</p><Link className={e.pri} style={{ justifySelf: "start" }} href="/sistema/tvs">Ir para TVs</Link></section></>;
 
   const treinos = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
-  const nome = (h) => { const t = treinos.find((x) => x.id === h.treinoId)?.nome; return t ? `${t}${h.propaganda ? ", com propaganda" : ""}` : h.propaganda ? "Propaganda" : "Tela da academia"; };
-  const padrao = conteudoDe({ propaganda: g.tv.padraoPropaganda, treinoId: g.tv.padraoTreinoId });
+  const nomeDe = (id) => treinos.find((x) => x.id === id)?.nome;
+  const nome = (h) => { const t = juntar([h.treinoId, ...h.mais].map(nomeDe).filter(Boolean)); return t ? `${t}${h.propaganda ? ", com propaganda" : ""}` : h.propaganda ? "Propaganda" : "Tela da academia"; };
+  const padrao = conteudoDe({ propaganda: g.tv.padraoPropaganda, treinoId: g.tv.padraoTreinoId, mais: g.tv.padraoMais });
   const dia = /^[0-6]$/.test(q.dia) ? Number(q.dia) : g.hoje.dia;
   const eHoje = dia === g.hoje.dia;
   const horarios = g.semana.filter((h) => h.dia === dia);
@@ -75,6 +77,13 @@ export default async function Programacao({ searchParams }) {
           <h2>Conteúdo padrão</h2>
           <Padrao key={`${tv.id}-${padrao}`} tv={tv.id} atual={padrao} treinos={treinos} semAds={tv.uso === "treino"} />
         </section>
+        {treinos.length > 1 && (
+          <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+            <h2>Treinos que revezam</h2>
+            <p className={`${e.mut} ${e.peq}`}>Vale nas TVs em que você marcar "Revezar com outros treinos".</p>
+            <Tempo inicial={conta.academia.rodizio} />
+          </section>
+        )}
         {tvs.length > 1 && g.semana.length > 0 && (
           <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
             <h2>Usar em outra TV</h2>

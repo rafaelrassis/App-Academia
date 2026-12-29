@@ -253,6 +253,15 @@
     }
     return h;
   }
+  // Treinos que revezam, pelo relógio, para as TVs trocarem juntas (PRO-20).
+  function vezDe(c) { return c.vezes ? Math.floor((Date.now() + ajuste) / (c.segundos * 1000)) % c.vezes.length : 0; }
+  var vez = 0;
+  function roda(c) {
+    if (!c || !c.vezes) return;
+    vez = vezDe(c);
+    c.nome = c.vezes[vez].nome; c.blocos = c.vezes[vez].blocos; c.duasTelas = c.vezes[vez].duasTelas;
+  }
+  setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
     return '<div class="treino"><div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
   }
@@ -292,7 +301,12 @@
     return melhor;
   }
   // Pelo relógio, para as TVs trocarem juntas. Na prévia é mais rápido.
-  function qualLado() { return Math.floor(Date.now() / (previa && !previa.viva ? 4000 : 20000)) % 2; }
+  function qualLado() {
+    var c = dados && dados.conteudo;
+    // No rodízio, cada tela do treino fica com metade da vez dele.
+    if (c && c.vezes) return Math.floor((Date.now() + ajuste) / (c.segundos * 500)) % 2;
+    return Math.floor(Date.now() / (previa && !previa.viva ? 4000 : 20000)) % 2;
+  }
   var lado = 0;
   function ajusta() {
     var cabe = document.getElementById("cabe");
@@ -306,7 +320,7 @@
     alvo.className = medidas[n].classe;
     alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila);
     alvo.style.fontSize = (letra || 1) + "vw"; // a mesma nas duas telas
-    document.getElementById("qual").innerHTML = partes.length > 1 ? n + 1 + " de 2" : "";
+    document.getElementById("qual").innerHTML = (dados.conteudo.vezes ? "Treino " + (vez + 1) + " de " + dados.conteudo.vezes.length : "") + (partes.length > 1 ? (dados.conteudo.vezes ? ", tela " : "") + (n + 1) + " de 2" : "");
     if (previa && window.parent !== window) window.parent.postMessage({ tvLetra: letra }, location.origin);
   }
   setInterval(function () {
@@ -315,10 +329,11 @@
 
   function mostra() {
     pinta();
+    roda(dados && dados.conteudo);
     var teste = !previa && dados && dados.estado === "conectada" && !le("som");
     var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : teste ? htmlSom() : htmlConteudo();
     // Mudança só nos blocos não aparece em h: o envio entra na comparação.
-    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio : "") + cara().arranjo + cara().titulo;
+    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio + (dados.conteudo.vezes ? "/" + vez : "") : "") + cara().arranjo + cara().titulo;
     if (chaveTela !== ultimoHtml) {
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";

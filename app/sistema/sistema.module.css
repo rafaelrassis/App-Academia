@@ -274,3 +274,9 @@ button.passo { cursor: pointer; }
 .livre { background: none; border: 1px dashed var(--line); color: var(--mut); }
 .logo { display: grid; place-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #08090b; }
 .logo img { max-width: 100%; height: 90px; object-fit: contain; }
+.revezar { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+.revezar summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.revezar summary::after { content: "+"; margin-left: auto; font-size: 20px; color: var(--mut); }
+.revezar[open] summary::after { content: "−"; }
+.revezar[open] { padding-bottom: 14px; }
+.revezar .opcoes { max-height: 260px; overflow: auto; margin-top: 10px; }

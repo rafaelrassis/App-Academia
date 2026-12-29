@@ -5,9 +5,10 @@ import { after } from "next/server";
 import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
+import { mudarRodizio } from "../../../../lib/servidor/casa.js";
 import * as prog from "../../../../lib/servidor/programacao.js";
 
-const ACOES = { mudar: prog.mudarHorario, adicionar: prog.adicionarHorario, remover: prog.removerHorario, copiar: prog.copiarDia, copiarTV: prog.copiarParaTV, padrao: prog.mudarPadrao };
+const ACOES = { mudar: prog.mudarHorario, adicionar: prog.adicionarHorario, remover: prog.removerHorario, rodizio: (banco, ator, { segundos }) => mudarRodizio(banco, ator, segundos), copiar: prog.copiarDia, copiarTV: prog.copiarParaTV, padrao: prog.mudarPadrao };
 
 export async function mudar(acao, dados) {
   const ator = await exigirGestao(); // ACE-08

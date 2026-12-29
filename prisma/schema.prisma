@@ -41,6 +41,8 @@ model Academia {
   recadoPor     String       @default("")
   /// Segundos de treino entre um anúncio e outro (ADS-13).
   treinoNaTela  Int          @default(40)
+  /// Segundos de cada treino quando vários revezam (PRO-21).
+  rodizio       Int          @default(30)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
@@ -163,11 +165,14 @@ model TV {
   manualAte        DateTime?
   manualTreinoId   String?
   manualPropaganda Boolean   @default(false)
+  /// Outros treinos que revezam com o primeiro (PRO-20).
+  manualMais       String[]  @default([])
   manualTreino     Treino?   @relation("manual", fields: [manualTreinoId], references: [id], onDelete: SetNull)
 
   /// Fora dos horários (PRO-10). Vazio é a Tela da academia.
   padraoTreinoId   String?
   padraoPropaganda Boolean   @default(false)
+  padraoMais       String[]  @default([])
   padraoTreino     Treino?   @relation("padrao", fields: [padraoTreinoId], references: [id], onDelete: SetNull)
   horarios         Horario[]
 
@@ -224,6 +229,7 @@ model Horario {
   treino     Treino? @relation(fields: [treinoId], references: [id], onDelete: SetNull)
   /// Mostra os anúncios. Sem treino e sem isto, é a Tela da academia.
   propaganda Boolean @default(false)
+  mais       String[] @default([])
 
   @@index([tvId, dia])
   @@index([tvId, data])

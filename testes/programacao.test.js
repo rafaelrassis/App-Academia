@@ -4,6 +4,7 @@ import { banco, migrar, comGestao, MIN } from "./apoio.js";
 import { ehData, minutos, noFuso } from "../lib/horario.js";
 import { criarTreino, salvarTreino, lerTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { enviarTreino, ondeEsta, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
+import { mudarRodizio } from "../lib/servidor/casa.js";
 import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
 import { adicionarHorario, agendarTreino, copiarDia, copiarParaTV, hojeNasTVs, lerGrade, mudarHorario, mudarPadrao, removerHorario } from "../lib/servidor/programacao.js";
 
@@ -236,4 +237,43 @@ test("PRO-19 copia a semana para outra TV, e as datas de lá ficam", async () =>
   assert.deepEqual([datas.length, t.padraoTreinoId, t.padraoPropaganda], [1, B, true]);
   assert.equal(await na(as(7), tv2), "A");
   assert.equal((await lerGrade(banco, g, tv.id, { agora: T0 })).semana.length, 2, "a de origem não muda");
+});
+
+test("PRO-20 e 21: treinos que revezam, em troca, horário, padrão e envio", async () => {
+  const C = await treino("C");
+  const troca = (v) => trocarConteudo(banco, prof, { tv: tv.id, treino: v }, { agora: T0 });
+  const tela = async (agora = T0, tem) => (await sinal(banco, { chave: tv.chave, tem }, { agora })).conteudo;
+  assert.match((await troca(`${A}+${C}`)).erro, /já enviados/);
+  assert.ok((await enviarTreino(banco, prof, { id: C, versao: 2, tvs: [tv.id], mais: [A, B, C, A] }, { agora: T0 })).ok);
+  let c = await tela();
+  assert.deepEqual([c.nome, c.segundos, c.vezes.map((t) => t.nome), c.duasTelas], ["C", 30, ["C", "A", "B"], false]);
+  assert.deepEqual(await tela(T0, c.envio), { tipo: "treino", envio: c.envio }, "não repete");
+  const [l] = await listarTVs(banco, g, { agora: T0 });
+  assert.deepEqual([l.conteudo, l.treinoIds], ["C, A e B", [C, A, B]]);
+  assert.ok((await ondeEsta(banco, g, { agora: T0 })).get(B));
+  // Enviar de novo um dos que revezam atualiza só ele.
+  const t = await lerTreino(banco, g, B);
+  await salvarTreino(banco, g, { ...t, nome: "B2" }, { agora: T0 });
+  assert.ok((await enviarTreino(banco, prof, { id: B, versao: 3, tvs: [] }, { agora: T0 })).ok);
+  const novo = await tela(T0, c.envio);
+  assert.deepEqual(novo.vezes.map((x) => x.nome), ["C", "A", "B2"]);
+  assert.match((await mudarRodizio(banco, g, "5")).erro, /10 a 600/);
+  assert.match((await mudarRodizio(banco, prof, "60")).erro, /gestão/);
+  assert.ok((await mudarRodizio(banco, g, "60")).ok);
+  c = await tela(T0, novo.envio);
+  assert.equal(c.segundos, 60);
+  assert.match((await arquivarTreino(banco, g, { id: B }, { agora: T0 })).erro, /está na TV/);
+  await voltarProgramacao(banco, g, { tv: tv.id });
+
+  await poe(0, "07:00", "08:00", `${A}+${B}`);
+  assert.equal((await tela(as(7))).vezes.length, 2);
+  assert.match((await arquivarTreino(banco, g, { id: B }, { agora: T0 })).erro, /programação/);
+  assert.equal((await hojeNasTVs(banco, g, { agora: T0 }))[0].nome, "A e B2");
+  assert.ok((await copiarParaTV(banco, g, { tv: tv.id, para: tv2.id })).ok);
+  assert.deepEqual((await lerGrade(banco, g, tv2.id, { agora: T0 })).semana[0].mais, [B]);
+  assert.ok((await mudarPadrao(banco, g, { tv: tv.id, treino: `${B}+${C}` })).ok);
+  assert.deepEqual((await tela(as(12))).vezes.map((x) => x.nome), ["B2", "C"]);
+  await banco.treino.update({ where: { id: C }, data: { arquivadoEm: T0 } });
+  assert.equal((await tela(as(12))).vezes, undefined, "o que saiu some do rodízio");
+  assert.match((await troca(Array(7).fill(0).map((_, i) => `x${i}`).join("+"))).erro ?? "", /./);
 });

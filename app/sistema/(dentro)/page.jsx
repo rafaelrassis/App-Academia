@@ -40,7 +40,7 @@ export default async function Inicio({ searchParams }) {
   const prox = !aula && hoje[0];
   // INI-01: a TV da aula, o treino que vem a seguir ou o que a primeira TV mostra.
   const seu = !aula && !prox && doDia[0];
-  const restoDoDia = doDia.filter((t) => t.id !== seu?.id && !hoje.some((h) => h.treinoId === t.id));
+  const restoDoDia = doDia.filter((t) => t.id !== seu?.id && !hoje.some((h) => h.treinoId === t.id || h.mais.includes(t.id)));
   const naAula = aula && tvs.find((t) => t.aula === aula.id);
   const vitrine = tvs.find((t) => !soAds(t)) ?? tvs[0];
   const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${vitrine.id}&v=${vitrine.envioId ?? ""}` : null;

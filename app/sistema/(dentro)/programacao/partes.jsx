@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { texto } from "../../../../lib/horario.js";
+import { RODIZIO } from "../../../../lib/anuncio.js";
+import { textoStatus, useAutoSalvar } from "../autosalvar";
 import Escolha from "../escolha";
 import { mudar } from "./acoes";
 import e from "../../sistema.module.css";
@@ -67,6 +69,18 @@ export function Acoes({ tv, dia, nomeDia, copiavel }) {
           </div>
         </div>
       </dialog>
+    </>
+  );
+}
+
+const salvarTempo = (v) => mudar("rodizio", v);
+// PRO-21
+export function Tempo({ inicial }) {
+  const { valor, mudar: por, status } = useAutoSalvar({ segundos: String(inicial) }, salvarTempo);
+  return (
+    <>
+      <label className={e.campo}>Segundos de cada treino<input className={e.fld} type="number" inputMode="numeric" min={RODIZIO.min} max={RODIZIO.max} value={valor.segundos} onChange={(ev) => por({ segundos: ev.target.value }, 1000)} /></label>
+      <p role="status" className={status.tipo === "erro" ? e.erro : `${e.mut} ${e.peq}`}>{textoStatus(status)}</p>
     </>
   );
 }

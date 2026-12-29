@@ -32,7 +32,7 @@ export default async function NovaAula({ searchParams }) {
         key={t.id} treino={t.id} versao={t.versao} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")}
         tvs={await tvsParaAula(banco, conta, lista, t.id)}
         enviar={mudou ? (t.envioAtual ? "mudancas" : "primeiro") : null}
-        mostram={mudou ? lista.filter((v) => !v.aula && v.treinoId === t.id).map((v) => v.nome) : []}
+        mostram={mudou ? lista.filter((v) => !v.aula && v.treinoIds.includes(t.id)).map((v) => v.nome) : []}
         blocos={blocos.map((b) => ({ id: b.id, nome: b.nome, resumo: resumoBloco(b) }))}
       />
     </>

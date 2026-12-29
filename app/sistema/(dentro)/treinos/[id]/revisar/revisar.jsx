@@ -8,7 +8,7 @@ import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
 import { agendar, enviar } from "../../acoes";
 import Separe from "./separe";
-import { Alternar } from "../../../escolha";
+import { Alternar, Revezar } from "../../../escolha";
 import Passos from "../../../passos";
 import Quadro from "../../../../quadro";
 import e from "../../../../sistema.module.css";
@@ -21,9 +21,10 @@ const PEQUENA = 1.5; // % da largura da tela; abaixo disso é difícil ler de lo
 const prazo = (tvs) => (new Set(tvs.map((t) => t.ate)).size === 1 ? tvs[0].ate : "até a próxima troca da programação");
 
 // ENV-04 a 09, 12, 14 e 19
-export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem, divididoInicial, mudou, hoje, gestao, endereco }) {
+export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercicios, tem, divididoInicial, mudou, hoje, gestao, endereco }) {
   const [marcadas, setMarcadas] = useState(() => {
     const mostram = tvs.filter((t) => t.mostra);
+    if (mostram.some((t) => t.reveza)) return []; // já está no rodízio: enviar só atualiza (PRO-20)
     const ligadas = tvs.filter((t) => t.conectada && !t.aula && !soAds(t));
     return (mostram.length ? mostram : ligadas.length === 1 ? ligadas : []).map((t) => t.id); // ENV-05
   });
@@ -34,6 +35,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
   const [letra, setLetra] = useState(null); // 0 quando nem tudo cabe
   const [dividido, setDividido] = useState(divididoInicial);
   const [ads, setAds] = useState(() => tvs.some((t) => t.mostra && t.comAds)); // ADS-13
+  const [mais, setMais] = useState([]); // PRO-20
   const [depois, setDepois] = useState(false); // ENV-08
   const [hora, setHora] = useState(() => {
     const ini = Math.min((Math.floor(hoje.min / 60) + 1) * 60, 23 * 60);
@@ -70,7 +72,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
     setEnviando(true);
     setErro("");
     let r;
-    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido, ads };
+    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido, ads, mais };
     try { r = await (depois ? agendar({ ...dados, ...hora }) : enviar(dados)); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
     setEnviando(false);
     if (r.erro) setErro(r.erro); else setFeito({ ...r, prazo: escolhidas.length ? ` ${prazo(escolhidas)}` : "" });
@@ -166,6 +168,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
               <label className={e.campo}>Fim<input type="time" className={e.fld} value={hora.fim} onChange={muda("fim")} /></label>
             </div>
           )}
+          {escolhidas.length > 0 && <Revezar treinos={outros} mais={mais} mudar={(l) => { setErro(""); setMais(l); }} />}
           {escolhidas.length > 0 && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
           {tvs.length > 0 && !(depois && pode) && (
             <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua na mesma programação."}</p>
