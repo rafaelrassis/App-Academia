@@ -182,3 +182,15 @@ button.passo { cursor: pointer; }
 .marcar { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .marcar input { width: 20px; height: 20px; accent-color: var(--acc); }
 .horas2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; width: min(100%, 300px); }
+.cadeado { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: #ffc24b; }
+.cadeado svg { width: 16px; height: 16px; }
+.travou, .travou:hover { color: #ffc24b; }
+.trava { width: min(100%, 320px); }
+.era { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; color: #ffc24b; }
+.preso { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); align-items: center; padding-top: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.preso > :first-child { grid-column: auto; }
+.salvos { display: grid; gap: 8px; max-height: 50dvh; overflow-y: auto; }
+.salvo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 48px; }
+.salvo .op { flex: 1; min-width: 0; }
+.salvo .trava { flex-basis: 100%; padding: 4px 2px 8px; }
+.preso > b { text-align: right; }

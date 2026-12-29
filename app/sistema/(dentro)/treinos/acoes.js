@@ -9,7 +9,8 @@ import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
 import { agendarTreino } from "../../../../lib/servidor/programacao.js";
-import { quandoMudou } from "./quando";
+import * as blocos from "../../../../lib/servidor/blocos.js";
+import { quando, quandoMudou } from "./quando";
 
 // Sem isto, voltar para a edição mostraria uma versão velha guardada no aparelho.
 const atualizar = () => { revalidatePath("/sistema/aulas", "layout"); revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema/programacao"); revalidatePath("/sistema"); };
@@ -76,4 +77,27 @@ export async function recuperar(form) {
   const r = await treinos.recuperarTreino(obterBanco(), await exigirConta(), { id });
   atualizar();
   redirect(r.ok ? `/sistema/treinos/${id}` : "/sistema/treinos/arquivados");
+}
+
+// Blocos salvos (spec 8)
+export async function blocosSalvos() {
+  const l = await blocos.listarBlocos(obterBanco(), await exigirConta());
+  return l.map(({ por, salvoEm, mudou, ...b }) => ({ ...b, quem: `Salvo por ${por} ${quando(salvoEm)}${mudou ? `. ${quandoMudou(mudou.por, mudou.em)}` : ""}` })); // BLO-17
+}
+
+export async function salvarBloco(dados) {
+  return blocos.salvarBloco(obterBanco(), await exigirConta(), dados);
+}
+
+export async function travarSalvo(dados) {
+  const r = await blocos.travarBloco(obterBanco(), await exigirGestao(), dados);
+  return r.ok ? { ok: true, quem: (await blocosSalvos()).find((b) => b.id === dados.id)?.quem } : r;
+}
+
+export async function removerSalvo(dados) {
+  return blocos.removerBloco(obterBanco(), await exigirConta(), dados);
+}
+
+export async function restaurarSalvo(dados) {
+  return blocos.restaurarBloco(obterBanco(), await exigirConta(), dados);
 }

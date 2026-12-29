@@ -36,6 +36,7 @@ export default async function EditarTreino({ params, searchParams }) {
       )}
       key={t.id}
       contaId={conta.id}
+      gestao={conta.papel === "GESTAO"}
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}
       mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}
       enviado={t.envioAtual && { nome: t.envioAtual.nome, modalidade: t.envioAtual.modalidade, blocos: limparBlocos(t.envioAtual.blocos) }}

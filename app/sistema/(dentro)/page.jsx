@@ -11,7 +11,7 @@ import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
 import { aberta, faixa, noFuso } from "../../../lib/horario.js";
-import { estadoTreino } from "../../../lib/treino.js";
+import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
 import e from "../sistema.module.css";
 
@@ -28,15 +28,17 @@ export default async function Inicio({ searchParams }) {
   // INI-01 e 09
   const [aula, ...outras] = aulas;
   const prox = !aula && hoje[0];
-  const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id }));
+  const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
     .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
+    // INI-04
+    ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
     // TV desligada com a academia fechada é o normal.
     ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
-    ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV"),
+    ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV", (t) => !t.conferir),
     ...deTreino("Rascunho", "Rascunho seu, ainda não enviado", (t) => t.meu),
   ];
   const agora = new Date();

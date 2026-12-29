@@ -3,36 +3,37 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, problema, resumoBloco } from "../../../../../lib/treino.js";
-import { arquivar, desfazer, enviar } from "../acoes";
+import { ajustar, completo, contarMudancas, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
+import { arquivar, desfazer, enviar, salvarBloco } from "../acoes";
+import Icone from "../icone";
+import Salvos from "./salvos";
+import { Cadeado, Era, EscolherTrava } from "./travas";
 import { useSalvamento } from "./salvamento";
 import e from "../../../sistema.module.css";
 
 const trocar = (l, n, d) => { const c = [...l]; c.splice(n + d, 0, ...c.splice(n, 1)); return c; };
 const mudarEm = (l, id, dados) => l.map((x) => (x.id === id ? { ...x, ...dados } : x));
 
-const DESENHO = { cima: "M6 15l6-6 6 6", baixo: "M6 9l6 6 6-6", tirar: "M6 6l12 12M18 6L6 18" };
-function Icone({ nome }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={DESENHO[nome]} />
-    </svg>
-  );
-}
-
-export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, modalidades, pdf, validar }) {
+export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, pdf, validar }) {
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
   const [indo, setIndo] = useState(false); // clicou em enviar ou revisar: espera salvar e segue
   const [feito, setFeito] = useState(null); // último envio direto, para o Desfazer (ENV-13)
   const [arq, acaoArquivar, arquivando] = useActionState(arquivar, null);
-  const [aberto, setAberto] = useState(inicial.blocos.length === 1 ? inicial.blocos[0].id : null); // TRE-08
+  const [aberto, setAberto] = useState(() => { // TRE-08; a gestão já cai na mudança para conferir (INI-04)
+    const b = (gestao && inicial.blocos.find((x) => contarMudancas([x]))) || (inicial.blocos.length === 1 && inicial.blocos[0]);
+    return b ? b.id : null;
+  });
   const [aviso, setAviso] = useState(null);
   const [tirando, setTirando] = useState(null);
   const [mod, setMod] = useState(null); // texto da modalidade enquanto a pessoa digita
   const focar = useRef(null);
   const dlgTirar = useRef(null);
   const dlgArquivar = useRef(null);
+  const [usando, setUsando] = useState(false); // lista de blocos salvos aberta
+  const [guardando, setGuardando] = useState(false);
+  const [troca, setTroca] = useState(null); // bloco salvo com o mesmo nome, à espera do sim
+  const dlgTroca = useRef(null);
   const emConflito = status.tipo === "conflito";
   const naTV = enviado && tvs.length > 0;
   const antiga = naTV && !mesmoConteudo(doc, enviado); // ENV-10
@@ -74,6 +75,31 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
   const mudarBlocos = (fn) => { setAviso(null); mudar((d) => ({ ...d, blocos: fn(d.blocos) })); };
   const mudarBloco = (id, dados) => mudarBlocos((bs) => mudarEm(bs, id, dados));
   const mudarExs = (id, fn) => mudarBlocos((bs) => bs.map((b) => (b.id === id ? { ...b, exercicios: fn(b.exercicios) } : b)));
+  const mudarEx = (b, x, fn) => { focar.current = [`presc-${x.id}`]; mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? fn(y) : y))); };
+  const voltarEra = (b, x) => mudarEx(b, x, (y) => ({ ...semMarca(y), prescricao: y.era }));
+
+  function usar(salvos) {
+    const novos = usarSalvos(doc.blocos, salvos);
+    mudarBlocos(() => novos);
+    setAberto(null);
+    focar.current = [`abre-${novos[novos.length - salvos.length].id}`];
+    setAviso({ ok: true, texto: salvos.length === 1 ? "Bloco adicionado no fim do treino." : `${salvos.length} blocos adicionados no fim do treino.` });
+  }
+  // BLO-02, 05 e 06
+  async function guardarBloco(b, substituir) {
+    if (!completo(b)) return setAviso({ texto: "Dê um nome ao bloco e a todos os exercícios antes de salvar o bloco." });
+    setAviso(null);
+    setGuardando(true);
+    let r;
+    try { r = await salvarBloco({ bloco: b, substituir }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
+    setGuardando(false);
+    if (r.existe) { setTroca({ ...r.existe, bloco: b }); dlgTroca.current.showModal(); return; }
+    setAviso(r.erro ? { texto: r.erro } : { ok: true, texto: r.trocou ? "Bloco salvo atualizado." : "Bloco salvo. Ele aparece em Usar bloco salvo, para toda a equipe." });
+  }
+  function mudarTrava(b, nivel) {
+    if (nivel && !completo(b)) return setAviso({ texto: "Dê um nome ao bloco e a todos os exercícios antes de travar." });
+    mudarBlocos((bs) => bs.map((x) => (x.id === b.id ? travar(x, nivel) : x)));
+  }
   const setas = (id, n, total, nome, mover) => [["cima", -1, "Subir"], ["baixo", 1, "Descer"]].map(([icone, d, verbo]) => (
     <button
       key={icone} type="button" id={`${icone}-${id}`} className={e.ico} aria-label={`${verbo} ${nome}`} disabled={d < 0 ? n === 0 : n === total - 1}
@@ -148,16 +174,33 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
       {doc.blocos.map((b, n) => {
         const nome = b.nome.trim() || `bloco ${n + 1}`;
         const ab = aberto === b.id;
+        const preso = !!b.trava && !gestao; // BLO-11: a trava nunca limita a gestão
+        const mudancas = contarMudancas([b]);
         return (
           <section key={b.id} className={e.bloco}>
             <div className={e.blocoTopo}>
               <button type="button" id={`abre-${b.id}`} className={e.abre} aria-expanded={ab} aria-controls={`corpo-${b.id}`} onClick={() => setAberto(ab ? null : b.id)}>
-                <b>{b.nome.trim() || "Bloco sem nome"}</b><span className={`${e.mut} ${e.peq}`}>{resumoBloco(b)}</span>
+                <b>{b.nome.trim() || "Bloco sem nome"}<Cadeado nivel={b.trava} /></b>
+                <span className={`${e.mut} ${e.peq}`}>{resumoBloco(b)}{mudancas > 0 && <span className={e.alerta}>, {gestao ? paraConferir(mudancas) : mudancas === 1 ? "1 mudança" : `${mudancas} mudanças`}</span>}</span>
               </button>
               {setas(b.id, n, doc.blocos.length, nome, mudarBlocos)}
-              <button type="button" className={e.ico} aria-label={`Remover ${nome}`} onClick={() => { setTirando({ id: b.id, nome }); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>
+              {(!preso || b.solto) && <button type="button" className={e.ico} aria-label={`Remover ${nome}`} onClick={() => { setTirando({ id: b.id, nome }); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>}
             </div>
-            {ab && (
+            {ab && preso && (
+              <div id={`corpo-${b.id}`} className={e.corpo}>
+                <p className={`${e.mut} ${e.peq}`}>Travado pela gestão. Você pode mudar {b.trava === "base" ? "a carga, as repetições e a ordem do bloco" : "só a ordem do bloco"}{b.solto ? ", ou remover do treino" : ""}.</p>
+                {b.exercicios.map((x) => (
+                  <div key={x.id} className={`${e.ex} ${e.preso}`} role="group" aria-label={x.nome}>
+                    <span>{x.nome}</span>
+                    {b.trava === "base"
+                      ? <input id={`presc-${x.id}`} className={e.fld} aria-label={`Séries, repetições e carga de ${x.nome}`} maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? ajustar(y, ev.target.value) : y)))} />
+                      : <b>{x.prescricao}</b>}
+                    <Era x={x} voltar={b.trava === "base" ? () => voltarEra(b, x) : null} />
+                  </div>
+                ))}
+              </div>
+            )}
+            {ab && !preso && (
               <div id={`corpo-${b.id}`} className={e.corpo}>
                 <div className={e.trio}>
                   <label className={e.campo}>Nome do bloco<input id={`nome-${b.id}`} className={e.fld} maxLength={LIMITE.bloco} autoComplete="off" value={b.nome} onChange={(ev) => mudarBloco(b.id, { nome: ev.target.value })} /></label>
@@ -169,17 +212,22 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
                     <input id={`nome-${x.id}`} className={e.fld} aria-label="Exercício" placeholder="Exercício" maxLength={LIMITE.exercicio} autoComplete="off" value={x.nome} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { nome: ev.target.value }))} />
-                    <input className={e.fld} aria-label="Séries, repetições e carga" placeholder="4 × 10 · 90s" maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { prescricao: ev.target.value }))} />
+                    <input id={`presc-${x.id}`} className={e.fld} aria-label="Séries, repetições e carga" placeholder="4 × 10 · 90s" maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? { ...semMarca(y), prescricao: ev.target.value } : y)))} />
                     <div className={e.setas}>
                       {setas(x.id, k, b.exercicios.length, x.nome || `exercício ${k + 1}`, (fn) => mudarExs(b.id, fn))}
                       <button type="button" className={e.ico} aria-label={`Remover ${x.nome || `exercício ${k + 1}`}`} onClick={() => { focar.current = [`novo-ex-${b.id}`]; mudarExs(b.id, (l) => l.filter((y) => y.id !== x.id)); }}><Icone nome="tirar" /></button>
                     </div>
+                    <Era x={x} gestao voltar={() => voltarEra(b, x)} aceitar={() => mudarEx(b, x, semMarca)} />
                   </div>
                 ))}
+                <div className={e.lin}>
                 <button
                   type="button" id={`novo-ex-${b.id}`} className={e.btn} disabled={b.exercicios.length >= LIMITE.exercicios}
                   onClick={() => { const x = novoExercicio(); focar.current = [`nome-${x.id}`]; mudarExs(b.id, (l) => [...l, x]); }}
                 >Adicionar exercício</button>
+                <button type="button" className={e.btn} disabled={guardando} onClick={() => guardarBloco(b)}>{guardando ? "Aguarde…" : "Salvar bloco"}</button>
+                </div>
+                {gestao && <EscolherTrava id={`trava-${b.id}`} nivel={b.trava} mudar={(v) => mudarTrava(b, v)} />}
               </div>
             )}
           </section>
@@ -187,6 +235,7 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
       })}
       <div className={e.lin}>
         <button type="button" id="novo-bloco" className={e.btn} disabled={doc.blocos.length >= LIMITE.blocos} onClick={novoBlocoNoFim}>Adicionar bloco</button>
+        <button type="button" className={e.btn} onClick={() => { setAviso(null); setUsando(true); }}>Usar bloco salvo</button>
         <button type="button" className={e.btn} onClick={() => dlgArquivar.current.showModal()}>Arquivar treino</button>
       </div>
       </fieldset>
@@ -195,6 +244,7 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
         <div className={e.quem}>
           {aviso && <p role="alert" className={aviso.ok ? undefined : e.erro}>{aviso.texto}</p>}
           {feito && <p role="status">Enviado. {frase(feito.tvs, "já mostra", "já mostram")} a mudança.</p>}
+          {status.travado && <p>A gestão travou parte deste treino, então ela ficou como estava.</p>}
           {!aviso && antiga && <p>{frase(tvs, "ainda mostra", "ainda mostram")} o treino antigo.</p>}
           <p role="status" className={`${e.peq} ${["falha", "erro"].includes(status.tipo) ? e.erro : e.mut}`}>{SITUACAO[status.tipo]}{status.tipo === "salvo" && mudou ? `. ${mudou}` : ""}</p>
         </div>
@@ -203,6 +253,14 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
         <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : "Enviar para a TV"}</button>
       </div>
 
+      {usando && <Salvos gestao={gestao} cabem={LIMITE.blocos - usarSalvos(doc.blocos, []).length} usar={usar} fechar={() => setUsando(false)} />}
+      <dialog ref={dlgTroca} className={e.dlg} aria-labelledby="troca-t">
+        <form method="dialog">
+          <h2 id="troca-t">Substituir o bloco salvo?</h2>
+          <p className={e.mut}>Já existe o bloco {troca?.nome}, salvo por {troca?.por}. Os treinos que usam esse bloco não mudam.</p>
+          <div className={e.lin}><button className={e.btn}>Cancelar</button><button type="button" className={e.pri} onClick={() => { dlgTroca.current.close(); guardarBloco(troca.bloco, troca.id); }}>Substituir</button></div>
+        </form>
+      </dialog>
       <dialog ref={dlgTirar} className={e.dlg} aria-labelledby="tirar-t">
         <form method="dialog">
           <h2 id="tirar-t">Remover {tirando?.nome}?</h2>

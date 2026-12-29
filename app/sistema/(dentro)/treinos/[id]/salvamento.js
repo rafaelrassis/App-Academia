@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { mesmoConteudo } from "../../../../../lib/treino.js";
+import { mesmoDocumento } from "../../../../../lib/treino.js";
 import { salvar } from "../acoes";
 
 const conteudo = ({ nome, modalidade, blocos }) => ({ nome, modalidade, blocos });
@@ -43,12 +43,13 @@ export function useSalvamento(inicial, contaId, mudouInicial) {
       return mostrar({ tipo: "conflito", ...r.conflito });
     }
     m.versao = r.versao;
-    if (m.vivo) setMudou(r.mudou);
-    m.sujo = !mesmoConteudo(m.doc, envio);
+    if (m.vivo && !r.blocos) setMudou(r.mudou);
+    m.sujo = !mesmoDocumento(m.doc, envio);
     if (m.doc.modalidade === envio.modalidade) aplicar({ ...m.doc, modalidade: r.modalidade });
+    if (!m.sujo && r.blocos) aplicar({ ...m.doc, blocos: r.blocos }); // a trava da gestão prevaleceu (BLO-08)
     if (m.sujo) { guardar(); if (m.vivo) agendar(300); else gravar(); return; }
     esquecer();
-    mostrar({ tipo: "salvo" });
+    mostrar({ tipo: "salvo", travado: !!r.blocos });
   }
 
   const mudar = useCallback((fn) => {
@@ -78,7 +79,7 @@ export function useSalvamento(inicial, contaId, mudouInicial) {
     setStatus({ tipo: "salvo" });
     try {
       const g = JSON.parse(localStorage.getItem(chave));
-      if (g && !mesmoConteudo(g.doc, m.doc)) { m.versao = g.versao; m.sujo = true; aplicar(g.doc); setStatus({ tipo: "salvando" }); agendar(0); } else if (g) esquecer();
+      if (g && !mesmoDocumento(g.doc, m.doc)) { m.versao = g.versao; m.sujo = true; aplicar(g.doc); setStatus({ tipo: "salvando" }); agendar(0); } else if (g) esquecer();
     } catch { esquecer(); }
     const saindo = (ev) => { if (m.sujo) ev.preventDefault(); };
     const voltou = () => gravar();
