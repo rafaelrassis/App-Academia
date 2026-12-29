@@ -7,10 +7,11 @@ import { chamarTVs } from "../../../lib/servidor/aviso.js";
 import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
+import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
-import { aberta, faixa, noFuso } from "../../../lib/horario.js";
+import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
 import Quadro from "../quadro";
@@ -25,14 +26,20 @@ export default async function Inicio({ searchParams }) {
   await chamarTVs(banco, conta);
   const gestao = conta.papel === "GESTAO";
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
+  // PDF-17
+  const dataDeHoje = noFuso(new Date(), casa.fuso).data;
+  const [doDia, proximo] = await Promise.all([treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
+  const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
   const [aula, ...outras] = aulas;
   const prox = !aula && hoje[0];
   // INI-01: a TV da aula, o treino que vem a seguir ou o que a primeira TV mostra.
+  const seu = !aula && !prox && doDia[0];
+  const restoDoDia = doDia.filter((t) => t.id !== seu?.id && !hoje.some((h) => h.treinoId === t.id));
   const naAula = aula && tvs.find((t) => t.aula === aula.id);
-  const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : !aula && tvs.length ? `tv=${tvs[0].id}&v=${tvs[0].envioId ?? ""}` : null;
-  const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
+  const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${tvs[0].id}&v=${tvs[0].envioId ?? ""}` : null;
+  const treinos = todos.filter((t) => !t.dias.length).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
     .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));
@@ -40,6 +47,7 @@ export default async function Inicio({ searchParams }) {
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     // INI-04
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
+    ...doDia.filter((t) => t.pdfResumo).map((t) => ({ chave: `p-${t.id}`, titulo: t.nome, texto: "Treino de hoje, lido do PDF. Confira antes da aula", href: `/sistema/treinos/${t.id}` })),
     // TV desligada com a academia fechada é o normal.
     ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
     // INI-12. "Sem som" foi escolha de alguém na TV: não avisa.
@@ -62,15 +70,17 @@ export default async function Inicio({ searchParams }) {
           <div>
             {aula ? <><span className={e.ok}>Em aula{aula.minha ? "" : `, com ${aula.por.split(" ")[0]}`}</span><h2>{aula.nome}</h2><p className={e.mut}>{aula.bloco}{aula.tvs.length ? `, ${juntar(aula.tvs)}` : ""}</p></>
               : prox ? <><span className={prox.agora ? e.ok : e.selo}>{prox.agora ? "Agora" : "Próxima"}, {faixa(prox)}</span><h2>{prox.nome}</h2><p className={e.mut}>{prox.tv}</p></>
+                : seu ? <><span className={e.selo}>Treino de hoje</span><h2>{seu.nome}</h2><p className={e.mut}>Já está pronto para a aula.</p></>
                 : <><h2>Nenhuma aula programada até o fim do dia</h2><p className={e.mut}>Escolha um treino para começar.</p></>}
           </div>
           <div className={e.lin} style={{ marginTop: 16 }}>
             {aula ? <Link className={e.pri} href={`/sistema/aulas/${aula.id}`}>Controlar a aula</Link>
               : prox ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${prox.treinoId}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${prox.treinoId}`}>Ver treino</Link></>
+                : seu ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${seu.id}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${seu.id}`}>Ver treino</Link></>
                 : <Link className={e.pri} href="/sistema/treinos">Escolher treino</Link>}
           </div>
           </div>
-          {previa && <Quadro src={previa} titulo={naAula || !prox ? `Agora na TV ${(naAula || tvs[0]).nome}` : `Prévia de ${prox.nome}`} />}
+          {previa && <Quadro src={previa} titulo={seu ? `Prévia de ${seu.nome}` : naAula || !prox ? `Agora na TV ${(naAula || tvs[0]).nome}` : `Prévia de ${prox.nome}`} />}
         </section>
         {hoje.length + outras.length > 0 && (
           <section className={e.cx}>
@@ -85,6 +95,28 @@ export default async function Inicio({ searchParams }) {
               <div key={`${h.tv}-${h.ini}`} className={e.linha}>
                 <div className={e.quem}><b>{h.nome}</b><span className={`${e.mut} ${e.peq}`}>{faixa(h)}, {h.tv}</span></div>
                 {h.agora && <span className={e.ok}>Agora</span>}
+              </div>
+            ))}
+          </section>
+        )}
+        {restoDoDia.length > 0 && (
+          <section className={e.cx}>
+            <h2>Treinos de hoje</h2>
+            {restoDoDia.map((t) => (
+              <div key={t.id} className={e.linha}>
+                <div className={e.quem}><b>{t.nome}</b></div>
+                <div className={e.lin}><Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Ver treino: ${t.nome}`}>Ver treino</Link><Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link></div>
+              </div>
+            ))}
+          </section>
+        )}
+        {proximo && (
+          <section className={e.cx}>
+            <h2>{amanha ? "Amanhã" : "Próximo treino"}, {dataCurta(proximo.data).toLowerCase()}</h2>
+            {proximo.treinos.map((t) => (
+              <div key={t.id} className={e.linha}>
+                <div className={e.quem}><b>{t.nome}</b>{t.pdfResumo && <span className={`${e.mut} ${e.peq}`}>Lido do PDF, ainda não conferido</span>}</div>
+                <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Conferir: ${t.nome}`}>{t.pdfResumo ? "Conferir" : "Ver treino"}</Link>
               </div>
             ))}
           </section>
@@ -104,8 +136,8 @@ export default async function Inicio({ searchParams }) {
               </div>
             </div>
           ))}
-          {!treinos.length && <p className={e.mut}>Nenhum treino ainda. Crie o primeiro.</p>}
-          {treinos.length > 5 && <p style={{ marginTop: 8 }}><Link className={e.lk} href="/sistema/treinos">Ver todos os treinos</Link></p>}
+          {!treinos.length && <p className={e.mut}>{todos.length ? "Os treinos importados aparecem no dia deles e em Treinos." : "Nenhum treino ainda. Crie o primeiro."}</p>}
+          {(treinos.length > 5 || todos.length > treinos.length) && <p style={{ marginTop: 8 }}><Link className={e.lk} href="/sistema/treinos">Ver todos os treinos</Link></p>}
         </section>
         <section className={e.cx}>
           <h2>Precisa de atenção</h2>

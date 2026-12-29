@@ -2,19 +2,26 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { LIMITE } from "../../../../lib/treino.js";
-import { lerPdf } from "../../../../lib/pdf.js";
+import { useRouter } from "next/navigation";
+import { lerLinhas, lerMeses, lerPaginas } from "../../../../lib/pdf.js";
+import { passagem } from "./passagem";
 import { criar } from "./acoes";
 import e from "../../sistema.module.css";
 
-export default function Novo({ treinos, modalidades, abrir }) {
+export default function Novo({ treinos, modalidades, abrir, hoje }) {
   const tentativa = useRef(0); // fechar a janela cancela a leitura (PDF-10)
   const [r, enviar, enviando] = useActionState(async (antes, form) => {
     if (form.get("base") === "pdf") {
       const minha = tentativa.current;
       const parou = () => minha !== tentativa.current;
       const arquivo = form.get("arquivo");
-      const lido = await lerPdf(arquivo, parou);
+      const paginas = await lerPaginas(arquivo, parou, hoje);
       if (parou()) return null;
+      // PDF-11: vários dias no mesmo PDF. A pessoa decide.
+      const muitos = paginas.erro ? 0 : lerMeses(paginas.linhas, hoje).treinos?.length;
+      if (muitos > 1 && form.get("so") !== arquivo.name) { passagem.arquivo = arquivo; return { muitos, arquivo: arquivo.name }; }
+      form.delete("so");
+      const lido = paginas.erro ? paginas : lerLinhas(paginas.linhas);
       if (lido.erro) return lido;
       form.delete("arquivo"); // o arquivo não sai do aparelho (PDF-02)
       if (!form.get("nome").trim()) form.set("nome", lido.nome);
@@ -27,6 +34,7 @@ export default function Novo({ treinos, modalidades, abrir }) {
   const [nome, setNome] = useState("");
   const [mod, setMod] = useState("");
   const dlg = useRef(null);
+  const router = useRouter();
   // Sem `action`: o React limparia o formulário a cada erro, e a pessoa escolheria o arquivo de novo.
   const mandar = (ev) => { ev.preventDefault(); const form = new FormData(ev.currentTarget); startTransition(() => enviar(form)); };
   useEffect(() => { if (abrir && !dlg.current.open) dlg.current.showModal(); }, [abrir]);
@@ -57,9 +65,16 @@ export default function Novo({ treinos, modalidades, abrir }) {
           <label className={e.campo}>Modalidade<input className={e.fld} name="modalidade" list="novo-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
           <datalist id="novo-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>
           <p className={e.erro} role="alert">{r?.erro}</p>
+          {base === "pdf" && r?.muitos && (
+            <div className={e.pilha} style={{ gap: 12 }} role="status">
+              <input type="hidden" name="so" value={r.arquivo} />
+              <p>Este PDF tem {r.muitos} treinos. Quer um para cada dia?</p>
+              <button type="button" className={e.pri} onClick={() => router.push("/sistema/treinos/importar")}>Separar em {r.muitos} treinos</button>
+            </div>
+          )}
           <div className={e.lin}>
             <button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button>
-            <button className={e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? "Lendo o PDF…" : "Aguarde…") : "Criar treino"}</button>
+            <button className={base === "pdf" && r?.muitos ? e.btn : e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? "Lendo o PDF…" : "Aguarde…") : base === "pdf" && r?.muitos ? "Criar um treino só" : "Criar treino"}</button>
           </div>
         </form>
       </dialog>

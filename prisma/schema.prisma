@@ -41,6 +41,7 @@ model Academia {
   treinos       Treino[]
   aulas         Aula[]
   blocosSalvos  BlocoSalvo[]
+  importacoes   Importacao[]
 }
 
 model Conta {
@@ -60,6 +61,7 @@ model Conta {
   aulas         Aula[]
   salvos        BlocoSalvo[] @relation("salvou")
   salvosMudados BlocoSalvo[] @relation("mudou")
+  importacoes   Importacao[]
 
   @@index([academiaId, situacao])
 }
@@ -232,8 +234,39 @@ model Treino {
   tvsPadrao    TV[]      @relation("padrao")
   horarios     Horario[]
   aulas        Aula[]
+  /// Os dias em que este treino é o da academia (PDF-17).
+  dias         DiaDeTreino[]
+  importacaoId String?
+  importacao   Importacao?   @relation(fields: [importacaoId], references: [id], onDelete: SetNull)
 
+  @@index([importacaoId])
   @@index([academiaId, arquivadoEm])
+}
+
+/// "Neste dia, este treino" (PDF-17). Não depende de TV.
+model DiaDeTreino {
+  treinoId String
+  treino   Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD, no fuso da academia
+  data     String
+
+  @@id([treinoId, data])
+  @@index([data])
+}
+
+/// Um PDF com vários treinos, para poder desfazer de uma vez (PDF-19).
+model Importacao {
+  id         String    @id @default(uuid())
+  academiaId String
+  academia   Academia  @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  arquivo    String
+  porId      String
+  por        Conta     @relation(fields: [porId], references: [id], onDelete: Restrict)
+  em         DateTime
+  desfeitaEm DateTime?
+  treinos    Treino[]
+
+  @@index([academiaId, em])
 }
 
 /// Uma versão enviada do treino. Nunca muda depois de criada.

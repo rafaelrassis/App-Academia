@@ -16,16 +16,32 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-06** O treino nasce como Rascunho, com o aviso "Confira antes de enviar", quantos blocos e exercícios foram lidos e o texto original para comparar.
 - **PDF-07** "Já conferi" tira o aviso e apaga o texto original. O aviso não impede o envio.
 - **PDF-08** Cada erro tem mensagem própria: nenhum arquivo, não é PDF, com senha ou defeito, sem texto (foto ou escaneado), nenhum exercício encontrado.
-- **PDF-09** Limite de 10 MB e 20 páginas. **[novo]**
+- **PDF-09** Limite de 20 MB e 150 páginas. **[novo]**
 - **PDF-10** Cancelar durante a leitura não cria treino.
+
+### Vários dias de uma vez
+
+- **PDF-11** Um PDF com vários dias vira um treino para cada dia, até 200 por vez. Fica em Treinos, "Importar meses"; "Novo treino" também percebe e oferece separar. Tudo é mostrado antes, e nada é criado sem confirmar.
+- **PDF-12** O dia pode vir como data (04/01, 4 de janeiro), dia da semana (Segunda, SEG), semana (Semana 2, Semana de 04/01 a 10/01) ou nome em ordem (Treino A, Dia 1).
+- **PDF-13** Com data no PDF, ela vale. Sem o ano, vale o mais próximo. Dia sem exercício, como descanso, fica de fora e é contado no aviso.
+- **PDF-14** Só com dia da semana, a pessoa diz quando começa. Dá para repetir até uma data.
+- **PDF-15** Só com nomes em ordem, a pessoa diz quando começa e em que dias da semana treina. Com "Repetir até", a sequência gira: A, B, C, A...
+- **PDF-16** Tabela com um dia por coluna é lida coluna por coluna, com ou sem as semanas ao lado. Prescrição que caiu na linha de baixo volta para o exercício.
+- **PDF-17** Cada treino fica marcado no seu dia. No dia, ele é o destaque do Início, pronto para iniciar a aula, para professor e gestão. O Início mostra também o treino do próximo dia marcado, para conferir na véspera. Data que já passou não entra; dia que já tem treino vem desmarcado.
+- **PDF-18** A gestão pode, na mesma tela, programar as TVs e o horário: o treino do dia aparece sozinho. Horário que já existe naquela data fica como está, e o resultado avisa.
+- **PDF-19** Dá para desfazer uma importação inteira: os treinos vão para Arquivados e saem dos dias e das TVs. Professor só desfaz a que ele fez e que não está nas TVs.
 
 ## Critérios de aceite
 
 1. Dada a linha "Finalizador - AMRAP 10", então cria o bloco Finalizador, AMRAP, 10 min.
 2. Dada a linha "Agachamento com barra 4 x 8 90s", então cria o exercício "Agachamento com barra" com a prescrição "4 x 8 90s".
 3. Dado um PDF escaneado, então explica que não há texto e nenhum treino é criado.
+4. Dado um PDF com Treino A, B e C, começo em 04/01, segunda, quarta e sexta, e repetição até 31/03, então cria 3 treinos e marca 38 dias.
+5. Dado um treino importado para hoje, quando o professor abre o Início, então ele está em destaque com "Iniciar aula".
 
 ## Decisões
+
+- 29/12/2026, Rafael: a importação pode ser de meses; o sistema lê, cria os treinos, e quando o professor chega o do dia já está pronto. Os detalhes (PDF-12 a 19) são proposta do Claude.
 
 - 28/12/2026, Rafael: spec aprovada. PDF escaneado ou foto de quadro fica sem leitura por imagem por agora; Rafael vai mandar 5 PDFs de exemplo para medir quantos falham antes de reconsiderar.
 - 28/12/2026, Rafael: o aviso de conferência não impede o envio (já coberto por PDF-07).

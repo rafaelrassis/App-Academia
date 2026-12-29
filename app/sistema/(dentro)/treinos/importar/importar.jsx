@@ -1,0 +1,150 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { datar, LIMITE_MESES, segundaDe } from "../../../../../lib/meses.js";
+import { lerMeses, lerPaginas } from "../../../../../lib/pdf.js";
+import { dataCurta, DIAS, diaDaData } from "../../../../../lib/horario.js";
+import { LIMITE, resumoBloco } from "../../../../../lib/treino.js";
+import { importar } from "../acoes";
+import { passagem } from "../passagem";
+import e from "../../../sistema.module.css";
+
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const depois = (data, n) => new Date(Date.parse(`${data}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const proximaSegunda = (data) => (diaDaData(data) === 0 ? data : depois(segundaDe(data), 7));
+
+export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) {
+  const [lido, setLido] = useState(null);
+  const [lendo, setLendo] = useState(false);
+  const [erro, setErro] = useState("");
+  const [op, setOp] = useState({ inicio: "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
+  const [trocas, setTrocas] = useState({}); // data escolhida à mão, por posição
+  const [marcas, setMarcas] = useState({}); // marcado ou não à mão, por posição
+  const [mod, setMod] = useState("");
+  const [nasTVs, setNasTVs] = useState([]);
+  const [[ini, fim], setHoras] = useState(horario);
+  const [indo, setIndo] = useState(false);
+  const [feito, setFeito] = useState(null);
+  const vez = useRef(0);
+
+  const ler = async (arquivo) => {
+    if (!arquivo) return;
+    const minha = ++vez.current;
+    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setLendo(true);
+    const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje);
+    if (minha !== vez.current) return;
+    const r = p.erro ? p : lerMeses(p.linhas, hoje);
+    setLendo(false);
+    if (r.erro) return setErro(r.erro);
+    setOp((o) => ({ ...o, inicio: r.mes > hoje ? proximaSegunda(r.mes) : proximaSegunda(hoje), ate: "" }));
+    setLido({ ...r, arquivo: arquivo.name });
+  };
+  useEffect(() => { const a = passagem.arquivo; passagem.arquivo = null; if (a) ler(a); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const datas = lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
+  const linhas = (lido?.treinos ?? []).map((t, i) => {
+    const todas = trocas[i] ? [trocas[i]] : datas[i], vale = todas.filter((d) => d >= hoje);
+    const uma = vale.length === 1, base = uma ? t.titulo : [t.rotulo, t.titulo].filter(Boolean).join(" · ") || (t.dia !== null ? DIAS[t.dia] : "Treino");
+    const nome = uma ? (base ? `${base} · ${vale[0].slice(8)}/${vale[0].slice(5, 7)}` : dataCurta(vale[0])) : base;
+    const repetida = vale.find((d) => ocupados[d]);
+    return { ...t, i, vale, nome, repetida, passou: !vale.length && todas.length > 0, vai: vale.length > 0 && (marcas[i] ?? !repetida) };
+  });
+  const vao = linhas.filter((l) => l.vai), todasDatas = vao.flatMap((l) => l.vale).sort();
+
+  const mandar = async (ev) => {
+    ev.preventDefault();
+    setIndo(true); setErro("");
+    let r;
+    try {
+      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale })) });
+    } catch { r = { erro: "Sem resposta do servidor. Antes de tentar de novo, veja em Importações feitas se ela já entrou." }; }
+    setIndo(false);
+    if (r.erro) return setErro(r.erro);
+    setFeito({ ...r, de: todasDatas[0], ate: todasDatas.at(-1), nomes: tvs.filter((t) => nasTVs.includes(t.id)).map((t) => t.nome) }); setLido(null);
+    window.scrollTo(0, 0);
+  };
+
+  const campo = (k) => (ev) => { const v = ev.target.value; setTrocas({}); setMarcas({}); setOp((o) => ({ ...o, [k]: v })); };
+  return (
+    <>
+      {feito && (
+        <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }} role="status">
+          <h2>{feito.treinos === 1 ? "1 treino pronto" : `${feito.treinos} treinos prontos`}</h2>
+          <p>De {dataCurta(feito.de)} a {dataCurta(feito.ate)}. No dia, o treino aparece no Início{feito.nomes.length ? " e sozinho nas TVs" : ""}.</p>
+          {feito.ocupados.length > 0 && <p>Ficou o que já estava programado em: {feito.ocupados.map((o) => `${o.tv}, ${dataCurta(o.data)}`).join("; ")}.</p>}
+          <div className={e.lin}><Link className={e.pri} href="/sistema/treinos">Ver os treinos</Link></div>
+        </section>
+      )}
+      <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+        <label className={e.campo}>{lido || feito ? "Ler outro PDF" : "Arquivo PDF"}<input className={e.fld} style={{ padding: 10 }} type="file" accept="application/pdf,.pdf" onChange={(ev) => ler(ev.target.files[0])} /></label>
+        <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O PDF é lido só neste aparelho.</p>
+        {lendo && <p role="status">Lendo o PDF…</p>}
+        {!lido && <p className={e.erro} role="alert">{erro}</p>}
+      </section>
+      {lido && (
+        <form className={e.pilha} onSubmit={mandar}>
+          <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+            <h2>{plural(lido.treinos.length, "treino encontrado", "treinos encontrados")}</h2>
+            {lido.vazios > 0 && <p className={`${e.mut} ${e.peq}`}>{plural(lido.vazios, "dia sem exercício ficou", "dias sem exercício ficaram")} de fora.</p>}
+            {lido.tipo !== "datas" && (
+              <>
+                <p>O PDF não traz datas. Diga quando começa:</p>
+                <div className={e.duplo}>
+                  <label className={e.campo}>Começa em<input type="date" required className={e.fld} min={hoje} value={op.inicio} onChange={campo("inicio")} /></label>
+                  <label className={e.campo}>Repetir até (opcional)<input type="date" className={e.fld} min={op.inicio || hoje} value={op.ate} onChange={campo("ate")} /></label>
+                </div>
+                {lido.tipo === "ordem" && (
+                  <fieldset className={e.quando}>
+                    <legend>Dias de treino</legend>
+                    {DIAS.map((d, i) => <label key={d} className={e.op}><input type="checkbox" checked={op.treinaEm.includes(i)} onChange={(ev) => { setTrocas({}); setMarcas({}); setOp((o) => ({ ...o, treinaEm: ev.target.checked ? [...o.treinaEm, i] : o.treinaEm.filter((x) => x !== i) })); }} />{d}</label>)}
+                  </fieldset>
+                )}
+              </>
+            )}
+            <label className={e.campo}>Modalidade<input className={e.fld} list="imp-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
+            <datalist id="imp-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>
+          </section>
+          <section className={e.cx}>
+            <h2>Confira os treinos</h2>
+            {linhas.map((l) => (
+              <div key={l.i} className={e.linha}>
+                <label className={e.caixinha}><input type="checkbox" checked={l.vai} disabled={!l.vale.length} aria-label={`Importar ${l.nome}`} onChange={(ev) => setMarcas((m) => ({ ...m, [l.i]: ev.target.checked }))} /></label>
+                <div className={e.quem}>
+                  <b>{l.nome}</b>
+                  <span className={`${e.mut} ${e.peq}`}>{l.vale.length > 1 ? `${l.vale.length} dias, de ${dataCurta(l.vale[0])} a ${dataCurta(l.vale.at(-1))}` : l.vale.length ? dataCurta(l.vale[0]) : l.passou ? "Essa data já passou" : "Sem data"}</span>
+                  {l.repetida && <span className={`${e.alerta} ${e.peq}`}>{dataCurta(l.repetida)} já tem {ocupados[l.repetida]}</span>}
+                </div>
+                {l.vale.length < 2 && <input type="date" className={`${e.fld} ${e.data}`} min={hoje} aria-label={`Data de ${l.nome}`} value={l.vale[0] ?? ""} onChange={(ev) => { const v = ev.target.value; setTrocas((t) => ({ ...t, [l.i]: v })); }} />}
+                <details className={e.detalhe}>
+                  <summary>{plural(l.blocos.length, "bloco", "blocos")}, {plural(l.blocos.reduce((n, b) => n + b.exercicios.length, 0), "exercício", "exercícios")}</summary>
+                  {l.blocos.map((b) => <div key={b.id}><b>{b.nome}</b> <span className={`${e.mut} ${e.peq}`}>{resumoBloco(b)}</span><ul>{b.exercicios.map((x) => <li key={x.id}>{x.nome}{x.prescricao && x.prescricao !== x.nome ? `: ${x.prescricao}` : ""}</li>)}</ul></div>)}
+                </details>
+              </div>
+            ))}
+          </section>
+          {tvs.length > 0 && (
+            <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+              <h2>Mostrar sozinho nas TVs</h2>
+              <div className={e.opcoes}>{tvs.map((t) => <label key={t.id} className={e.op}><input type="checkbox" checked={nasTVs.includes(t.id)} onChange={(ev) => setNasTVs((l) => (ev.target.checked ? [...l, t.id] : l.filter((x) => x !== t.id)))} />{t.nome}</label>)}</div>
+              {nasTVs.length > 0 && (
+                <>
+                  <div className={e.duplo}>
+                    <label className={e.campo}>Das<input type="time" required className={e.fld} value={ini} onChange={(ev) => { const v = ev.target.value; setHoras(([, f]) => [v, f]); }} /></label>
+                    <label className={e.campo}>Às<input type="time" required className={e.fld} value={fim} onChange={(ev) => { const v = ev.target.value; setHoras(([i]) => [i, v]); }} /></label>
+                  </div>
+                  <p className={`${e.mut} ${e.peq}`}>Nesse período, o treino do dia vale no lugar da programação da semana, inclusive da Propaganda.</p>
+                </>
+              )}
+            </section>
+          )}
+          <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+            {vao.length > LIMITE_MESES.treinos && <p className={e.alerta}>Importe até {LIMITE_MESES.treinos} treinos por vez. Desmarque alguns.</p>}
+            <p className={e.erro} role="alert">{erro}</p>
+            <button className={e.pri} disabled={indo || !vao.length}>{indo ? "Criando…" : vao.length ? `Criar ${plural(vao.length, "treino", "treinos")}` : "Nenhum treino marcado"}</button>
+          </section>
+        </form>
+      )}
+    </>
+  );
+}

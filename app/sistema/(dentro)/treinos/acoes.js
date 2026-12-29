@@ -10,6 +10,7 @@ import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
 import { agendarTreino } from "../../../../lib/servidor/programacao.js";
 import { salvarFoto } from "../../../../lib/servidor/fotos.js";
+import * as meses from "../../../../lib/servidor/meses.js";
 import * as blocos from "../../../../lib/servidor/blocos.js";
 import { quando, quandoMudou } from "./quando";
 
@@ -109,3 +110,13 @@ export async function porImagem(dados) {
   if (r.ok) { revalidatePath("/sistema/exercicios"); revalidatePath("/sistema/treinos", "layout"); }
   return r;
 }
+
+// Importar meses (PDF-11 a 19)
+async function mudarMeses(fazer, dados) {
+  const ator = await exigirConta();
+  const r = await fazer(obterBanco(), ator, dados ?? {});
+  if (r.ok) { avisar(ator); atualizar(); }
+  return r;
+}
+export async function importar(dados) { return mudarMeses(meses.importarMeses, dados); }
+export async function desfazerMeses(dados) { return mudarMeses(meses.desfazerImportacao, dados); }
