@@ -104,4 +104,8 @@ export async function restaurarSalvo(dados) {
 }
 
 // IMG-02
-export const porImagem = async (dados) => salvarFoto(obterBanco(), await exigirConta(), dados ?? {});
+export async function porImagem(dados) {
+  const r = await salvarFoto(obterBanco(), await exigirConta(), dados ?? {});
+  if (r.ok) { revalidatePath("/sistema/exercicios"); revalidatePath("/sistema/treinos", "layout"); }
+  return r;
+}

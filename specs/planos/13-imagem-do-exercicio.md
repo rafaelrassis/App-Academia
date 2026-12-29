@@ -20,8 +20,8 @@
 - [x] **3. TV.** IMG-03, 05, 06.
 - [x] **4. Verificação.** `testes/casa.test.js` e navegador.
 - [x] **5. Vídeo e GIF pesado.** `treinos/[id]/gif.js`. IMG-04, 08, 09.
+- [x] **6. Tela Exercícios.** `exercicios/`. IMG-10.
 
 ## Fica para depois
 
 - Colar o endereço de um GIF: o servidor teria de buscar em sites de fora. Hoje, salvar no aparelho e escolher.
-- Galeria com todas as imagens da academia.

@@ -6,8 +6,8 @@ import { mudarAparencia, mudarEquipamentos, mudarTempoDoTreino } from "../lib/se
 import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
-import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
-import { fotoDoExercicio, lerFotos, salvarFoto } from "../lib/servidor/fotos.js";
+import { criarTreino, lerTreino, salvarTreino, arquivarTreino } from "../lib/servidor/treinos.js";
+import { fotoDoExercicio, lerFotos, listarExercicios, salvarFoto } from "../lib/servidor/fotos.js";
 import { lerLink } from "../lib/anuncio.js";
 import { iniciarAula } from "../lib/servidor/aulas.js";
 import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
@@ -116,6 +116,17 @@ test("IMG-01, 02, 04 e critério 1: a imagem é do nome, vale em todo treino e a
   assert.deepEqual((await naTV()).conteudo.blocos[0].exercicios.map((x) => x.foto), [dois.id, undefined]);
   assert.deepEqual(await salvarFoto(banco, prof, { nome: "Supino com barra", imagem: null }), { ok: true, id: null });
   assert.equal(await banco.fotoExercicio.count(), 0);
+});
+
+test("IMG-10: os que faltam primeiro, os mais usados antes, e imagem sem treino no fim", async () => {
+  const b = (...n) => [{ id: "b", nome: "A", formato: "Séries", minutos: null, exercicios: n.map((nome, i) => ({ id: `e${i}`, nome, prescricao: "" })) }];
+  const novo = async (...n) => { const { id } = await criarTreino(banco, prof, { nome: "T", modalidade: "" }); await salvarTreino(banco, prof, { ...(await lerTreino(banco, prof, id)), blocos: b(...n) }); return id; };
+  await novo("Supino", "supino.", "Prancha", " ");
+  await novo("Agachamento", "Prancha");
+  await arquivarTreino(banco, prof, { id: await novo("Velho") });
+  const imagem = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]).toString("base64");
+  for (const nome of ["Supíno", "Remada"]) assert.ok((await salvarFoto(banco, prof, { nome, imagem })).ok);
+  assert.deepEqual((await listarExercicios(banco, prof)).map((x) => [x.chave, x.treinos, !!x.foto]), [["prancha", 2, false], ["agachamento", 1, false], ["supino", 1, true], ["remada", 0, true]]);
 });
 
 test("ADS-15: QR code de link ou WhatsApp", async () => {

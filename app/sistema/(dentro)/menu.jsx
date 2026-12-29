@@ -24,6 +24,7 @@ export default function Menu({ nome, papel, gestao }) {
           <h3>Dia a dia</h3>
           {item("/sistema", "Início")}
           {item("/sistema/treinos", "Treinos")}
+          {item("/sistema/exercicios", "Exercícios")}
           {item("/sistema/tvs", "TVs")}
           {gestao && <><h3>Gestão</h3>{item("/sistema/programacao", "Programação")}{item("/sistema/propaganda", "Propaganda")}{item("/sistema/aparencia", "Aparência")}{item("/sistema/equipamentos", "Equipamentos")}{item("/sistema/funcionamento", "Horário de funcionamento")}{item("/sistema/contas", "Contas")}</>}
           <h3>{nome}, {papel}</h3>
