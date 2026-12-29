@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import e from "../sistema.module.css";
 
-export default function Menu({ nome, gestao }) {
+export default function Menu({ nome, papel, gestao }) {
   const dlg = useRef(null);
   const aqui = usePathname();
   const fecha = () => dlg.current.close();
@@ -23,7 +23,7 @@ export default function Menu({ nome, gestao }) {
           {item("/sistema/treinos", "Treinos")}
           {item("/sistema/tvs", "TVs")}
           {gestao && <><h3>Gestão</h3>{item("/sistema/contas", "Contas")}</>}
-          <h3>{nome}</h3>
+          <h3>{nome}, {papel}</h3>
           {item("/sistema/conta", "Minha conta")}
         </nav>
       </dialog>

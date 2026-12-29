@@ -140,6 +140,10 @@ model Treino {
   arquivadoEm DateTime?
   criadoEm    DateTime  @default(now())
 
+  /// Treino importado de PDF ainda sem conferência (PDF-06). Os dois somem em "Já conferi".
+  pdfResumo String?
+  pdfTexto  String?
+
   /// A versão que as TVs mostram (ENV-01).
   envioAtualId String? @unique
   envioAtual   Envio?  @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)

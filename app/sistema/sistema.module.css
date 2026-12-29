@@ -101,6 +101,8 @@
 .op input { width: 20px; height: 20px; accent-color: var(--acc); }
 
 .editor { display: grid; gap: 14px; max-width: 860px; }
+.texto { max-height: 50vh; margin: 8px 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 Inter, sans-serif; color: var(--mut); }
+.conflito summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .tudo { display: contents; }
 .duplo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 12px; }
 .bloco { composes: cx; padding: 10px 12px 10px 20px; }

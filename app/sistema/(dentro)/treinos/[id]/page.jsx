@@ -5,11 +5,11 @@ import { lerTreino, listarModalidades } from "../../../../../lib/servidor/treino
 import { ondeEsta } from "../../../../../lib/servidor/envios.js";
 import { limparBlocos } from "../../../../../lib/treino.js";
 import { quandoMudou } from "../quando";
-import { recuperar } from "../acoes";
+import { conferir, recuperar } from "../acoes";
 import Editor from "./editor";
 import e from "../../../sistema.module.css";
 
-export default async function EditarTreino({ params }) {
+export default async function EditarTreino({ params, searchParams }) {
   const conta = await exigirConta();
   const banco = obterBanco();
   const t = await lerTreino(banco, conta, (await params).id);
@@ -24,6 +24,16 @@ export default async function EditarTreino({ params }) {
   }
   return (
     <Editor
+      validar={(await searchParams).falta === "1"}
+      pdf={t.pdfResumo && (
+        <section className={e.conflito}>
+          <div className={e.entre}>
+            <div className={e.quem}><h2>Confira antes de enviar</h2><p className={`${e.mut} ${e.peq}`}>{t.pdfResumo}</p></div>
+            <form action={conferir}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Já conferi</button></form>
+          </div>
+          <details><summary>Ver o texto do PDF</summary><pre className={e.texto}>{t.pdfTexto}</pre></details>
+        </section>
+      )}
       key={t.id}
       contaId={conta.id}
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}

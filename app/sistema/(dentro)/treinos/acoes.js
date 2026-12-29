@@ -9,16 +9,23 @@ import * as envios from "../../../../lib/servidor/envios.js";
 import { quandoMudou } from "./quando";
 
 // Sem isto, voltar para a edição mostraria uma versão velha guardada no aparelho.
-const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); };
+const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema"); };
 
 export async function criar(_, form) {
   const ator = await exigirConta();
   const copia = form.get("base") === "copia";
-  const dados = { nome: form.get("nome"), modalidade: form.get("modalidade"), copiaDe: copia ? form.get("copiaDe") || "-" : null };
+  let pdf = null;
+  if (form.get("pdf")) try { pdf = JSON.parse(form.get("pdf")); } catch { return { erro: "Não deu para importar. Tente de novo." }; }
+  const dados = { nome: form.get("nome"), modalidade: form.get("modalidade"), copiaDe: copia ? form.get("copiaDe") || "-" : null, pdf };
   const r = await treinos.criarTreino(obterBanco(), ator, dados);
   if (r.erro) return r;
   atualizar();
   redirect(`/sistema/treinos/${r.id}`);
+}
+
+export async function conferir(form) {
+  await treinos.conferirPdf(obterBanco(), await exigirConta(), { id: form.get("id") });
+  atualizar();
 }
 
 export async function salvar(dados) {

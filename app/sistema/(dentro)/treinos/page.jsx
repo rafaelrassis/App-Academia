@@ -11,7 +11,7 @@ import e from "../../sistema.module.css";
 
 export default async function Treinos({ searchParams }) {
   const conta = await exigirConta();
-  const { aviso } = await searchParams;
+  const { aviso, novo } = await searchParams;
   const banco = obterBanco();
   const [todos, onde] = await Promise.all([listarTreinos(banco, conta), ondeEsta(banco, conta)]);
   const treinos = todos.map((t) => ({
@@ -24,7 +24,7 @@ export default async function Treinos({ searchParams }) {
       {aviso === "arquivado" && <p className={e.aviso} role="status">Treino arquivado. Ele fica em Arquivados.</p>}
       <div className={`${e.cab} ${e.entre}`}>
         <div><h1>Treinos</h1><p>Monte e ajuste os treinos da academia</p></div>
-        <Novo treinos={treinos} modalidades={modalidades} />
+        <Novo treinos={treinos} modalidades={modalidades} abrir={novo === "1"} />
       </div>
       <Lista treinos={treinos} modalidades={modalidades} />
       <p style={{ marginTop: 16 }}><Link className={e.lk} href="/sistema/treinos/arquivados">Arquivados</Link></p>

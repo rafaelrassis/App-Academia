@@ -31,7 +31,10 @@ export default function Lista({ treinos, modalidades }) {
           <div key={t.id} className={e.linha}>
             <div className={e.quem}><b>{t.nome}</b><span className={`${e.mut} ${e.peq}`}>{t.modalidade}, {contarBlocos(t.blocos)}<br />{t.mudou}</span></div>
             <span className={e[COR[t.estado]] ?? e.selo}>{t.estado}</span>
-            <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Editar: ${t.nome}`}>Editar</Link>
+            <div className={e.lin}>
+              <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Editar: ${t.nome}`}>Editar</Link>
+              <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>
+            </div>
           </div>
         ))}
         {!vistos.length && <p className={e.mut} role="status">Nenhum treino encontrado.</p>}

@@ -1,6 +1,6 @@
 # 10. Importar PDF
 
-**Status:** Aprovada (28/12/2026)
+**Status:** Codificada (28/12/2026)
 
 ## Objetivo
 

@@ -20,7 +20,7 @@ function Icone({ nome }) {
   );
 }
 
-export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, modalidades }) {
+export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, modalidades, pdf, validar }) {
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
   const [indo, setIndo] = useState(false); // clicou em enviar ou revisar: espera salvar e segue
@@ -97,11 +97,22 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
   function revisar() {
     const p = problema(doc);
     if (!p) { setAviso(null); tentarJa(); setIndo(true); return; }
+    apontar(p);
+  }
+  function apontar(p) {
     const b = doc.blocos[p.bloco];
     if (b) setAberto(b.id);
     focar.current = [p.exercicio !== undefined ? `nome-${b.exercicios[p.exercicio].id}` : b ? (b.nome.trim() ? `novo-ex-${b.id}` : `nome-${b.id}`) : p.erro.includes("bloco") ? "novo-bloco" : "nome-treino"];
     setAviso({ texto: p.erro });
   }
+
+  // Veio de "Enviar" fora da edição, e falta algo no treino.
+  const pronto = status.tipo !== "carregando";
+  useEffect(() => {
+    const p = validar && pronto && problema(doc);
+    if (p) apontar(p);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pronto]);
 
   const quem = emConflito && status.por.split(" ")[0];
   const SITUACAO = { carregando: "Carregando…", salvo: "Salvo automaticamente", salvando: "Salvando…", falha: "Não salvou. Vamos tentar de novo, e o texto está guardado neste aparelho.", erro: status.texto, conflito: "Outra versão deste treino foi salva. Escolha no alto da tela qual fica." };
@@ -121,6 +132,7 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
         </section>
       )}
       <fieldset className={e.tudo} disabled={status.tipo === "carregando"}>
+      {pdf}
       <section className={`${e.cx} ${e.duplo}`}>
         <label className={e.campo}>Nome<input id="nome-treino" className={e.fld} maxLength={LIMITE.nome} autoComplete="off" value={doc.nome} onChange={(ev) => { const nome = ev.target.value; setAviso(null); mudar((d) => ({ ...d, nome })); }} /></label>
         <label className={e.campo}>Modalidade
@@ -188,7 +200,7 @@ export default function Editor({ inicial, contaId, mudouInicial, enviado, tvs, m
         </div>
         {status.tipo === "falha" && <button type="button" className={e.btn} onClick={tentarJa}>Tentar agora</button>}
         {feito?.anterior && <button type="button" className={e.btn} onClick={voltarEnvio}>Desfazer</button>}
-        <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : antiga ? "Enviar para a TV" : "Revisar"}</button>
+        <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : "Enviar para a TV"}</button>
       </div>
 
       <dialog ref={dlgTirar} className={e.dlg} aria-labelledby="tirar-t">

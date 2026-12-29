@@ -11,8 +11,12 @@ const SOM = { SEM_SOM: "Sem som", NAO_ATIVADO: "Som não ativado" };
 const PEQUENA = 1.5; // % da largura da tela; abaixo disso é difícil ler de longe
 
 // ENV-04 a 06, 09, 12, 14 e 19
-export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial, gestao }) {
-  const [marcadas, setMarcadas] = useState(() => tvs.filter((t) => t.mostra).map((t) => t.id));
+export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial, gestao, endereco }) {
+  const [marcadas, setMarcadas] = useState(() => {
+    const mostram = tvs.filter((t) => t.mostra);
+    const ligadas = tvs.filter((t) => t.conectada);
+    return (mostram.length ? mostram : ligadas.length === 1 ? ligadas : []).map((t) => t.id); // ENV-05
+  });
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [feito, setFeito] = useState(null);
@@ -82,7 +86,9 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
         </div>
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
           <h2 id="onde">Em quais TVs?</h2>
-          {!tvs.length && <p className={e.mut}>{gestao ? <>Nenhuma TV conectada ainda. <Link className={e.lk} href="/sistema/tvs">Conectar TV</Link></> : "A gestão ainda não conectou nenhuma TV."}</p>}
+          {!tvs.length && <p className={e.mut}>{gestao ? "Para enviar, conecte uma TV primeiro." : "Para enviar, a gestão precisa conectar uma TV primeiro."}</p>}
+          {!tvs.length && gestao && <Link className={e.pri} href="/sistema/tvs">Conectar TV</Link>}
+          {tvs.length > 0 && !tvs.some((t) => t.conectada) && <p className={e.alerta}>Nenhuma TV está ligada agora. No navegador da TV, abra {endereco}/tv1 e ela aparece aqui sozinha.</p>}
           <div className={e.opcoes} role="group" aria-labelledby="onde">
             {tvs.map((t) => (
               <label key={t.id} className={e.op} style={t.conectada ? undefined : { opacity: 0.6, cursor: "default" }}>
@@ -99,11 +105,11 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
             ))}
           </div>
           {tambem.length > 0 && <p className={e.peq}>{frase(tambem.map((t) => t.nome), "também muda", "também mudam")}, porque já {tambem.length > 1 ? "mostram" : "mostra"} este treino.</p>}
-          <p className={`${e.mut} ${e.peq}`}>O treino fica na TV até o fim do dia.</p>
+          {tvs.length > 0 && <p className={`${e.mut} ${e.peq}`}>{escolhidas.length || tambem.length ? "O treino fica na TV até o fim do dia." : "Escolha uma TV para enviar."}</p>}
           <p className={e.erro} role="alert">{erro}</p>
-          <button type="button" className={e.pri} disabled={enviando || !(escolhidas.length || tambem.length)} onClick={mandar}>
+          {tvs.length > 0 && <button type="button" className={e.pri} disabled={enviando || !(escolhidas.length || tambem.length)} onClick={mandar}>
             {enviando ? "Enviando…" : "Enviar para a TV"}
-          </button>
+          </button>}
         </section>
       </div>
     </>

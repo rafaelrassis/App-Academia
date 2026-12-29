@@ -29,7 +29,7 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 ### Primeiro envio: Montar, Revisar, Enviar
 
 - **ENV-04** Revisar mostra a prévia da TV e [o que separar para a aula](09-equipamentos.md).
-- **ENV-05** Ao enviar, a pessoa escolhe uma ou mais TVs. Já vêm marcadas as que mostram esse treino.
+- **ENV-05** Ao enviar, a pessoa escolhe uma ou mais TVs. Já vêm marcadas as que mostram esse treino; se nenhuma mostra e só uma TV está ligada, ela vem marcada.
 - **ENV-06** TV sem conexão ou em aula não pode ser escolhida. TV com problema de som mostra aviso.
 - **ENV-07** "Agora" vale até a próxima troca da programação daquela TV ou, sem troca, até o fim do dia.
 - **ENV-08** "Agendar um horário" é só da gestão: dia, início e fim, e se vale só nesta data ou toda semana. Recusa fim antes do início e conflito com outro horário, dizendo a TV.

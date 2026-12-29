@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigirConta } from "../../../lib/servidor/sessao.js";
 import Marca from "../marca";
 import Menu from "./menu";
-import { iniciais } from "../papeis";
+import { iniciais, PAPEL } from "../papeis";
 import e from "../sistema.module.css";
 
 export default async function Dentro({ children }) {
@@ -10,7 +10,7 @@ export default async function Dentro({ children }) {
   return (
     <>
       <header className={e.topo}>
-        <Menu nome={conta.nome} gestao={conta.papel === "GESTAO"} />
+        <Menu nome={conta.nome} papel={PAPEL[conta.papel]} gestao={conta.papel === "GESTAO"} />
         <Link href="/sistema" className={e.marca} aria-label="Treino na TV, início"><Marca /></Link>
         <Link href="/sistema/conta" className={e.ini} aria-label="Minha conta">{iniciais(conta.nome)}</Link>
       </header>

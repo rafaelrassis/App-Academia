@@ -22,6 +22,8 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - **INI-09** Com mais de uma aula ao mesmo tempo, o destaque mostra a de quem abriu; as outras aparecem em "Hoje nas TVs". **[novo]**
 - **INI-10** "Precisa de atenção" mostra rascunho antigo só da própria pessoa. **[novo]**
 
+- **INI-11** O Início lista os 5 treinos mudados por último, com "Abrir" e "Enviar para a TV", e "Novo treino", para professor e gestão. Mostra também o papel da pessoa.
+
 ## Critérios de aceite
 
 1. Dado um treino programado para agora, quando o professor abre o app, então inicia a aula com Iniciar aula e Iniciar.
@@ -31,3 +33,4 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 
 - 28/12/2026, Rafael: spec aprovada. Com várias aulas ao mesmo tempo, o destaque mostra a de quem abriu (INI-09).
 - 28/12/2026, Rafael: "Precisa de atenção" mostra rascunho antigo só da própria pessoa, para não virar ruído (INI-10).
+- 28/12/2026, Rafael, depois do teste: abrir treino direto no Início, para os dois papéis (INI-11). No código estão INI-03, 05, 08, 10 e 11; o destaque e "Hoje nas TVs" entram com as specs 5 e 6.

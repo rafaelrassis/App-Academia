@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { exigirConta } from "../../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../../lib/servidor/banco.js";
@@ -12,14 +13,15 @@ export default async function RevisarTreino({ params }) {
   const banco = obterBanco();
   const t = await lerTreino(banco, conta, (await params).id);
   if (!t) notFound();
-  if (t.arquivadoEm || problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}`);
+  if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
+  if (problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}?falta=1`);
   const tvs = (await listarTVs(banco, conta)).map((v) => ({
     id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: v.treinoId === t.id,
   }));
   return (
     <>
       <Atualiza segundos={5} />
-      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} gestao={conta.papel === "GESTAO"} />
+      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")} />
     </>
   );
 }
