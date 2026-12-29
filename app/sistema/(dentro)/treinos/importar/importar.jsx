@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { datar, LIMITE_MESES, segundaDe } from "../../../../../lib/meses.js";
+import { datar, LIMITE_MESES, repetirEm, segundaDe } from "../../../../../lib/meses.js";
 import { lerMeses, lerPaginas } from "../../../../../lib/pdf.js";
 import { dataCurta, DIAS, diaDaData } from "../../../../../lib/horario.js";
 import { LIMITE, resumoBloco } from "../../../../../lib/treino.js";
@@ -17,15 +17,15 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const depois = (data, n) => new Date(Date.parse(`${data}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const proximaSegunda = (data) => (diaDaData(data) === 0 ? data : depois(segundaDe(data), 7));
 
-export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) {
-  const [lido, setLido] = useState(null);
+export default function Importar({ hoje, ocupados, tvs, modalidades, horario, reuso = null }) {
+  const [lido, setLido] = useState(reuso && { ...reuso, tipo: "reuso", treinos: reuso.treinos.map((t) => ({ ...t, dia: diaDaData(t.datas[0]) })) });
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState("");
   const [doc, setDoc] = useState(null); // o arquivo lido, para enviar se o formato for novo
-  const [op, setOp] = useState({ inicio: "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
+  const [op, setOp] = useState({ inicio: reuso ? proximaSegunda(hoje) : "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
   const [trocas, setTrocas] = useState({}); // data escolhida à mão, por posição
   const [marcas, setMarcas] = useState({}); // marcado ou não à mão, por posição
-  const [mod, setMod] = useState("");
+  const [mod, setMod] = useState(reuso?.modalidade ?? "");
   const [nasTVs, setNasTVs] = useState([]);
   const [[ini, fim], setHoras] = useState(horario);
   const [antigos, setAntigos] = useState(false); // PDF-32
@@ -48,14 +48,15 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   };
   useEffect(() => { const a = passagem.arquivo; passagem.arquivo = null; if (a) ler(a); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const datas = lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
+  const deNovo = lido?.tipo === "reuso";
+  const datas = deNovo ? repetirEm(lido.treinos, op.inicio) : lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
   const linhas = (lido?.treinos ?? []).map((t, i) => {
     const todas = trocas[i] ? [trocas[i]] : datas[i], vale = todas.filter((d) => d >= hoje);
     const passou = !vale.length && todas.length > 0, uma = vale.length === 1 || (passou && todas.length === 1), dia = vale[0] ?? todas[0];
     const base = uma ? t.titulo : [t.rotulo, t.titulo].filter(Boolean).join(" · ") || (t.dia !== null ? DIAS[t.dia] : "Treino");
     const nome = uma ? (base ? `${base} · ${dia.slice(8)}/${dia.slice(5, 7)}` : dataCurta(dia)) : base;
     const repetida = vale.find((d) => ocupados[d]);
-    return { ...t, i, vale, nome, repetida, passou, vai: vale.length > 0 ? marcas[i] ?? !repetida : passou && (marcas[i] ?? antigos) };
+    return { ...t, i, vale, era: todas, nome, repetida, passou, vai: vale.length > 0 ? marcas[i] ?? !repetida : passou && (marcas[i] ?? antigos) };
   });
   const vao = linhas.filter((l) => l.vai), todasDatas = vao.flatMap((l) => l.vale).sort(), velhos = linhas.filter((l) => l.passou).length;
 
@@ -64,7 +65,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
     setIndo(true); setErro("");
     let r;
     try {
-      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale, semDia: l.passou })) });
+      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale, semDia: l.passou, era: l.era, conferido: l.conferido })) });
     } catch { r = { erro: "Sem resposta do servidor. Antes de tentar de novo, veja em Importações feitas se ela já entrou." }; }
     setIndo(false);
     if (r.erro) return setErro(r.erro);
@@ -83,20 +84,27 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
           <div className={e.lin}><Link className={e.pri} href="/sistema/treinos">Ver os treinos</Link></div>
         </section>
       )}
-      <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+      {reuso ? <p><Link className={e.lk} href="/sistema/treinos/importar">Importar um arquivo</Link></p> : <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
         <label className={e.campo}>{lido || feito ? "Ler outro arquivo" : "Arquivo PDF ou Excel"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
         <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O arquivo é lido só neste aparelho.</p>
         {lendo && <p role="status">Lendo o arquivo…</p>}
         {!lido && <p className={e.erro} role="alert">{erro}</p>}
         {!lido && !feito && doc && <FormatoNovo key={`${doc.name}-${doc.lastModified}`} arquivo={doc} />}
         <AjudaPdf />
-      </section>
+      </section>}
       {lido && (
         <form className={e.pilha} onSubmit={mandar}>
           <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
-            <h2>{plural(lido.treinos.length, "treino encontrado", "treinos encontrados")}</h2>
-            {lido.vazios > 0 && <p className={`${e.mut} ${e.peq}`}>{plural(lido.vazios, "dia sem exercício ficou", "dias sem exercício ficaram")} de fora.</p>}
-            {lido.tipo !== "datas" && (
+            <h2>{deNovo ? `Usar de novo: ${lido.arquivo}` : plural(lido.treinos.length, "treino encontrado", "treinos encontrados")}</h2>
+            {deNovo && (
+              <>
+                <p>São {plural(lido.treinos.length, "treino", "treinos")}, do jeito que estão hoje. Entram como cópias, cada uma no mesmo dia da semana.</p>
+                <label className={e.campo}>Começa em<input type="date" required className={e.fld} min={hoje} value={op.inicio} onChange={campo("inicio")} /></label>
+                {lido.vazios > 0 && <p className={`${e.mut} ${e.peq}`}>{plural(lido.vazios, "treino sem data ficou", "treinos sem data ficaram")} de fora.</p>}
+              </>
+            )}
+            {!deNovo && lido.vazios > 0 && <p className={`${e.mut} ${e.peq}`}>{plural(lido.vazios, "dia sem exercício ficou", "dias sem exercício ficaram")} de fora.</p>}
+            {!deNovo && lido.tipo !== "datas" && (
               <>
                 <p>O arquivo não traz datas. Diga quando começa:</p>
                 <div className={e.duplo}>
@@ -122,7 +130,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
                 <label className={e.caixinha}><input type="checkbox" checked={l.vai} disabled={!l.vale.length && !l.passou} aria-label={`Importar ${l.nome}`} onChange={(ev) => setMarcas((m) => ({ ...m, [l.i]: ev.target.checked }))} /></label>
                 <div className={e.quem}>
                   <b>{l.nome}</b>
-                  <span className={`${e.mut} ${e.peq}`}>{l.vale.length > 1 ? `${l.vale.length} dias, de ${dataCurta(l.vale[0])} a ${dataCurta(l.vale.at(-1))}` : l.vale.length ? dataCurta(l.vale[0]) : l.passou ? l.vai ? "Essa data já passou, entra sem dia marcado" : "Essa data já passou" : "Sem data"}</span>
+                  <span className={`${e.mut} ${e.peq}`}>{l.vale.length > 1 ? `${l.vale.length} dias, de ${dataCurta(l.vale[0])} a ${dataCurta(l.vale.at(-1))}` : l.vale.length ? dataCurta(l.vale[0]) : l.passou ? l.vai ? "Essa data já passou, entra sem dia marcado" : "Essa data já passou" : deNovo ? "Cai antes do começo" : "Sem data"}</span>
                   {l.repetida && <span className={`${e.alerta} ${e.peq}`}>{dataCurta(l.repetida)} já tem {ocupados[l.repetida]}</span>}
                 </div>
                 {l.vale.length < 2 && <input type="date" className={`${e.fld} ${e.data}`} min={hoje} aria-label={`Data de ${l.nome}`} value={l.vale[0] ?? ""} onChange={(ev) => { const v = ev.target.value; setTrocas((t) => ({ ...t, [l.i]: v })); }} />}

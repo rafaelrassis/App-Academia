@@ -43,6 +43,7 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-30** Bloco só com título, como o aquecimento, fica com o tempo dele e o título como exercício, para o relógio da aula não perder a parte.
 - **PDF-31** Texto inclinado de capa e enfeite é ignorado, palavra partida pelo PDF é juntada, e nome quebrado em duas linhas volta a ser um só. Dia só com feriado conta como dia sem exercício.
 - **PDF-32** Treino de data que já passou vem desmarcado e pode entrar sem dia, um por um ou todos de uma vez.
+- **PDF-33** "Usar de novo", em Importações feitas, repete um período: a pessoa diz quando começa e cada treino vai para o mesmo dia da semana. São cópias do jeito que os treinos estão hoje, com a mesma conferência, a programação das TVs e o Desfazer. Treino que cai antes do começo fica de fora, dia que já tem treino vem desmarcado, e treino já conferido não pede para conferir de novo.
 
 ## Critérios de aceite
 
@@ -62,3 +63,4 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - 28/12/2026, Rafael: spec aprovada. PDF escaneado ou foto de quadro fica sem leitura por imagem por agora; Rafael vai mandar 5 PDFs de exemplo para medir quantos falham antes de reconsiderar.
 - 28/12/2026, Rafael: o aviso de conferência não impede o envio (já coberto por PDF-07).
 - 29/12/2026, Rafael: mandou o primeiro PDF real da academia para ajustar a leitura (PDF-28 a 32). O documento não entra no repositório, que é público.
+- 29/12/2026, Rafael: "sim", sobre usar de novo um mês importado (PDF-33).

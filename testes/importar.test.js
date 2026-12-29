@@ -1,11 +1,12 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
-import { desfazerImportacao, diasOcupados, importarMeses, listarImportacoes, proximoDia, treinosDoDia } from "../lib/servidor/meses.js";
+import { desfazerImportacao, diasOcupados, importarMeses, lerParaRepetir, listarImportacoes, proximoDia, treinosDoDia } from "../lib/servidor/meses.js";
 import { hojeNasTVs } from "../lib/servidor/programacao.js";
 import { arquivarTreino, listarTreinos } from "../lib/servidor/treinos.js";
 import { mostrandoNaAcademia } from "../lib/servidor/noar.js";
 import { estadoTreino } from "../lib/treino.js";
+import { repetirEm } from "../lib/meses.js";
 
 let g, prof, tv;
 const T0 = new Date("2027-01-02T13:00:00Z"), SEG = new Date("2027-01-04T13:00:00Z"); // 10h
@@ -78,4 +79,26 @@ test("200 treinos em duas TVs cabem em uma importação", async () => {
   const r = await importarMeses(banco, g, { ...base, itens: Array.from({ length: 200 }, (_, n) => item(`T${n}`, d(n))), tvs: [tv.id], ini: "06:00", fim: "22:00" }, { agora: T0 });
   assert.equal(r.dias, 200);
   assert.ok(Date.now() - t < 4000);
+});
+
+test("PDF-33: usar de novo leva cada treino ao mesmo dia da semana", async () => {
+  const itens = [{ ...item("Quarta, 16/12"), semDia: true, era: ["2026-12-16"] }, item("Pernas · 04/01", "2027-01-04"), item("Solto", "2027-01-05", "2027-01-07")];
+  const { id } = await importarMeses(banco, prof, { ...base, itens }, { agora: T0 });
+  await banco.treino.updateMany({ where: { nome: "Solto" }, data: { pdfResumo: null, pdfTexto: null } });
+  await banco.diaDeTreino.deleteMany({ where: { treino: { nome: "Pernas · 04/01" } } }); // o calendário mudou, vale o arquivo
+  const ve = async () => (await lerParaRepetir(banco, prof, id)).treinos.map((t) => [t.titulo, t.datas, t.conferido]);
+  const certo = [["", ["2026-12-16"], false], ["Pernas", ["2027-01-04"], false], ["Solto", ["2027-01-05", "2027-01-07"], true]];
+  assert.deepEqual(await ve(), certo);
+  // Importação antiga, sem as datas guardadas: vale o dia marcado ou o nome.
+  await banco.treino.updateMany({ data: { diasNoArquivo: [] } });
+  assert.deepEqual(await ve(), certo);
+  const r = await lerParaRepetir(banco, prof, id);
+  assert.equal(r.modalidade, "Musculação");
+  assert.deepEqual(repetirEm(r.treinos, "2027-02-01"), [["2027-02-03"], ["2027-02-22"], ["2027-02-23", "2027-02-25"]]);
+  assert.deepEqual(repetirEm(r.treinos, "2027-02-04"), [[], ["2027-02-22"], ["2027-02-23", "2027-02-25"]]);
+  await importarMeses(banco, prof, { ...base, itens: [{ ...item("Novo", "2027-02-23"), conferido: true }] }, { agora: T0 });
+  assert.equal((await banco.treino.findFirst({ where: { nome: "Novo" } })).pdfResumo, null);
+  assert.equal(await lerParaRepetir(banco, { ...prof, academiaId: "outra" }, id), null);
+  await desfazerImportacao(banco, prof, { id }, { agora: T0 });
+  assert.equal(await lerParaRepetir(banco, prof, id), null);
 });

@@ -292,6 +292,8 @@ model Treino {
   /// Os dias em que este treino é o da academia (PDF-17).
   dias         DiaDeTreino[]
   importacaoId String?
+  /// As datas que vieram na importação, para usar o período de novo (PDF-33). O calendário pode mudar os dias depois.
+  diasNoArquivo String[] @default([])
   importacao   Importacao?   @relation(fields: [importacaoId], references: [id], onDelete: SetNull)
 
   @@index([importacaoId])
