@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
-import { listarTVs } from "../../../../lib/servidor/tvs.js";
+import { LIMITE_TVS, listarTVs } from "../../../../lib/servidor/tvs.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { voltarTV } from "../../acoes";
 import Atualiza from "../../atualiza";
@@ -25,15 +25,16 @@ export default async function TVs() {
       <Atualiza segundos={5} />
       <div className={`${e.cab} ${e.entre}`}>
         <div><h1>TVs</h1><p>{tvs.length ? `${on} de ${tvs.length} ${tvs.length === 1 ? "conectada" : "conectadas"}` : "Nenhuma TV ainda"}</p></div>
-        {gestao && (
+        {gestao && tvs.length < LIMITE_TVS && (
           <Dialogo
             acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
-            texto={`No navegador da televisão, abra ${endereco}/tv1 (na segunda TV, /tv2, e assim por diante). Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
+            texto={`No navegador da televisão, abra ${endereco}/tv1 (na segunda TV, /tv2). Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
             campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
           />
         )}
       </div>
       {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
+      {gestao && tvs.length >= LIMITE_TVS && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa as {LIMITE_TVS} TVs do limite. Para trocar uma, desconecte antes.</p>}
       <div className={e.tvs}>
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>

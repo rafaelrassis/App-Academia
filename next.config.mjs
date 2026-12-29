@@ -4,7 +4,7 @@ const nextConfig = {
   redirects: async () => [
     { source: "/", destination: "/sistema", permanent: false },
     { source: "/tv1", destination: "/sistema/tv", permanent: true },
-    { source: "/tv:n([2-9])", destination: "/sistema/tv?n=:n", permanent: true },
+    { source: "/tv2", destination: "/sistema/tv?n=2", permanent: true },
   ],
 };
 export default nextConfig;

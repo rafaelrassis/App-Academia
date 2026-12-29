@@ -6,8 +6,8 @@
   var tela = document.getElementById("tela");
   var aviso = document.getElementById("aviso");
   var memoria = {};
-  // CON-22: /tv2 a /tv9 guardam à parte, para várias TVs no mesmo navegador.
-  var numero = /[?&]n=([2-9])/.exec(location.search), pre = "tv-" + (numero ? numero[1] + "-" : "");
+  // CON-22: /tv2 guarda à parte, para duas TVs no mesmo navegador.
+  var numero = /[?&]n=(2)/.exec(location.search), pre = "tv-" + (numero ? numero[1] + "-" : "");
   // Há TV que bloqueia o armazenamento: aí vale até desligar.
   function le(k) { try { return localStorage.getItem(pre + k) || memoria[k] || ""; } catch (e) { return memoria[k] || ""; } }
   function guarda(k, v) { memoria[k] = v; try { localStorage.setItem(pre + k, v); } catch (e) { /* segue só na memória */ } }

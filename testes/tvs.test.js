@@ -134,3 +134,15 @@ test("CON-18 o código da tela da TV roda em navegador antigo (ES5)", () => {
   parse(readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), { ecmaVersion: 5 });
   parse(readFileSync(new URL("../public/sistema/tv-guarda.js", import.meta.url), "utf8"), { ecmaVersion: 5 });
 });
+
+test("CON-23 até 2 TVs por academia, mesmo com dois celulares juntos; desconectar abre vaga", async () => {
+  const novo = async () => (await sinal(banco, {}, { agora: em(0) })).codigo;
+  const [a, b, c] = [await novo(), await novo(), await novo()];
+
+  const r = await Promise.all([conecta(a, "A"), conecta(b, "B"), conecta(c, "C")]);
+  assert.equal(r.filter((x) => x.ok).length, 2);
+  const i = r.findIndex((x) => x.erro);
+  assert.match(r[i].erro, /até 2 TVs/);
+  await desconectarTV(banco, gestao, { id: (await banco.tV.findFirst()).id });
+  assert.ok((await conecta([a, b, c][i], "Nova")).ok, "o código recusado continua valendo");
+});
