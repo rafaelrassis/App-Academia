@@ -17,13 +17,18 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-07** Sem anúncio ativo, a TV mostra a Tela da academia.
 - **ADS-08** O fundo usa a cor de destaque da [Aparência](12-aparencia.md).
 - **ADS-09** O anúncio pode ter data de validade; vencido, para de aparecer sozinho, sem precisar desativar à mão. **[novo]**
+- **ADS-10** O anúncio pode ter uma imagem, escolhida no celular ou computador. Na TV ela ocupa a tela inteira, sem corte e no lugar do título e do texto, que seguem valendo na lista e se a imagem não abrir. **[novo]**
+- **ADS-11** A imagem é reduzida no aparelho antes de enviar, para até 1920 × 1080. Arquivo que não é imagem é recusado com o motivo. **[novo]**
+- **ADS-12** A TV guarda as imagens e segue mostrando sem internet. **[novo]**
 
 ## Critérios de aceite
 
 1. Dados anúncios de 10 s e 8 s ativos, então a TV mostra cada um pelo seu tempo e recomeça.
 2. Dado o último anúncio ativo desativado, então a TV mostra o nome da academia, e não uma tela vazia.
+3. Dado um anúncio com imagem, quando chega a vez dele, então a TV mostra só a imagem inteira.
 
 ## Decisões
 
 - 28/12/2026, Rafael: spec aprovada. Anúncio tem data de validade, para evitar promoção vencida na TV (ADS-09).
 - 28/12/2026, Rafael: imagem no anúncio fica para a segunda etapa.
+- 29/12/2026, Rafael: imagem no anúncio entra agora (ADS-10 a 12).

@@ -44,6 +44,9 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .comrec .pe { bottom: 4.2vw; padding-bottom: 1.2vw; }
 /* Propaganda */
 .ad { display: table; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ff5c1a; color: #0c0d10; text-align: center; }
+.ad.foto { background: #000; }
+.foto > div { visibility: hidden; }
+.foto img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
 .ad > div { display: table-cell; vertical-align: middle; padding: 3vw 6vw; }
 .ad h1 { margin: 0; font-size: 8.6vw; line-height: 1; word-wrap: break-word; }
 .ad p { max-width: none; margin: 2vw 0 0; font-size: 3.4vw; font-weight: 600; line-height: 1.25; color: #0c0d10; word-wrap: break-word; }

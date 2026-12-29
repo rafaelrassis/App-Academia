@@ -11,6 +11,9 @@
 | Propaganda é uma opção ao lado do treino em horário, conteúdo padrão e troca à mão | Mesma ordem de prioridade de tudo o que a TV mostra (PRO-01) |
 | A TV escolhe o anúncio pela hora do servidor | Duas TVs mostram o mesmo anúncio juntas, e a troca não gasta consulta |
 | Validade é o último dia em que aparece | A TV já confere o conteúdo à meia-noite |
+| A imagem fica no PostgreSQL, em tabela própria, com até 650 KB | Não exige outro serviço nem conta; 30 anúncios somam no máximo 20 MB |
+| Quem tem o endereço da imagem abre sem login | A TV não tem login, e o anúncio já é público no salão; o endereço não dá para adivinhar |
+| Trocar a imagem cria outro endereço | A TV e a Vercel guardam cada imagem para sempre, sem consultar o banco |
 
 ## Tarefas
 
@@ -18,7 +21,8 @@
 - [x] **2. TV e programação.** ADS-04, 06 a 08.
 - [x] **3. Tela.** `/sistema/propaganda`. ADS-05.
 - [x] **4. Verificação.** Os 2 critérios, em `testes/casa.test.js` e no navegador.
+- [x] **5. Imagem.** `ImagemAnuncio`, `/sistema/tv/imagem/[id]`, redução no aparelho. ADS-10 a 12.
 
 ## Fica para depois
 
-- Imagem no anúncio: segunda etapa (decisão da spec).
+- Vídeo no anúncio.

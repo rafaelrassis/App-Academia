@@ -222,3 +222,10 @@ button.passo { cursor: pointer; }
 .separa output { min-width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .soCel { display: none; }
 @media (max-width: 760px) { .soCel { display: block; } .soLargo { display: none; } }
+.mini { flex: none; width: 80px; aspect-ratio: 16/9; object-fit: contain; background: #000; border-radius: 6px; }
+.foto { aspect-ratio: 16/9; background: #000; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.foto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.arquivo { display: flex; flex-wrap: wrap; gap: 8px; }
+.arquivo label { position: relative; overflow: hidden; }
+.arquivo label:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.arquivo input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }

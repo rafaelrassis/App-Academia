@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
 import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
 import { mudarAparencia, mudarEquipamentos } from "../lib/servidor/casa.js";
-import { ativarAnuncio, listarAnuncios, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
+import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
@@ -69,6 +69,29 @@ test("ADS-01 a 03: criar com limites, editar, ordenar, desativar e remover", asy
   const { id: academiaId } = await banco.academia.create({ data: { nome: "Outra" } });
   const outra = await banco.conta.create({ data: { nome: "X", email: "x@x.com", senhaHash: "x.y", academiaId, papel: "GESTAO", situacao: "ATIVA" } });
   assert.match((await poe({ id: l[1].id, titulo: "Z" }) && (await removerAnuncio(banco, outra, { id: l[1].id }))).erro, /não existe/);
+});
+
+test("ADS-10 e 11: imagem no anúncio, com troca, retirada e recusa", async () => {
+  const jpg = (n) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(n, 1)]).toString("base64");
+  for (const ruim of [Buffer.from("<svg onload=alert(1)>".repeat(20)).toString("base64"), jpg(650_000), jpg(5), 7, {}]) assert.match((await poe({ titulo: "A", imagem: ruim })).erro, /imagem/);
+  assert.equal(await banco.anuncio.count(), 0);
+  assert.ok((await poe({ titulo: "Arte", imagem: jpg(500) })).ok);
+  await mudarPadrao(banco, g, { tv: tv.id, treino: "propaganda" });
+  const um = (await naTV()).conteudo;
+  const id = um.anuncios[0].imagem;
+  assert.equal(Buffer.from((await imagemDoAnuncio(banco, id)).dados).toString("base64"), jpg(500));
+  const [a] = await listarAnuncios(banco, g);
+  assert.ok((await poe({ id: a.id, titulo: "Arte 2" })).ok);
+  assert.equal((await naTV()).conteudo.anuncios[0].imagem, id, "editar o texto não mexe na imagem");
+  assert.ok((await poe({ id: a.id, titulo: "Arte 2", imagem: jpg(600) })).ok);
+  const dois = (await naTV(T0, um.envio)).conteudo;
+  assert.notEqual(dois.anuncios[0].imagem, id);
+  assert.equal(await imagemDoAnuncio(banco, id), null);
+  assert.ok((await poe({ id: a.id, titulo: "Arte 2", imagem: null })).ok);
+  assert.equal((await naTV()).conteudo.anuncios[0].imagem, undefined);
+  await poe({ id: a.id, titulo: "Arte 2", imagem: jpg(600) });
+  await removerAnuncio(banco, g, { id: a.id });
+  assert.equal(await banco.imagemAnuncio.count(), 0);
 });
 
 test("ADS-04, 06, 07, 09 e critérios: troca à mão, horário, padrão, validade e ciclo vazio", async () => {

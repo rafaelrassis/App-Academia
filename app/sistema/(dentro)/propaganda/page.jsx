@@ -21,10 +21,10 @@ export default async function Propaganda() {
         <p>{ciclo.length ? `${ciclo.length} ${ciclo.length === 1 ? "anúncio ativo" : "anúncios ativos"}, ciclo de ${duracao(ciclo.reduce((n, a) => n + a.segundos, 0))}` : "Nenhum anúncio ativo. A TV mostra o nome da academia"}</p>
       </div>
       <div className={e.revisar}>
-        <Anuncios hoje={hoje} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, segundos: a.segundos, ativo: a.ativo, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
+        <Anuncios hoje={hoje} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
           <h2>Prévia do primeiro</h2>
-          <div className={e.quadro}><iframe title="Prévia da TV" src={`/sistema/tv/previa?anuncio=1&v=${encodeURIComponent(JSON.stringify([ciclo[0]?.titulo, ciclo[0]?.texto, conta.academia.cor]))}`} /></div>
+          <div className={e.quadro}><iframe title="Prévia da TV" src={`/sistema/tv/previa?anuncio=1&v=${encodeURIComponent(JSON.stringify([ciclo[0]?.titulo, ciclo[0]?.texto, ciclo[0]?.imagem?.id, conta.academia.cor]))}`} /></div>
           <p className={`${e.mut} ${e.peq}`}>Para exibir, escolha Propaganda em um horário ou no conteúdo padrão da <Link href="/sistema/programacao">Programação</Link>, ou em Trocar conteúdo, na tela <Link href="/sistema/tvs">TVs</Link>.</p>
         </section>
       </div>

@@ -95,10 +95,19 @@
     for (i = 0; i < l.length - 1; i++) { t -= l[i].segundos; if (t < 0) return i; }
     return l.length - 1;
   }
+  function daImagem(id) { return "/sistema/tv/imagem/" + encodeURIComponent(id); }
+  // Busca todas antes da vez delas, para trocar sem tela preta e guardar para ficar sem internet (ADS-12).
+  var fotos = {};
+  function adianta(l) {
+    for (var i = 0; i < l.length; i++) if (l[i].imagem && !fotos[l[i].imagem]) { fotos[l[i].imagem] = new Image(); fotos[l[i].imagem].src = daImagem(l[i].imagem); }
+  }
   function htmlAnuncio(c) {
+    adianta(c.anuncios);
     anuncio = qualAnuncio(c.anuncios);
     var a = c.anuncios[anuncio];
-    return '<div class="ad"><div><h1>' + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div></div>";
+    // Se a imagem não abrir, ficam o título e o texto.
+    var foto = a.imagem ? '<img alt="" src="' + daImagem(a.imagem) + '" onerror="this.parentNode.className=\'ad\';this.parentNode.removeChild(this)">' : "";
+    return '<div class="ad' + (foto ? " foto" : "") + '">' + foto + "<div><h1>" + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div></div>";
   }
   setInterval(function () {
     var c = dados && dados.estado === "conectada" && dados.conteudo;

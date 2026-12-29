@@ -287,6 +287,16 @@ model Anuncio {
   /// Último dia em que aparece, como "2026-12-31".
   validade   String?
   criadoEm   DateTime @default(now())
+  imagem     ImagemAnuncio?
 
   @@index([academiaId, ordem])
+}
+
+/// ADS-10. À parte, para a lista de anúncios não carregar os arquivos. Trocar a imagem cria outro id.
+model ImagemAnuncio {
+  id        String  @id @default(uuid())
+  anuncioId String  @unique
+  anuncio   Anuncio @relation(fields: [anuncioId], references: [id], onDelete: Cascade)
+  /// Sempre JPEG.
+  dados     Bytes
 }
