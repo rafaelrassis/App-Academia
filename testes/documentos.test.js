@@ -2,6 +2,7 @@ import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
 import { baixarDocumento, contarDocumentos, enviarDocumento, filaDaEquipe, liberarDocumento, listarDocumentos } from "../lib/servidor/documentos.js";
+import { enviarEmail, temEmail } from "../lib/servidor/correio.js";
 import { lerLinhas, lerMeses, lerPaginas } from "../lib/pdf.js";
 
 let g, eu;
@@ -49,4 +50,25 @@ test("PDF-22: só formato não entendido conta como novo", async () => {
   assert.ok(lerMeses([], "2026-12-29").novo && lerMeses(["Oi", "tudo bem"], "2026-12-29").novo && lerLinhas(["Oi"]).novo);
   assert.equal((await lerPaginas({ name: "a.xlsx", type: "", size: 9 })).novo, true);
   assert.ok(!(await lerPaginas(null)).novo && !(await lerPaginas({ name: "a.pdf", type: "", size: 21 * 1024 * 1024 })).novo);
+});
+
+test("PDF-24: avisa a equipe por e-mail, uma vez por documento", async () => {
+  await banco.conta.create({ data: { academiaId: eu.academiaId, nome: "Saiu", email: "saiu@x.com", senhaHash: "x", situacao: "DESATIVADA", equipe: true } });
+  const cartas = [], enviar = async (c) => { cartas.push(c); };
+  for (let i = 0; i < 2; i++) await enviarDocumento(banco, g, doc(), { enviar });
+  assert.deepEqual(cartas.map((c) => [c.para, c.assunto, c.equipe]), [["equipe@x.com", "Formato novo: Academia Um", true]]);
+  assert.match(cartas[0].texto, /ficha\.xlsx[\s\S]*\/sistema\/equipe/);
+});
+
+test("PDF-24 e ACE-23: sem domínio, a chave do Resend serve só para a equipe", async (t) => {
+  const antes = { ...process.env }, pedidos = [];
+  t.after(() => { for (const k of ["RESEND_API_KEY", "EMAIL_REMETENTE", "NODE_ENV"]) if (antes[k] === undefined) delete process.env[k]; else process.env[k] = antes[k]; });
+  t.mock.method(globalThis, "fetch", async (_, o) => { pedidos.push(JSON.parse(o.body)); return { ok: true }; });
+  Object.assign(process.env, { NODE_ENV: "production", RESEND_API_KEY: "teste" }); delete process.env.EMAIL_REMETENTE;
+  assert.equal(temEmail(), false);
+  await assert.rejects(enviarEmail({ para: "a@b.com", assunto: "x", texto: "y" }), /EMAIL_REMETENTE/);
+  await enviarEmail({ para: "a@b.com", assunto: "x", texto: "y", equipe: true });
+  assert.deepEqual(pedidos.map((p) => p.from), ["Treino na TV <onboarding@resend.dev>"]);
+  process.env.EMAIL_REMETENTE = "Eu <eu@meu.com>";
+  assert.equal(temEmail(), true);
 });
