@@ -8,7 +8,7 @@ import * as acesso from "../../lib/servidor/acesso.js";
 import * as contas from "../../lib/servidor/contas.js";
 import * as tvs from "../../lib/servidor/tvs.js";
 import { trocarConteudo, voltarProgramacao } from "../../lib/servidor/envios.js";
-import { enviarEmail } from "../../lib/servidor/correio.js";
+import { enviarEmail, temEmail } from "../../lib/servidor/correio.js";
 import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
 import { apagarCodigo, exigirConta, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
 
@@ -36,6 +36,10 @@ export async function criarConta(_, form) {
   const { limpo, erro } = acesso.validarCadastro(dados);
   if (erro) return { erro, nome: limpo.nome, email: limpo.email };
   const banco = obterBanco();
+  if (!temEmail()) {
+    const r = await acesso.cadastrarSemEmail(banco, dados);
+    return r.erro ? { ...r, nome: limpo.nome, email: limpo.email } : r;
+  }
   semEsperar(() => acesso.cadastrar(banco, dados, { enviar: enviarEmail }));
   return { ok: true };
 }
