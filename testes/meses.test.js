@@ -100,7 +100,7 @@ test("PDF-28 a 31: quadro da semana de box, com título em letra maior", () => {
   assert.deepEqual(curto(r.treinos[1]), [
     ["START", "EMOM", 6, ["MIN 1 - SALTO ALTO|8", "MIN 2 - REST"]],
     ["WOD A", "Tempo livre", 9, ["5 ROUNDS", "RUN|250 M", "4 ROUNDS", "BIKE X ROW"]],
-    ["WOD B · LADDER 1-2-3-...", "AMRAP", 8, ["REMADA ( CARGA LEVE )"]],
+    ["WOD B · LADDER 1-2-3-...", "AMRAP", 8, ["REMADA (CARGA LEVE)"]],
   ]);
   assert.doesNotMatch(r.treinos[0].texto, /⇥/);
 });

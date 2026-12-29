@@ -20,6 +20,8 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 - **APA-10** O nome do treino fica à esquerda ou no centro.
 - **APA-11** A gestão põe o logo da academia. Ele fica no lugar do nome na Tela da academia e no treino. Se não abrir, a TV mostra o nome.
 - **APA-12** Logo escuro pode ganhar um fundo branco, para aparecer na TV.
+- **APA-13** No treino, bloco que só tem o próprio título, como Warm up ou WOD Explanation, aparece em uma faixa fina em cima, com o tempo, e deixa o espaço para os outros. Se todos forem assim, ficam em cartões. Na aula, cada um segue na sua vez, com o relógio.
+- **APA-14** Bloco com mais de 6 exercícios pode ficar mais largo e listar em duas colunas, quando isso deixa a letra maior. "3 ROUNDS" não se separa do exercício seguinte.
 
 ## Critérios de aceite
 
@@ -31,3 +33,4 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 - 28/12/2026, Rafael: spec aprovada. Logo da academia entra na TV, mas na segunda etapa.
 - 29/12/2026, Rafael: "pode fazer tudo", com o Layout das telas (APA-08 a 10). Fica de fora, por proposta do Claude, arrastar cada peça livremente e imagem de fundo: atrapalham a leitura de longe.
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com o logo (APA-11 e 12).
+- 29/12/2026, Rafael: "sim", sobre juntar Warm up e explicação em uma faixa fina (APA-13).

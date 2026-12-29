@@ -37,12 +37,17 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .treino h1 { margin: .6vw 0 1.2vw; font-size: 4.6vw; line-height: 1; color: #ff5c1a; }
 .fila { display: table; table-layout: fixed; width: 100%; border-spacing: 1vw; margin: 0 -1vw; width: calc(100% + 2vw); }
 .fila + .fila { margin-top: -1vw; }
+#fina { overflow: hidden; }
+#fina span { display: inline-block; margin: 1vw 1vw 0 0; padding: .45vw 1.2vw; background: #15171c; border-radius: .9vw; font: 700 2vw/1.25 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+#fina b { margin-left: .3em; color: #a3a9b2; }
 .bl { display: table-cell; padding: 1.2vw 1.4vw; background: #15171c; border-radius: .9vw; vertical-align: top; }
 .bl.nada { background: none; }
 .bl h2 { margin: 0; font: 700 1.35em/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 .bl small { display: block; margin: .15em 0 .35em; font-size: .72em; color: #a3a9b2; }
 .ex { padding: .38em 0; border-top: 1px solid #2b2e35; line-height: 1.22; word-wrap: break-word; }
 .ex b { display: block; color: #fff; }
+.lado { float: left; width: 48.5%; }
+.lado + .lado { margin-left: 3%; }
 .junto .ex { padding: .2em 0; }
 .junto .ex b { display: inline; margin-left: .3em; }
 .faixas .ex { display: inline-block; vertical-align: top; width: 31.5%; margin-right: 1.5%; }

@@ -241,18 +241,31 @@
   setInterval(anda, 200);
 
   // Blocos em filas; o ajuste escolhe quantos por fila e o tamanho da letra.
-  function htmlFilas(bs, porFila) {
+  // Com `duplo`, o bloco comprido fica mais largo e lista em duas colunas (APA-14).
+  function comprido(b) { return !!b && b.exercicios.length > 6; }
+  function htmlEx(l) {
+    var h = "";
+    for (var e = 0; e < l.length; e++) h += '<div class="ex">' + icone(l[e].ic) + esc(l[e].nome) + (l[e].prescricao ? " <b>" + esc(l[e].prescricao) + "</b>" : "") + "</div>";
+    return h;
+  }
+  function emDuas(l) {
+    var meio = Math.ceil(l.length / 2), fim = l[meio - 1];
+    // "3 ROUNDS" vai junto com os exercícios dele.
+    if (!fim.prescricao && /^(\d+ (rounds?|rodadas?|voltas?)|tabata \d+)$/i.test(fim.nome)) meio--;
+    return '<div class="lado">' + htmlEx(l.slice(0, meio)) + '</div><div class="lado">' + htmlEx(l.slice(meio)) + "</div>";
+  }
+  function htmlFilas(bs, porFila, duplo) {
     var h = "";
     for (var i = 0; i < bs.length; i += porFila) {
+      var partes = 0, k;
+      for (k = i; k < i + porFila; k++) partes += duplo && comprido(bs[k]) ? 2 : 1;
       h += '<div class="fila">';
-      for (var k = i; k < i + porFila; k++) {
+      for (k = i; k < i + porFila; k++) {
         var b = bs[k];
         if (!b) { h += '<div class="bl nada"></div>'; continue; }
-        h += '<div class="bl"><h2>' + esc(b.nome) + "</h2><small>" + esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
-        for (var e = 0; e < b.exercicios.length; e++) {
-          h += '<div class="ex">' + icone(b.exercicios[e].ic) + esc(b.exercicios[e].nome) + (b.exercicios[e].prescricao ? " <b>" + esc(b.exercicios[e].prescricao) + "</b>" : "") + "</div>";
-        }
-        h += "</div>";
+        var dois = duplo && comprido(b);
+        h += '<div class="bl"' + (duplo ? ' style="width:' + (dois ? 200 : 100) / partes + '%"' : "") + '><h2>' + esc(b.nome) + "</h2><small>" + esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
+        h += (dois ? emDuas(b.exercicios) : htmlEx(b.exercicios)) + "</div>";
       }
       h += "</div>";
     }
@@ -268,7 +281,22 @@
   }
   setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
-    return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
+    return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="fina"></div><div id="blocos"></div>' + recado() + "</div>";
+  }
+  // Bloco que só repete o título, como Aquecimento, não ganha cartão: vai para a faixa fina (APA-13).
+  function soTitulo(b) {
+    var x = b.exercicios[0];
+    return b.exercicios.length === 1 && !x.prescricao && x.nome.trim().toLowerCase() === b.nome.trim().toLowerCase();
+  }
+  function separa(bs) {
+    var r = { finos: [], cheios: [] };
+    for (var i = 0; i < bs.length; i++) r[soTitulo(bs[i]) ? "finos" : "cheios"].push(bs[i]);
+    return r.cheios.length ? r : { finos: [], cheios: bs };
+  }
+  function htmlFina(bs) {
+    var h = "";
+    for (var i = 0; i < bs.length; i++) h += "<span>" + esc(bs[i].nome) + (bs[i].minutos ? " <b>" + bs[i].minutos + " min</b>" : "") + "</span>";
+    return h;
   }
   // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
   function divide(bs) {
@@ -288,7 +316,8 @@
   // A maior letra que cabe, em vw; 0 se nem a menor cabe.
   function tenta(alvo, bs, arranjo) {
     var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
-    var melhor = { letra: 0, porFila: Math.min(6, bs.length), classe: "junto" };
+    var melhor = { letra: 0, porFila: Math.min(6, bs.length), classe: "junto", duplo: false }, longo = false;
+    for (var n = 0; n < bs.length; n++) longo = longo || (arranjo !== "faixas" && comprido(bs[n]));
     var primeira = arranjo === "faixas" ? bs.length : 1, ultima = arranjo === "colunas" ? 1 : arranjo ? bs.length : Math.min(4, bs.length);
     // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
     for (var junto = 0; junto < 2 && melhor.letra < 1.5; junto++) {
@@ -296,10 +325,12 @@
       for (var filas = primeira; filas <= ultima; filas++) {
         var porFila = Math.ceil(bs.length / filas);
         if (porFila > 6) continue;
-        alvo.innerHTML = htmlFilas(bs, porFila);
-        for (var letra = 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
-          alvo.style.fontSize = letra + "vw";
-          if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, classe: alvo.className }; break; }
+        for (var duplo = 0; duplo <= (longo ? 1 : 0); duplo++) {
+          alvo.innerHTML = htmlFilas(bs, porFila, !!duplo);
+          for (var letra = 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
+            alvo.style.fontSize = letra + "vw";
+            if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, classe: alvo.className, duplo: !!duplo }; break; }
+          }
         }
       }
     }
@@ -318,12 +349,15 @@
     if (cabe) return ajustaAula(cabe);
     var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
     if (!bs) return;
+    var sep = separa(bs);
+    bs = sep.cheios;
+    document.getElementById("fina").innerHTML = htmlFina(sep.finos); // antes de medir
     var partes = dados.conteudo.duasTelas && bs.length > 1 ? divide(bs) : [bs];
     lado = qualLado();
     var n = lado % partes.length, medidas = [], letra = 3;
     for (var i = 0; i < partes.length; i++) { medidas[i] = mede(alvo, partes[i]); letra = Math.min(letra, medidas[i].letra); }
     alvo.className = medidas[n].classe;
-    alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila);
+    alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila, medidas[n].duplo);
     alvo.style.fontSize = (letra || 1) + "vw"; // a mesma nas duas telas
     document.getElementById("qual").innerHTML = (dados.conteudo.vezes ? "Treino " + (vez + 1) + " de " + dados.conteudo.vezes.length : "") + (partes.length > 1 ? (dados.conteudo.vezes ? ", tela " : "") + (n + 1) + " de 2" : "");
     if (previa && window.parent !== window) window.parent.postMessage({ tvLetra: letra }, location.origin);
