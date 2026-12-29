@@ -156,6 +156,9 @@ model TV {
   chamadaEm  DateTime?
   criadaEm   DateTime  @default(now())
 
+  /// O que ela passa (ADS-16): "tudo", "treino" ou "propaganda".
+  uso        String    @default("tudo")
+
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
   manualAte        DateTime?
   manualTreinoId   String?

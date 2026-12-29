@@ -23,6 +23,9 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-13** Ao escolher um treino em um horário, no conteúdo padrão, em uma troca ou em um envio, dá para marcar "Alternar com a propaganda". A TV mostra o treino pelo tempo que a gestão definir em Propaganda (10 a 600 segundos, padrão 40), um anúncio pelo tempo dele, o treino de novo, e segue com o próximo anúncio. **[novo]**
 - **ADS-15** O anúncio pode ter um QR code, a partir de um link ou de um número de WhatsApp com DDD. Ele aparece ao lado do texto, ou no canto da imagem, sempre preto no branco. **[novo]**
 - **ADS-14** Sem anúncio ativo, fica só o treino. Durante a aula não passa anúncio (ADS-06). **[novo]**
+- **ADS-16** A gestão escolhe o que cada TV passa: Treino e propaganda (padrão), Só treino ou Só propaganda. A escolha fica em TVs, Programação e Propaganda, e vale na hora.
+- **ADS-17** A TV só de propaganda passa os anúncios enquanto a academia está aberta e ignora a programação, que fica guardada. Ela não recebe envio, troca, agendamento nem aula. Se havia uma aula, ela segue até o fim.
+- **ADS-18** A TV só de treino não mostra anúncio. Onde houver "Alternar com a propaganda", fica o treino; onde houver só Propaganda, a Tela da academia.
 
 ## Critérios de aceite
 
@@ -37,3 +40,4 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - 29/12/2026, Rafael: imagem no anúncio entra agora (ADS-10 a 12).
 - 29/12/2026, Rafael: treino e propaganda podem dividir o mesmo horário (ADS-13 e 14). O tempo de treino entre os anúncios é ajustável.
 - 29/12/2026, Rafael: avançar antes do teste na academia; entra o QR code no anúncio (ADS-15).
+- 29/12/2026, Rafael: "o gestor da academia escolhe em qual tv passa o treino e em qual passam as propagandas" (ADS-16 a 18).

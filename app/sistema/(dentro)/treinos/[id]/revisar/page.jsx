@@ -20,7 +20,7 @@ export default async function RevisarTreino({ params }) {
   if (problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}?falta=1`);
   await chamarTVs(banco, conta);
   const tvs = (await listarTVs(banco, conta)).map((v) => ({
-    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: !v.aula && v.treinoId === t.id, aula: !!v.aula, depoisDaAula: !!v.aula && v.depois === t.id, ate: v.ate, comAds: v.comAds,
+    id: v.id, nome: v.nome, uso: v.uso, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: !v.aula && v.treinoId === t.id, aula: !!v.aula, depoisDaAula: !!v.aula && v.depois === t.id, ate: v.ate, comAds: v.comAds,
   }));
   const hoje = noFuso(new Date(), await fusoDa(banco, conta.academiaId));
   return (

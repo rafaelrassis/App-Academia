@@ -11,6 +11,7 @@ import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
+import { soAds } from "../../../lib/anuncio.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
 import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
@@ -41,7 +42,8 @@ export default async function Inicio({ searchParams }) {
   const seu = !aula && !prox && doDia[0];
   const restoDoDia = doDia.filter((t) => t.id !== seu?.id && !hoje.some((h) => h.treinoId === t.id));
   const naAula = aula && tvs.find((t) => t.aula === aula.id);
-  const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${tvs[0].id}&v=${tvs[0].envioId ?? ""}` : null;
+  const vitrine = tvs.find((t) => !soAds(t)) ?? tvs[0];
+  const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${vitrine.id}&v=${vitrine.envioId ?? ""}` : null;
   const treinos = todos.filter((t) => !t.importacaoId).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
@@ -55,7 +57,7 @@ export default async function Inicio({ searchParams }) {
     // TV desligada com a academia fechada é o normal.
     ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
     // INI-12. "Sem som" foi escolha de alguém na TV: não avisa.
-    ...tvs.filter((t) => t.conectada && t.som === "NAO_ATIVADO").map((t) => ({ chave: `s-${t.id}`, titulo: `TV ${t.nome}`, texto: "Som não ativado: o fim do descanso não apita. Na TV, toque em Ativar o som", href: "/sistema/tvs" })),
+    ...tvs.filter((t) => t.conectada && !soAds(t) && t.som === "NAO_ATIVADO").map((t) => ({ chave: `s-${t.id}`, titulo: `TV ${t.nome}`, texto: "Som não ativado: o fim do descanso não apita. Na TV, toque em Ativar o som", href: "/sistema/tvs" })),
     ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV", (t) => !t.conferir),
     ...deTreino("Rascunho", "Rascunho seu, ainda não enviado", (t) => t.meu),
   ];
@@ -84,7 +86,7 @@ export default async function Inicio({ searchParams }) {
                 : <Link className={e.pri} href="/sistema/treinos">Escolher treino</Link>}
           </div>
           </div>
-          {previa && <Quadro src={previa} titulo={seu ? `Prévia de ${seu.nome}` : naAula || !prox ? `Agora na TV ${(naAula || tvs[0]).nome}` : `Prévia de ${prox.nome}`} />}
+          {previa && <Quadro src={previa} titulo={seu ? `Prévia de ${seu.nome}` : naAula || !prox ? `Agora na TV ${(naAula || vitrine).nome}` : `Prévia de ${prox.nome}`} />}
         </section>
         {tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
         {hoje.length + outras.length > 0 && (

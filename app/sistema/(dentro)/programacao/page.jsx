@@ -5,6 +5,8 @@ import { listarTVs } from "../../../../lib/servidor/tvs.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { conteudoDe, lerGrade } from "../../../../lib/servidor/programacao.js";
 import { dataCurta, DIAS, doDia, faixa } from "../../../../lib/horario.js";
+import { soAds } from "../../../../lib/anuncio.js";
+import Uso from "../tvs/uso";
 import Atualiza from "../../atualiza";
 import { Acoes, Horario, Padrao, Remover } from "./partes";
 import e from "../../sistema.module.css";
@@ -40,6 +42,8 @@ export default async function Programacao({ searchParams }) {
           </nav>
         )}
         <p>{tv.nome} agora: <b>{tv.conteudo}</b> <span className={e.mut}>({tv.motivo})</span></p>
+        <section className={e.cx}><Uso key={tv.id} id={tv.id} nome={tv.nome} uso={tv.uso} /></section>
+        {soAds(tv) ? <p className={e.mut}>Os horários desta TV ficam guardados e voltam a valer quando ela passar treino.</p> : <>
         <nav className={e.abas} aria-label="Dia da semana">
           {DIAS.map((d, i) => <Link key={d} className={e.aba} scroll={false} href={vai(tv.id, i)} aria-current={i === dia ? "page" : undefined}>{d}</Link>)}
         </nav>
@@ -52,7 +56,7 @@ export default async function Programacao({ searchParams }) {
             </div>
             <div className={e.horas}>{[0, 6, 12, 18, 24].map((h) => <span key={h}>{h}h</span>)}</div>
           </div>
-          {horarios.map((h) => <Horario key={`${h.id}-${h.ini}-${h.fim}-${conteudoDe(h)}`} h={{ ...h, conteudo: conteudoDe(h) }} treinos={treinos} agora={eHoje && h.id === g.valendo} />)}
+          {horarios.map((h) => <Horario key={`${h.id}-${h.ini}-${h.fim}-${conteudoDe(h)}`} h={{ ...h, conteudo: conteudoDe(h) }} treinos={treinos} semAds={tv.uso === "treino"} agora={eHoje && h.id === g.valendo} />)}
           {!horarios.length && <p className={e.mut} style={{ marginBottom: 16 }}>Sem horários neste dia. A TV mostra o conteúdo padrão.</p>}
           <Acoes key={`${tv.id}-${dia}`} tv={tv.id} dia={dia} nomeDia={DIAS[dia]} copiavel={horarios.length > 0} />
           {!treinos.length && <p className={`${e.mut} ${e.peq}`} style={{ marginTop: 12 }}>Os treinos aparecem aqui depois do primeiro envio para a TV.</p>}
@@ -69,8 +73,9 @@ export default async function Programacao({ searchParams }) {
         </section>
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
           <h2>Conteúdo padrão</h2>
-          <Padrao key={`${tv.id}-${padrao}`} tv={tv.id} atual={padrao} treinos={treinos} />
+          <Padrao key={`${tv.id}-${padrao}`} tv={tv.id} atual={padrao} treinos={treinos} semAds={tv.uso === "treino"} />
         </section>
+        </>}
       </div>
     </>
   );

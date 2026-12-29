@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { CONTAGENS } from "../../../../../lib/aula.js";
+import { soAds } from "../../../../../lib/anuncio.js";
 import { juntar } from "../../../../../lib/treino.js";
 import { iniciar } from "../acoes";
 import e from "../../../sistema.module.css";
@@ -16,7 +17,7 @@ export default function Nova({ treino, versao, tvs, blocos, enviar, mostram, ges
   const [contagem, setContagem] = useState(10);
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState("");
-  const livre = (t) => t.conectada && !t.aula;
+  const livre = (t) => t.conectada && !t.aula && !soAds(t);
   const escolhidas = tvs.filter((t) => livre(t) && marcadas.includes(t.id));
   const mudas = escolhidas.filter((t) => SOM[t.som]);
 
@@ -47,7 +48,7 @@ export default function Nova({ treino, versao, tvs, blocos, enviar, mostram, ges
                 onChange={(ev) => { const sim = ev.target.checked; setErro(""); setMarcadas((l) => (sim ? [...l, t.id] : l.filter((x) => x !== t.id))); }}
               />
               <span className={e.quem} style={{ flexBasis: 0 }}><b>{t.nome}</b><span className={`${e.mut} ${e.peq}`}>{t.aula ? t.motivo : `Agora: ${t.conteudo}`}</span></span>
-              {!t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
+              {soAds(t) ? <span className={e.selo}>Só propaganda</span> : !t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
             </label>
           ))}
         </div>

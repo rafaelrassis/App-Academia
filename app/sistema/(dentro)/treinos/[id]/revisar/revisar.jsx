@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { soAds } from "../../../../../../lib/anuncio.js";
 import { frase } from "../../../../../../lib/treino.js";
 import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
@@ -23,7 +24,7 @@ const prazo = (tvs) => (new Set(tvs.map((t) => t.ate)).size === 1 ? tvs[0].ate :
 export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem, divididoInicial, mudou, hoje, gestao, endereco }) {
   const [marcadas, setMarcadas] = useState(() => {
     const mostram = tvs.filter((t) => t.mostra);
-    const ligadas = tvs.filter((t) => t.conectada && !t.aula);
+    const ligadas = tvs.filter((t) => t.conectada && !t.aula && !soAds(t));
     return (mostram.length ? mostram : ligadas.length === 1 ? ligadas : []).map((t) => t.id); // ENV-05
   });
   const [enviando, setEnviando] = useState(false);
@@ -57,7 +58,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
   }, []);
   useEffect(() => { if (feito) titulo.current?.focus(); }, [feito]);
 
-  const livre = (t) => depois || (t.conectada && !t.aula); // ENV-06
+  const livre = (t) => !soAds(t) && (depois || (t.conectada && !t.aula)); // ENV-06
   const escolhidas = tvs.filter((t) => livre(t) && marcadas.includes(t.id));
   const tambem = depois
     ? tvs.filter((t) => t.mostra && (mudou || (podeDividir && dividido) !== divididoInicial))
@@ -140,7 +141,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
                   <b>{t.nome}</b>
                   <span className={`${e.mut} ${e.peq}`}>{t.mostra ? "Já mostra este treino" : `Agora: ${t.conteudo}`}</span>
                 </span>
-                {!t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
+                {soAds(t) ? <span className={e.selo}>Só propaganda</span> : !t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
               </label>
             ))}
           </div>
@@ -165,7 +166,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
               <label className={e.campo}>Fim<input type="time" className={e.fld} value={hora.fim} onChange={muda("fim")} /></label>
             </div>
           )}
-          {escolhidas.length > 0 && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
+          {escolhidas.some((t) => t.uso !== "treino") && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
           {tvs.length > 0 && !(depois && pode) && (
             <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua na mesma programação."}</p>
           )}

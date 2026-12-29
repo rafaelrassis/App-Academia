@@ -6,18 +6,18 @@ export const Alternar = ({ classe = "", ...p }) => (
 );
 
 // O que a TV mostra: a lista e, com um treino escolhido, a opção de alternar (ADS-13).
-export default function Escolha({ rotulo, treinos, valor, mudar, disabled }) {
+export default function Escolha({ rotulo, treinos, valor, mudar, disabled, semAds }) {
   const { treino, ads } = lerEscolha(valor);
   return (
     <>
       <label className={e.campo}>{rotulo}
         <select className={e.fld} value={treino} disabled={disabled} onChange={(ev) => mudar(escolha(ev.target.value, ads))}>
           <option value="">Tela da academia</option>
-          <option value={PROPAGANDA}>Propaganda</option>
+          {(!semAds || treino === PROPAGANDA) && <option value={PROPAGANDA}>{semAds ? "Propaganda (esta TV não passa)" : "Propaganda"}</option>}
           {treinos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
         </select>
       </label>
-      {treino && treino !== PROPAGANDA && <Alternar classe={e.largo} checked={ads} disabled={disabled} onChange={(ev) => mudar(escolha(treino, ev.target.checked))} />}
+      {!semAds && treino && treino !== PROPAGANDA && <Alternar classe={e.largo} checked={ads} disabled={disabled} onChange={(ev) => mudar(escolha(treino, ev.target.checked))} />}
     </>
   );
 }

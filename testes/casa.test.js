@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
-import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
+import { sinal, conectarTV, listarTVs, mudarUso } from "../lib/servidor/tvs.js";
 import { mudarAparencia, mudarEquipamentos, mudarTempoDoTreino } from "../lib/servidor/casa.js";
 import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
@@ -258,4 +258,42 @@ test("EQP-12, 13 e critérios 3 e 4: cadastro opcional e aviso de falta", async 
   assert.match((await mudarEquipamentos(banco, g, { barra: -1 })).erro, /números/);
   assert.ok((await mudarEquipamentos(banco, g, { barra: 0, corda: "", nave: 3 })).ok);
   assert.deepEqual((await banco.academia.findFirst({ where: { id: g.academiaId } })).equipamentos, { barra: 0 });
+});
+
+test("ADS-16 a 18: a gestão escolhe o que cada TV passa", async () => {
+  const { id } = await criarTreino(banco, prof, { nome: "Peito", modalidade: "" });
+  const t = await lerTreino(banco, prof, id);
+  await salvarTreino(banco, prof, { ...t, blocos: [{ id: "b", nome: "A", formato: "Séries", minutos: 5, exercicios: [{ id: "e", nome: "Supino", prescricao: "" }] }] });
+  await poe({ titulo: "Plano", segundos: 10 });
+  const envia = () => enviarTreino(banco, prof, { id, versao: 2, tvs: [tv.id], ads: true }, { agora: T0 });
+  const usa = (uso, ator = g) => mudarUso(banco, ator, { id: tv.id, uso });
+  assert.ok((await envia()).ok);
+  await mudarPadrao(banco, g, { tv: tv.id, treino: id });
+  assert.match((await usa("treino", prof)).erro, /gestão/);
+  assert.ok((await usa("outro")).erro);
+  assert.ok((await mudarUso(banco, g, { id: "x", uso: "treino" })).erro);
+
+  assert.ok((await usa("propaganda")).ok);
+  assert.equal((await naTV()).conteudo.tipo, "propaganda");
+  assert.equal((await listarTVs(banco, g, { agora: T0 }))[0].motivo, "Esta TV passa só propaganda");
+  const nao = [envia(), trocarConteudo(banco, prof, { tv: tv.id, treino: id }, { agora: T0 }), iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 }), agendarTreino(banco, g, { id, versao: 2, tvs: [tv.id], quando: "semana", dia: 2, ini: "09:00", fim: "10:00" }, { agora: T0 })];
+  for (const r of await Promise.all(nao)) assert.match(r.erro, /só propaganda/);
+  const semana = Array(7).fill(null); // segunda fechada
+  semana[1] = { ini: 360, fim: 1320 };
+  await banco.academia.update({ where: { id: g.academiaId }, data: { funcionamento: semana } });
+  assert.deepEqual((await naTV()).conteudo, { tipo: "fechada", abre: "Abre amanhã às 06:00" });
+  assert.equal((await naTV(new Date("2026-12-29T12:00:00Z"))).conteudo.tipo, "propaganda");
+  await banco.academia.update({ where: { id: g.academiaId }, data: { funcionamento: [0, 1, 2, 3, 4, 5, 6].map(() => ({ ini: 0, fim: 1440 })) } });
+
+  assert.ok((await usa("treino")).ok);
+  const c = (await naTV()).conteudo;
+  assert.deepEqual([c.tipo, c.nome, c.anuncios], ["treino", "Peito", undefined], "o padrão guardado voltou");
+  await envia();
+  assert.equal((await naTV()).conteudo.anuncios, undefined);
+  await trocarConteudo(banco, prof, { tv: tv.id, treino: "propaganda" }, { agora: T0 });
+  assert.equal((await naTV()).conteudo.tipo, "academia");
+
+  assert.ok((await iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 })).ok);
+  await usa("propaganda");
+  assert.equal((await naTV()).conteudo.tipo, "aula", "a aula em andamento segue");
 });

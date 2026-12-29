@@ -9,7 +9,9 @@ import { voltarTV } from "../../acoes";
 import Atualiza from "../../atualiza";
 import { recadoAgora } from "../../../../lib/servidor/recado.js";
 import Dialogo from "./dialogo";
+import { soAds } from "../../../../lib/anuncio.js";
 import Recado from "./recado";
+import Uso from "./uso";
 import e from "../../sistema.module.css";
 
 const SOM = { FUNCIONANDO: ["ok", "Som funcionando"], SEM_SOM: ["atento", "Sem som"], NAO_ATIVADO: ["atento", "Som não ativado"] };
@@ -54,12 +56,13 @@ export default async function TVs() {
             </div>
             <div className={e.lin}>
               <span className={t.conectada ? e.ok : e.ruim}>{t.conectada ? "Conectada" : "Sem conexão"}</span>
-              {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
+              {t.conectada && !soAds(t) && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
             </div>
+            {gestao ? <Uso id={t.id} nome={t.nome} uso={t.uso} /> : t.uso !== "tudo" && <p className={`${e.mut} ${e.peq}`}>{soAds(t) ? "Passa só propaganda." : "Passa só treino."} A gestão escolhe.</p>}
             <div className={e.lin}>
               {t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
-              {!t.aula && <Dialogo
-                acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
+              {!t.aula && !soAds(t) && <Dialogo
+                acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados} semAds={t.uso === "treino"}
                 texto={`Vale ${t.ate}.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
               />}
               {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}

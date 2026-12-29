@@ -19,7 +19,7 @@ function useMudar() {
   return { erro, setErro, indo, fazer };
 }
 
-export function Horario({ h, treinos, agora }) {
+export function Horario({ h, treinos, agora, semAds }) {
   const antes = { ini: texto(h.ini), fim: texto(h.fim), treino: h.conteudo };
   const [v, setV] = useState(antes);
   const { erro, setErro, indo, fazer } = useMudar();
@@ -33,7 +33,7 @@ export function Horario({ h, treinos, agora }) {
     <form className={e.horario} onSubmit={salvar}>
       <label className={e.campo}>Início<input type="time" className={e.fld} {...campo("ini")} /></label>
       <label className={e.campo}>Fim<input type="time" className={e.fld} {...campo("fim")} /></label>
-      <Escolha rotulo={agora ? "Mostra agora" : "Mostra"} treinos={treinos} valor={v.treino} disabled={indo} mudar={(x) => { setErro(""); setV((a) => ({ ...a, treino: x })); }} />
+      <Escolha rotulo={agora ? "Mostra agora" : "Mostra"} semAds={semAds} treinos={treinos} valor={v.treino} disabled={indo} mudar={(x) => { setErro(""); setV((a) => ({ ...a, treino: x })); }} />
       {mudou
         ? <div className={e.lin}><button className={e.pri} disabled={indo}>{indo ? "Salvando…" : "Salvar"}</button><button type="button" className={e.btn} disabled={indo} onClick={() => setV(antes)}>Cancelar</button></div>
         : <button type="button" className={e.perigo} disabled={indo} aria-label={`Remover das ${antes.ini} às ${antes.fim}`} onClick={() => fazer("remover", { id: h.id })}>Remover</button>}
@@ -71,12 +71,12 @@ export function Acoes({ tv, dia, nomeDia, copiavel }) {
   );
 }
 
-export function Padrao({ tv, atual, treinos }) {
+export function Padrao({ tv, atual, treinos, semAds }) {
   const [v, setV] = useState(atual);
   const { erro, indo, fazer } = useMudar();
   return (
     <form className={e.pilha} style={{ gap: 12 }} onSubmit={(ev) => { ev.preventDefault(); fazer("padrao", { tv, treino: v }, (r) => { if (r.erro) setV(atual); }); }}>
-      <Escolha rotulo="Fora dos horários, a TV mostra" treinos={treinos} valor={v} disabled={indo} mudar={setV} />
+      <Escolha rotulo="Fora dos horários, a TV mostra" semAds={semAds} treinos={treinos} valor={v} disabled={indo} mudar={setV} />
       {v !== atual && <div className={e.lin}><button className={e.pri} disabled={indo}>{indo ? "Salvando…" : "Salvar"}</button><button type="button" className={e.btn} disabled={indo} onClick={() => setV(atual)}>Cancelar</button></div>}
       <p className={e.erro} role="alert">{erro}</p>
     </form>

@@ -4,6 +4,8 @@ import { noFuso } from "../../../../lib/horario.js";
 import { listarAnuncios } from "../../../../lib/servidor/anuncios.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
+import { listarTVs } from "../../../../lib/servidor/tvs.js";
+import Uso from "../tvs/uso";
 import Anuncios from "./anuncios";
 import Tempo from "./tempo";
 import e from "../../sistema.module.css";
@@ -12,7 +14,7 @@ const dia = (d) => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
 export default async function Propaganda() {
   const conta = await exigirGestao();
-  const todos = await listarAnuncios(obterBanco(), conta);
+  const [todos, tvs] = await Promise.all([listarAnuncios(obterBanco(), conta), listarTVs(obterBanco(), conta)]);
   const hoje = noFuso(new Date(), conta.academia.fuso).data;
   const ciclo = noCiclo(todos, hoje);
   return (
@@ -24,10 +26,16 @@ export default async function Propaganda() {
       <div className={e.revisar}>
         <Anuncios hoje={hoje} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
         <div className={e.pilha}>
+        {tvs.length > 0 && (
+          <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
+            <h2>O que cada TV passa</h2>
+            {tvs.map((t) => <Uso key={t.id} id={t.id} nome={t.nome} uso={t.uso} rotulo={t.nome} />)}
+          </section>
+        )}
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
           <h2>Prévia do primeiro</h2>
           <div className={e.quadro}><iframe title="Prévia da TV" src={`/sistema/tv/previa?anuncio=1&v=${encodeURIComponent(JSON.stringify([ciclo[0]?.titulo, ciclo[0]?.texto, ciclo[0]?.imagem?.id, ciclo[0]?.link, conta.academia.cor]))}`} /></div>
-          <p className={`${e.mut} ${e.peq}`}>Para exibir, escolha Propaganda em um horário ou no conteúdo padrão da <Link href="/sistema/programacao">Programação</Link>, ou em Trocar conteúdo, na tela <Link href="/sistema/tvs">TVs</Link>.</p>
+          <p className={`${e.mut} ${e.peq}`}>Em uma TV com treino e propaganda, escolha Propaganda em um horário ou no conteúdo padrão da <Link href="/sistema/programacao">Programação</Link>, ou em Trocar conteúdo, na tela <Link href="/sistema/tvs">TVs</Link>.</p>
         </section>
         <Tempo inicial={conta.academia.treinoNaTela} />
         </div>
