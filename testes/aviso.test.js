@@ -73,3 +73,8 @@ test("CON-13 com aviso: a TV quieta é chamada, e só quem não responde aparece
   assert.equal(await conectada(as(6, 40)), true);
   assert.equal(await conectada(as(7, 0)), false, "sumiu por mais de 35 minutos");
 });
+
+test("CON-24 a TV informa a versão no formato que o Pusher aceita (x.y.z)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  assert.match(await readFile(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), /protocol=7&client=treino-tv&version=\d+\.\d+\.\d+"/);
+});

@@ -267,7 +267,7 @@
   function ouvir(e) {
     if (!e || linha || religa || !window.WebSocket) return;
     var ws;
-    try { ws = new WebSocket(e.endereco + "/app/" + e.chave + "?protocol=7&client=treino-tv&version=1"); } catch (x) { return; }
+    try { ws = new WebSocket(e.endereco + "/app/" + e.chave + "?protocol=7&client=treino-tv&version=1.0.0"); } catch (x) { return; }
     linha = ws;
     function fecha(codigo) {
       if (linha !== ws) return;
