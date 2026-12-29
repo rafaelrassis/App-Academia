@@ -6,7 +6,7 @@ Protótipo navegável: o professor monta o treino no painel e publica nas TVs da
 
 | Rota | O que é |
 | --- | --- |
-| `/` | Índice do protótipo |
+| `/prototipo` | Índice do protótipo (a home, `/`, abre o sistema) |
 | `/tv` | TV · treino do dia (A, B e C) com cache local e selo de offline |
 | `/tv/foco` | TV · modo foco, um exercício por vez com cronômetro |
 | `/painel` | Painel do professor: monta o treino e envia para as telas |

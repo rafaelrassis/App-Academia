@@ -18,7 +18,7 @@ export default function Nav({ atual }) {
 
   return (
     <nav className="side">
-      <Link href="/" className="side-brand" style={{ textDecoration: "none" }}>
+      <Link href="/prototipo" className="side-brand" style={{ textDecoration: "none" }}>
         <span className="side-logo">
           <Icone size={20} />
         </span>

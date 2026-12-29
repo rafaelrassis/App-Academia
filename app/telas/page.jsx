@@ -56,7 +56,7 @@ export default function Telas() {
       </div>
       <p style={{ color: "#8a8f98", fontSize: 17, lineHeight: 1.6, marginTop: 16 }}>
         Desenhos de referência. Clique para abrir em tamanho real.{" "}
-        <Link href="/" style={{ color: "#ff5c1a" }}>
+        <Link href="/prototipo" style={{ color: "#ff5c1a" }}>
           Voltar ao protótipo navegável
         </Link>
         .
