@@ -5,6 +5,7 @@ import { LIMITE } from "../../../../lib/treino.js";
 import { useRouter } from "next/navigation";
 import { lerLinhas, lerMeses, lerPaginas } from "../../../../lib/pdf.js";
 import { passagem } from "./passagem";
+import AjudaPdf from "./ajuda-pdf";
 import { criar } from "./acoes";
 import e from "../../sistema.module.css";
 
@@ -61,6 +62,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
           {base === "pdf" && (
             <label className={e.campo}>Arquivo PDF<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept="application/pdf,.pdf" /><span className={e.peq}>O PDF é lido só neste aparelho.</span></label>
           )}
+          {base === "pdf" && <AjudaPdf />}
           <label className={e.campo}>{base === "pdf" ? "Nome (se vazio, vale o título do PDF)" : "Nome"}<input className={e.fld} name="nome" required={base !== "pdf"} maxLength={LIMITE.nome} autoComplete="off" placeholder="Treino A · Peito e tríceps" value={nome} onChange={(ev) => setNome(ev.target.value)} /></label>
           <label className={e.campo}>Modalidade<input className={e.fld} name="modalidade" list="novo-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
           <datalist id="novo-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>

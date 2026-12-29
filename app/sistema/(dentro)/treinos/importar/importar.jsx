@@ -7,6 +7,7 @@ import { lerMeses, lerPaginas } from "../../../../../lib/pdf.js";
 import { dataCurta, DIAS, diaDaData } from "../../../../../lib/horario.js";
 import { LIMITE, resumoBloco } from "../../../../../lib/treino.js";
 import { importar } from "../acoes";
+import AjudaPdf from "../ajuda-pdf";
 import { passagem } from "../passagem";
 import e from "../../../sistema.module.css";
 
@@ -81,6 +82,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
         <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O PDF é lido só neste aparelho.</p>
         {lendo && <p role="status">Lendo o PDF…</p>}
         {!lido && <p className={e.erro} role="alert">{erro}</p>}
+        <AjudaPdf />
       </section>
       {lido && (
         <form className={e.pilha} onSubmit={mandar}>

@@ -239,3 +239,4 @@ button.passo { cursor: pointer; }
 .detalhe { flex-basis: 100%; }
 .detalhe summary { min-height: 44px; display: flex; align-items: center; color: var(--mut); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .detalhe ul { margin: 4px 0 12px; padding-left: 20px; overflow-wrap: anywhere; }
+.ajuda { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; line-height: 1.5; }

@@ -30,6 +30,8 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-17** Cada treino fica marcado no seu dia. No dia, ele é o destaque do Início, pronto para iniciar a aula, para professor e gestão. O Início mostra também o treino do próximo dia marcado, para conferir na véspera. Data que já passou não entra; dia que já tem treino vem desmarcado.
 - **PDF-18** A gestão pode, na mesma tela, programar as TVs e o horário: o treino do dia aparece sozinho. Horário que já existe naquela data fica como está, e o resultado avisa.
 - **PDF-19** Dá para desfazer uma importação inteira: os treinos vão para Arquivados e saem dos dias e das TVs. Professor só desfaz a que ele fez e que não está nas TVs.
+- **PDF-20** Onde se escolhe o PDF há um exemplo com um mês de treinos, para ver em PDF ou baixar em Word e preencher. O exemplo sempre importa sem erro.
+- **PDF-21** No mesmo lugar, um aviso: quem tem um documento em outro formato entra em contato com o suporte para liberar a ferramenta para ele. Cada formato é estudado a pedido. O botão de contato aparece quando `lib/suporte.js` tiver o número ou link.
 
 ## Critérios de aceite
 
@@ -40,6 +42,8 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 5. Dado um treino importado para hoje, quando o professor abre o Início, então ele está em destaque com "Iniciar aula".
 
 ## Decisões
+
+- 29/12/2026, Rafael: a importação fica como está por enquanto. Exemplo de arquivo para o usuário, e documento específico passa pelo suporte, um a um.
 
 - 29/12/2026, Rafael: a importação pode ser de meses; o sistema lê, cria os treinos, e quando o professor chega o do dia já está pronto. Os detalhes (PDF-12 a 19) são proposta do Claude.
 
