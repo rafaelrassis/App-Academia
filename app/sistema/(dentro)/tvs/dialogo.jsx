@@ -24,6 +24,7 @@ export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto
             <label className={e.campo}>Mostrar
               <select name="treino" className={e.fld} defaultValue="">
                 <option value="">Tela da academia</option>
+                <option value="propaganda">Propaganda</option>
                 {treinos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
               </select>
             </label>

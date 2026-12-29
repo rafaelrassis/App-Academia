@@ -1,0 +1,13 @@
+import { exigirGestao } from "../../../../lib/servidor/sessao.js";
+import Painel from "./painel";
+import e from "../../sistema.module.css";
+
+export default async function Aparencia() {
+  const { academia: a } = await exigirGestao();
+  return (
+    <>
+      <div className={e.cab}><h1>Aparência</h1><p>Muda em todas as TVs na hora</p></div>
+      <Painel inicial={{ nome: a.nome, recado: a.recado, cor: a.cor, relogio: a.relogio }} />
+    </>
+  );
+}

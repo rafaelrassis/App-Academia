@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { frase } from "../../../../../../lib/treino.js";
+import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
 import { agendar, enviar } from "../../acoes";
+import Separe from "./separe";
 import e from "../../../../sistema.module.css";
 
 const SOM = { SEM_SOM: "Sem som", NAO_ATIVADO: "Som não ativado" };
@@ -15,7 +17,7 @@ const PEQUENA = 1.5; // % da largura da tela; abaixo disso é difícil ler de lo
 const prazo = (tvs) => (new Set(tvs.map((t) => t.ate)).size === 1 ? tvs[0].ate : "até a próxima troca da programação");
 
 // ENV-04 a 09, 12, 14 e 19
-export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial, mudou, hoje, gestao, endereco }) {
+export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem, divididoInicial, mudou, hoje, gestao, endereco }) {
   const [marcadas, setMarcadas] = useState(() => {
     const mostram = tvs.filter((t) => t.mostra);
     const ligadas = tvs.filter((t) => t.conectada && !t.aula);
@@ -33,6 +35,10 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
     return { quando: "data", data: hoje.data, dia: hoje.dia, ini: texto(ini), fim: texto(ini + 60) };
   });
   const muda = (campo) => (ev) => { const v = ev.target.value; setErro(""); setHora((h) => ({ ...h, [campo]: campo === "dia" ? Number(v) : v })); };
+  const [alunos, setAlunos] = useState(0); // EQP-07
+  const [ajustes, setAjustes] = useState({});
+  const lista = separar(exercicios, { alunos, ajustes, tem });
+  const separe = resumoSepare(lista.itens, alunos);
   const podeDividir = blocos > 1;
   const quadro = useRef(null);
   const titulo = useRef(null);
@@ -65,6 +71,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
     if (r.erro) setErro(r.erro); else setFeito({ ...r, prazo: escolhidas.length ? ` ${prazo(escolhidas)}` : "" });
   }
 
+  const caixaSepare = <Separe lista={lista} alunos={alunos} mudarAlunos={(n) => { setAlunos(n); setAjustes({}); }} ajustar={(k, n) => setAjustes((a) => ({ ...a, [k]: n }))} />; // EQP-09
   if (feito) {
     return (
       <div className={`${e.pilha} ${e.estreita}`}>
@@ -74,6 +81,13 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
           {feito.depois?.length > 0 && <p>{frase(feito.depois, "mostra", "mostram")} a versão nova depois da aula.</p>}
           {feito.substitui?.length > 0 && <p>Nesse período, o treino entra no lugar da programação da semana em {feito.substitui.join(", ")}.</p>}
         </div>
+        {separe && ( // EQP-11 e 13
+          <section className={e.cx}>
+            <h2>Separe para a aula</h2>
+            <p>{separe[0].toUpperCase() + separe.slice(1)}.</p>
+            {lista.itens.filter((i) => i.falta).map((i) => <p key={i.k} className={e.alerta}>{i.nome}: {i.falta[0].toLowerCase() + i.falta.slice(1)}.</p>)}
+          </section>
+        )}
         <div className={e.lin}>
           {feito.quando ? <Link className={e.pri} href="/sistema/programacao">Ver a programação</Link> : <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${id}`}>Iniciar aula</Link><Link className={e.btn} href="/sistema/tvs">Ver as TVs</Link></>}
           <Link className={e.btn} href="/sistema">Início</Link>
@@ -101,6 +115,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
               <span className={e.quem} style={{ flexBasis: 0 }}><b>Dividir em duas telas</b><span className={`${e.mut} ${e.peq}`}>Na TV, elas se alternam a cada 20 segundos</span></span>
             </label>
           )}
+          <div className={e.soLargo}>{caixaSepare}</div>
         </div>
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
           <h2 id="onde">Em quais TVs?</h2>
@@ -151,6 +166,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
             {enviando ? "Aguarde…" : depois ? "Agendar" : "Enviar para a TV"}
           </button>}
         </section>
+        <div className={e.soCel}>{caixaSepare}</div>
       </div>
     </>
   );

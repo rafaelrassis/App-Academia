@@ -63,8 +63,51 @@
     return "<h1>TV " + esc(dados.nome) + " conectada</h1><p>Falta testar o som, que avisa o fim do descanso. São três toques.</p>"
       + botao("testar", "Ativar e testar o som", "pri");
   }
+  // Aparência (spec 12). A cor vai em uma folha à parte: trocar não refaz a tela nem mexe no cronômetro.
+  var folha = document.createElement("style"), pintada = "";
+  document.getElementsByTagName("head")[0].appendChild(folha);
+  function cara() { return (dados && dados.cara) || {}; }
+  function pinta() {
+    var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a";
+    if (c === pintada) return;
+    pintada = c;
+    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,button.pri{background:" + c + "}";
+  }
+  function poeHora() {
+    var alvo = document.getElementById("hora"), d = new Date(Date.now() + ajuste + (cara().fuso || 0)), h = d.getUTCHours(), m = d.getUTCMinutes();
+    var t = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+    if (alvo && alvo.innerHTML !== t) alvo.innerHTML = t;
+  }
+  setInterval(poeHora, 1000);
+  function recado() { return cara().recado ? '<div class="recado">' + esc(cara().recado) + "</div>" : ""; }
+  function altoRecado() { var r = tela.querySelector(".recado"); return r ? r.offsetHeight : 0; }
+  function icone(k) {
+    var l = window.tvIcones || {};
+    return l.hasOwnProperty(k) ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + l[k] + "</svg>" : "";
+  }
+
+  // Propaganda: pelo relógio, para as TVs mostrarem o mesmo anúncio juntas (ADS-04).
+  var anuncio = -1;
+  function qualAnuncio(l) {
+    var total = 0, i;
+    for (i = 0; i < l.length; i++) total += l[i].segundos;
+    var t = ((Date.now() + ajuste) / 1000) % total;
+    for (i = 0; i < l.length - 1; i++) { t -= l[i].segundos; if (t < 0) return i; }
+    return l.length - 1;
+  }
+  function htmlAnuncio(c) {
+    anuncio = qualAnuncio(c.anuncios);
+    var a = c.anuncios[anuncio];
+    return '<div class="ad"><div><h1>' + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div></div>";
+  }
+  setInterval(function () {
+    var c = dados && dados.estado === "conectada" && dados.conteudo;
+    if (c && c.anuncios && qualAnuncio(c.anuncios) !== anuncio) mostra();
+  }, 250);
+
   function htmlConteudo() {
     var c = dados.conteudo;
+    if (c && c.anuncios) return htmlAnuncio(c) + semSom();
     if (c && c.tipo === "aula") return htmlAula(c, tempos(c)) + semSom();
     if (c && c.tipo === "fechada") return '<div class="fechada"><h1>' + esc(dados.academia) + "</h1><p>" + esc(c.abre) + "</p></div>" + semSom();
     return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>") + semSom();
@@ -90,23 +133,23 @@
     var e = c.estado, b = c.blocos[e.bloco], x = b.exercicios[e.exercicio], i;
     if (t.falta) return '<div class="aula conta"><p>Prepare-se</p><div class="num" id="falta"></div><h1>' + esc(b.nome) + "</h1></div>";
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
-    var h = '<div class="aula"><div class="topo"><div class="tit"><small>' + esc(c.nome) + "</small><h1>" + esc(b.nome) + "</h1><small>"
+    var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
       + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>"
       + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + rotulo + "</small></div></div>";
     if (!e.umPorVez) {
       h += '<div id="cabe" data-max="5.5" data-min="1.2">';
-      for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin"><span>' + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
-      return h + "</div></div>";
+      for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin"><span>' + icone(b.exercicios[i].ic) + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
+      return h + "</div>" + recado() + "</div>";
     }
     var seguintes = b.exercicios.slice(e.exercicio + 1, e.exercicio + 4), prox = c.blocos[e.bloco + 1], pe = "";
     for (i = 0; i < seguintes.length; i++) pe += (i ? '<span class="sep">·</span>' : "") + esc(seguintes[i].nome);
     pe = pe ? "<small>A seguir</small>" + pe : prox ? "<small>Próximo bloco</small>" + esc(prox.nome) : "<small>Último exercício</small>";
     return h + '<div id="cabe" data-max="9" data-min="2" class="um' + (t.descanso ? " com" : "") + '">'
       + (t.descanso ? '<div class="desc"><small>' + (t.pausada ? "Descanso pausado" : "Descanso") + '</small><div id="desc"></div></div>' : "")
-      + '<div class="nome">' + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div></div>";
+      + '<div class="nome">' + icone(x.ic) + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div>" + recado() + "</div>";
   }
   function ajustaAula(alvo) {
-    var pe = tela.querySelector(".pe"), sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.024 - (pe ? pe.offsetHeight : 0);
+    var pe = tela.querySelector(".pe"), sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.024 - (pe ? pe.offsetHeight : 0) - altoRecado();
     var min = Number(alvo.getAttribute("data-min"));
     alvo.style.columnCount = "";
     for (var colunas = 1; colunas <= 2; colunas++) {
@@ -143,7 +186,7 @@
         if (!b) { h += '<div class="bl nada"></div>'; continue; }
         h += '<div class="bl"><h2>' + esc(b.nome) + "</h2><small>" + esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
         for (var e = 0; e < b.exercicios.length; e++) {
-          h += '<div class="ex">' + esc(b.exercicios[e].nome) + (b.exercicios[e].prescricao ? " <b>" + esc(b.exercicios[e].prescricao) + "</b>" : "") + "</div>";
+          h += '<div class="ex">' + icone(b.exercicios[e].ic) + esc(b.exercicios[e].nome) + (b.exercicios[e].prescricao ? " <b>" + esc(b.exercicios[e].prescricao) + "</b>" : "") + "</div>";
         }
         h += "</div>";
       }
@@ -152,7 +195,7 @@
     return h;
   }
   function htmlTreino(c) {
-    return '<div class="treino"><div class="casa"><span id="qual"></span>' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div></div>';
+    return '<div class="treino"><div class="casa">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
   }
   // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
   function divide(bs) {
@@ -166,7 +209,7 @@
   }
   // A maior letra que cabe, em vw; 0 se nem a menor cabe.
   function mede(alvo, bs) {
-    var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012;
+    var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
     var melhor = { letra: 0, porFila: Math.min(6, bs.length), junto: true };
     // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
     for (var junto = 0; junto < 2 && melhor.letra < 1.5; junto++) {
@@ -206,6 +249,7 @@
   }, 500);
 
   function mostra() {
+    pinta();
     var teste = !previa && dados && dados.estado === "conectada" && !le("som");
     var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : teste ? htmlSom() : htmlConteudo();
     // Mudança só nos blocos não aparece em h: o envio entra na comparação.
@@ -213,6 +257,7 @@
     if (chaveTela !== ultimoHtml) {
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";
+      poeHora();
       if (!teste) ajusta();
       if (document.getElementById("rel") || document.getElementById("falta")) anda();
       var b = tela.querySelector("button"); // controle remoto: já chega no botão
@@ -252,14 +297,14 @@
       guarda("chave", r.chave);
       guarda("som", ""); som = "NAO_ATIVADO"; passo = "testar";
       venceEm = Date.now() + r.restam * 1000;
-    } else if (r.conteudo.envio && !r.conteudo.blocos) {
+    } else if (r.conteudo.envio && !r.conteudo.blocos && !r.conteudo.anuncios) {
       if (r.conteudo.estado) dados.conteudo.estado = r.conteudo.estado; // aula: os blocos são os mesmos, o ponto não
       r.conteudo = dados.conteudo; // nada mudou: o servidor não repete os blocos
     }
     delete r.agora; // muda sempre: não pode ir para a memória
     dados = r;
     // Para ligar sem internet já com o último conteúdo (CON-14).
-    var texto = r.estado === "conectada" ? JSON.stringify({ estado: r.estado, nome: r.nome, academia: r.academia, conteudo: r.conteudo }) : "";
+    var texto = r.estado === "conectada" ? JSON.stringify({ estado: r.estado, nome: r.nome, academia: r.academia, cara: r.cara, conteudo: r.conteudo }) : "";
     if (texto !== le("ultimo")) guarda("ultimo", texto);
   }
   // Aviso (CON-24): a TV fica ouvindo e só busca quando alguém muda algo. Sem o aviso, consulta como antes.
@@ -351,6 +396,14 @@
     dados = previa.dados;
     ajuste = dados.agora - Date.now();
     mostra();
+    // A tela Aparência manda o que está sendo digitado (APA-04).
+    window.addEventListener("message", function (ev) {
+      if (ev.origin !== location.origin || !ev.data || !ev.data.tvCara) return;
+      dados.academia = ev.data.academia;
+      ev.data.tvCara.fuso = cara().fuso;
+      dados.cara = ev.data.tvCara;
+      mostra();
+    });
     if (previa.viva) setTimeout(acompanha, 2000);
     return;
   }

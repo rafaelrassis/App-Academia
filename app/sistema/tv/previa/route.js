@@ -1,24 +1,43 @@
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
-import { conteudoParaTela, verTV } from "../../../../lib/servidor/tvs.js";
+import { lerCiclo } from "../../../../lib/servidor/noar.js";
+import { caraDa, conteudoParaTela, verTV } from "../../../../lib/servidor/tvs.js";
 import { lerTreino } from "../../../../lib/servidor/treinos.js";
-import { soConteudo, limparBlocos } from "../../../../lib/treino.js";
+import { limparBlocos } from "../../../../lib/treino.js";
+import { comIcones } from "../../../../lib/equipamento.js";
+import { noFuso } from "../../../../lib/horario.js";
 import { pagina } from "../pagina.js";
 
+// A prévia da Aparência não depende de ter treino.
+const EXEMPLO = {
+  tipo: "treino", envio: "previa", nome: "Treino A", blocos: comIcones([
+    ["Aquecimento", "Tempo livre", 10, [["Corrida leve", "5 min"], ["Mobilidade de ombro", "2 × 10"]]],
+    ["Força", "Séries", null, [["Supino com barra", "4 × 10 · 90s"], ["Remada com halter", "4 × 12"], ["Kettlebell swing", "3 × 15"]]],
+    ["Final", "AMRAP", 8, [["Burpee", "10"], ["Pular corda", "50"]]],
+  ].map(([nome, formato, minutos, l]) => ({ nome, formato, minutos, exercicios: l.map(([n, prescricao]) => ({ nome: n, prescricao })) }))),
+};
+
+// ?exemplo e ?anuncio servem à Aparência e à Propaganda.
 // ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
 // Com &viva=1 a página se atualiza, pedindo &json=1.
 export async function GET(req) {
   const conta = await exigirConta();
   const banco = obterBanco();
   const q = new URL(req.url).searchParams;
-  const base = { estado: "conectada", academia: conta.academia.nome };
+  const agora = new Date();
+  const base = { estado: "conectada", ...caraDa(conta.academia, agora) };
   let dados = null;
   if (q.has("treino")) {
     const t = await lerTreino(banco, conta, q.get("treino"));
-    if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: soConteudo(limparBlocos(t.blocos)), duasTelas: q.has("duas") } };
+    if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: comIcones(limparBlocos(t.blocos)), duasTelas: q.has("duas") } };
+  } else if (q.has("exemplo")) {
+    dados = { ...base, conteudo: EXEMPLO };
+  } else if (q.has("anuncio")) {
+    const { anuncios } = await lerCiclo(banco, conta.academiaId, noFuso(agora, conta.academia.fuso).data);
+    dados = { ...base, conteudo: anuncios.length ? { tipo: "propaganda", envio: "previa", anuncios: anuncios.slice(0, 1) } : { tipo: "academia" } };
   } else {
     const tv = await verTV(banco, conta, q.get("tv"));
-    if (tv) dados = { ...base, conteudo: await conteudoParaTela(banco, tv, new Date()) };
+    if (tv) dados = { ...base, conteudo: await conteudoParaTela(banco, tv, agora) };
   }
   if (!dados) return new Response("Não encontramos essa tela.", { status: 404 });
   dados.agora = Date.now(); // para o cronômetro da aula

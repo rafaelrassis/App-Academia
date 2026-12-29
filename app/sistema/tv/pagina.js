@@ -1,6 +1,10 @@
+import { EQUIP } from "../../../lib/equipamento.js";
+
 // Página da TV, fora do React: precisa abrir em navegador de TV antigo (CON-18).
 // A prévia usa a mesma página, com o conteúdo já dentro dela.
 // Sem gap de flex, clamp, grid ou inset: faltam em navegadores anteriores a 2020.
+const icones = JSON.stringify(Object.fromEntries(Object.entries(EQUIP).map(([k, [, desenho]]) => [k, desenho]))).replace(/</g, "\\u003c");
+
 export const pagina = (previa) => `<!doctype html>
 <html lang="pt-BR"${previa ? ' class="previa"' : ""}>
 <head>
@@ -23,7 +27,7 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 /* Treino: medidas em vw, e o tv.js escolhe a maior letra que cabe. */
 .treino { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 2.4vw 2.4vw 0; overflow: hidden; text-align: left; }
 .treino .casa { font: 700 2.2vw/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: #a3a9b2; }
-.treino .casa span { float: right; }
+.treino .casa span { float: right; margin-left: 1em; }
 .treino h1 { margin: .6vw 0 1.2vw; font-size: 4.6vw; line-height: 1; color: #ff5c1a; }
 .fila { display: table; table-layout: fixed; width: 100%; border-spacing: 1vw; margin: 0 -1vw; width: calc(100% + 2vw); }
 .fila + .fila { margin-top: -1vw; }
@@ -35,6 +39,14 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ex b { display: block; color: #fff; }
 .junto .ex { padding: .2em 0; }
 .junto .ex b { display: inline; margin-left: .3em; }
+.ic { width: 1em; height: 1em; margin-right: .35em; vertical-align: -.13em; color: #ff5c1a; }
+.recado { position: absolute; left: 0; right: 0; bottom: 0; height: 4.2vw; padding: 0 2.8vw; overflow: hidden; background: #15171c; color: #f5f6f7; font: 700 2.2vw/4.2vw "Barlow Condensed", "Arial Narrow", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.comrec .pe { bottom: 4.2vw; padding-bottom: 1.2vw; }
+/* Propaganda */
+.ad { display: table; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ff5c1a; color: #0c0d10; text-align: center; }
+.ad > div { display: table-cell; vertical-align: middle; padding: 3vw 6vw; }
+.ad h1 { margin: 0; font-size: 8.6vw; line-height: 1; word-wrap: break-word; }
+.ad p { max-width: none; margin: 2vw 0 0; font-size: 3.4vw; font-weight: 600; line-height: 1.25; color: #0c0d10; word-wrap: break-word; }
 /* Fechada: quase apagada, para não marcar a tela durante a noite. */
 .fechada h1 { margin: 0; font-size: 3em; color: #4a4e57; }
 .fechada p { margin-top: .4em; color: #4a4e57; }
@@ -89,6 +101,7 @@ button:focus { outline: 4px solid #f5f6f7; outline-offset: 4px; }
 })();
 </script>
 ${previa ? `<script>window.tvPrevia = ${JSON.stringify(previa).replace(/</g, "\\u003c")};</script>` : ""}
+<script>window.tvIcones = ${icones};</script>
 <script src="/sistema/tv.js"></script>
 </body>
 </html>`;

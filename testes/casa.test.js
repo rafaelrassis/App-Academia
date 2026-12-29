@@ -1,0 +1,145 @@
+import { test, before, beforeEach, after } from "node:test";
+import assert from "node:assert/strict";
+import { banco, migrar, comGestao, MIN } from "./apoio.js";
+import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
+import { mudarAparencia, mudarEquipamentos } from "../lib/servidor/casa.js";
+import { ativarAnuncio, listarAnuncios, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
+import { adicionarHorario, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
+import { trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
+import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
+import { iniciarAula } from "../lib/servidor/aulas.js";
+import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
+import { aplicarTravas, ICONES, limparBlocos, mesmoConteudo, mudouEstrutura } from "../lib/treino.js";
+
+let g, prof, tv, chave;
+const T0 = new Date("2026-12-28T12:00:00Z"); // segunda, 9h
+const mais = (min) => new Date(T0.getTime() + min * MIN);
+before(migrar);
+beforeEach(async () => {
+  g = await comGestao();
+  prof = await banco.conta.create({ data: { nome: "Lucas Prado", email: "l@um.com", senhaHash: "x.y", academiaId: g.academiaId, situacao: "ATIVA" } });
+  const c = await sinal(banco, {}, { agora: T0 });
+  chave = c.chave;
+  assert.ok((await conectarTV(banco, g, { nome: "Sala 1", codigo: c.codigo }, { agora: T0 })).ok);
+  tv = await banco.tV.findFirst();
+});
+after(() => banco.$disconnect());
+const naTV = (agora = T0, tem) => sinal(banco, { chave, som: "FUNCIONANDO", tem }, { agora });
+const VISUAL = { nome: "Academia Dois", recado: "Guarde as anilhas", cor: "azul", relogio: false };
+const poe = (dados, agora = T0) => salvarAnuncio(banco, g, dados, { agora });
+
+test("APA-01, 02, 03 e 07: a gestão muda, com limites, e a TV recebe", async () => {
+  assert.deepEqual((await naTV()).cara, { cor: "#ff5c1a", recado: "", relogio: true, fuso: -3 * 60 * MIN });
+  assert.match((await mudarAparencia(banco, prof, VISUAL)).erro, /gestão/);
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, nome: " " })).erro, /nome/);
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, recado: "x".repeat(81) })).erro, /80/);
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, cor: "#fff" })).erro, /cores/);
+  assert.deepEqual(await mudarAparencia(banco, g, VISUAL), { ok: true });
+  const r = await naTV();
+  assert.deepEqual([r.academia, r.cara.cor, r.cara.recado, r.cara.relogio], ["Academia Dois", "#38bdf8", "Guarde as anilhas", false]);
+});
+
+test("APA critério 1: trocar a cor na aula não mexe no cronômetro", async () => {
+  const { id } = await criarTreino(banco, prof, { nome: "T", modalidade: "" });
+  const t = await lerTreino(banco, prof, id);
+  await salvarTreino(banco, prof, { ...t, blocos: [{ id: "b", nome: "A", formato: "Séries", minutos: 5, exercicios: [{ id: "e", nome: "Supino com barra", prescricao: "" }] }] });
+  await naTV();
+  assert.ok((await iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 5 }, { agora: T0 })).ok);
+  const antes = await naTV(mais(1));
+  assert.equal(antes.conteudo.blocos[0].exercicios[0].ic, "barra");
+  await mudarAparencia(banco, g, VISUAL);
+  const depois = await naTV(mais(1));
+  assert.deepEqual(depois.conteudo, antes.conteudo);
+  assert.equal(depois.cara.cor, "#38bdf8");
+});
+
+test("ADS-01 a 03: criar com limites, editar, ordenar, desativar e remover", async () => {
+  assert.match((await salvarAnuncio(banco, prof, { titulo: "A" })).erro, /gestão/);
+  for (const [d, e] of [[{ titulo: " " }, /título/], [{ titulo: "A", segundos: 2 }, /3 a 120/], [{ titulo: "A", segundos: "121" }, /3 a 120/], [{ titulo: "A", segundos: "abc" }, /3 a 120/], [{ titulo: "A", validade: "2026-13-01" }, /validade/], [{ titulo: "A", validade: "2026-12-27" }, /já passou/]]) assert.match((await poe(d)).erro, e);
+  for (const titulo of ["A", "B", "C"]) assert.ok((await poe({ titulo, segundos: "" })).ok);
+  let l = await listarAnuncios(banco, g);
+  assert.deepEqual([l[0].segundos, l[0].ativo], [8, true]);
+  await moverAnuncio(banco, g, { id: l[2].id, para: -1 });
+  await moverAnuncio(banco, g, { id: l[0].id, para: -1 });
+  await poe({ id: l[1].id, titulo: "B2", segundos: 20 });
+  l = await listarAnuncios(banco, g);
+  assert.deepEqual(l.map((a) => [a.titulo, a.segundos]), [["A", 8], ["C", 8], ["B2", 20]]);
+  assert.ok((await removerAnuncio(banco, g, { id: l[0].id })).ok);
+  assert.match((await ativarAnuncio(banco, g, { id: l[0].id, ativo: true })).erro, /não existe/);
+  const { id: academiaId } = await banco.academia.create({ data: { nome: "Outra" } });
+  const outra = await banco.conta.create({ data: { nome: "X", email: "x@x.com", senhaHash: "x.y", academiaId, papel: "GESTAO", situacao: "ATIVA" } });
+  assert.match((await poe({ id: l[1].id, titulo: "Z" }) && (await removerAnuncio(banco, outra, { id: l[1].id }))).erro, /não existe/);
+});
+
+test("ADS-04, 06, 07, 09 e critérios: troca à mão, horário, padrão, validade e ciclo vazio", async () => {
+  await poe({ titulo: "Plano anual", texto: "Fale na recepção", segundos: 10 });
+  await poe({ titulo: "Fim de ano", validade: "2026-12-28" });
+  assert.ok((await trocarConteudo(banco, prof, { tv: tv.id, treino: "propaganda" }, { agora: T0 })).ok);
+  const r = await naTV();
+  assert.deepEqual(r.conteudo.anuncios, [{ titulo: "Plano anual", texto: "Fale na recepção", segundos: 10 }, { titulo: "Fim de ano", texto: "", segundos: 8 }]);
+  assert.deepEqual((await naTV(T0, r.conteudo.envio)).conteudo, { tipo: "propaganda", envio: r.conteudo.envio }, "não repete o que a TV já tem");
+  assert.equal((await listarTVs(banco, g, { agora: T0 }))[0].conteudo, "Propaganda");
+  await voltarProgramacao(banco, prof, { tv: tv.id });
+  assert.equal((await naTV()).conteudo.tipo, "academia");
+
+  await mudarPadrao(banco, g, { tv: tv.id, treino: "propaganda" });
+  assert.equal((await naTV()).conteudo.anuncios.length, 2);
+  assert.equal((await naTV(mais(24 * 60))).conteudo.anuncios.length, 1, "vencido some no dia seguinte");
+  const l = await listarAnuncios(banco, g);
+  for (const a of l) await ativarAnuncio(banco, g, { id: a.id, ativo: false });
+  const v = await naTV();
+  assert.deepEqual([v.conteudo, v.academia], [{ tipo: "academia" }, "Academia Um"]);
+  assert.match((await listarTVs(banco, g, { agora: T0 }))[0].motivo, /sem anúncio ativo/);
+  await ativarAnuncio(banco, g, { id: l[0].id, ativo: true });
+  await mudarPadrao(banco, g, { tv: tv.id, treino: "" });
+  await adicionarHorario(banco, g, { tv: tv.id, dia: 0 });
+  const [h] = await banco.horario.findMany();
+  assert.ok((await mudarHorario(banco, g, { id: h.id, ini: "09:00", fim: "10:00", treino: "propaganda" })).ok);
+  assert.equal((await naTV()).conteudo.tipo, "propaganda");
+  await copiarDia(banco, g, { tv: tv.id, dia: 0 });
+  assert.deepEqual((await lerGrade(banco, g, tv.id, { agora: T0 })).semana.map((x) => x.propaganda), Array(5).fill(true));
+  assert.ok((await mudarHorario(banco, g, { id: h.id, ini: "09:00", fim: "10:00", treino: "" })).ok);
+  assert.equal((await naTV()).conteudo.tipo, "academia");
+});
+
+test("EQP-01 a 05 e critério 1: o ícone sai do nome, e a escolha à mão fica", () => {
+  assert.deepEqual(ICONES.slice(1), Object.keys(EQUIP));
+  const casos = { "Remada curvada com barra": "barra", "Barra fixa": "corpo", "Supino com halteres": "halter", "Kettlebell swing": "kettlebell", "KB clean": "kettlebell", "Tríceps na polia com corda": "polia", "Pular corda": "corda", "Agachamento com elástico": "elastico", "Prancha": "corpo", "Esteira": "cardio", "Leg press": "polia", "Xyz": "outro", " ": "" };
+  for (const [nome, k] of Object.entries(casos)) assert.equal(adivinha(nome), k, nome);
+  assert.equal(equipamento({ nome: "Barra", eq: "halter" }), "halter");
+  assert.equal(equipamento({ nome: "Barra", eq: "" }), "");
+  const b = (eq) => [{ id: "b", nome: "A", formato: "Séries", minutos: null, trava: "base", exercicios: [{ id: "e", nome: "Barra", prescricao: "", ...(eq !== undefined && { eq }) }] }];
+  assert.equal(limparBlocos(b("nave")), null);
+  const t = (eq) => ({ nome: "T", modalidade: "Geral", blocos: b(eq) });
+  assert.equal(mesmoConteudo(t(), t("halter")), false, "a TV precisa receber");
+  assert.equal(mudouEstrutura(b(), b("halter")), false);
+  assert.equal(aplicarTravas(b(), b("halter"))[0].exercicios[0].eq, undefined, "bloco travado mantém o ícone");
+});
+
+const bl = (formato, ...nomes) => ({ formato, exercicios: nomes.map((nome) => ({ nome })) });
+test("EQP-06 a 11 e critério 2: o que separar", () => {
+  const estacoes = [bl("Estações", "Kettlebell swing", "Prancha", "Burpee")];
+  assert.equal(calcula(estacoes, "kettlebell", 12), 4);
+  const blocos = [...estacoes, bl("Séries", "Goblet com kettlebell", "Leg press", "Esteira", "Xyz")];
+  assert.equal(calcula(blocos, "kettlebell", 12), 12, "vale a maior, não a soma");
+  const s = separar(blocos);
+  assert.deepEqual(s.itens.map((i) => [i.nome, i.exercicios]), [["Kettlebells", ["Kettlebell swing", "Goblet com kettlebell"]]]);
+  assert.deepEqual([s.livres, s.duvida], [["Leg press", "Esteira"], ["Xyz"]]);
+  assert.equal(resumoSepare(s.itens, 0), "kettlebells");
+  assert.equal(resumoSepare(separar(blocos, { alunos: 1 }).itens, 1), "1 kettlebell");
+  assert.equal(resumoSepare(separar(blocos, { alunos: 9, ajustes: { kettlebell: 0 } }).itens, 9), "");
+});
+
+test("EQP-12, 13 e critérios 3 e 4: cadastro opcional e aviso de falta", async () => {
+  const falta = (tem, op = { alunos: 12 }) => separar([bl("Séries", "Kettlebell swing")], { ...op, tem }).itens[0].falta;
+  assert.equal(falta({ kettlebell: 8 }), "A academia tem 8, faltam 4");
+  assert.equal(falta({ kettlebell: 11 }), "A academia tem 11, falta 1");
+  assert.equal(falta({ kettlebell: 12 }), null);
+  assert.equal(falta(null), null);
+  assert.equal(falta({ kettlebell: 0 }, {}), "A academia não tem");
+  assert.equal(falta({ kettlebell: 1 }, {}), null);
+  assert.match((await mudarEquipamentos(banco, prof, { barra: 1 })).erro, /gestão/);
+  assert.match((await mudarEquipamentos(banco, g, { barra: -1 })).erro, /números/);
+  assert.ok((await mudarEquipamentos(banco, g, { barra: 0, corda: "", nave: 3 })).ok);
+  assert.deepEqual((await banco.academia.findFirst({ where: { id: g.academiaId } })).equipamentos, { barra: 0 });
+});

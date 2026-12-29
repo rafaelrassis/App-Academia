@@ -35,3 +35,4 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - 28/12/2026, Rafael: "Precisa de atenção" mostra rascunho antigo só da própria pessoa, para não virar ruído (INI-10).
 - 28/12/2026, Rafael, depois do teste: abrir treino direto no Início, para os dois papéis (INI-11). No código estão INI-01, 02, 03, 05 e 08 a 11.
 - 28/12/2026, Rafael: enviou o ícone do app (halter e kettlebell). Vale no celular, no navegador e no app instalado. O logo dentro das telas segue o kettlebell simples (INI-07), que é legível em tamanho pequeno.
+- 29/12/2026: INI-04, 06 e 07 no código. A gaveta traz também Horário de funcionamento e Contas no grupo Gestão.

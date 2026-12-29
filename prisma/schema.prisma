@@ -24,6 +24,13 @@ model Academia {
   fuso          String       @default("America/Sao_Paulo")
   /// Sete dias a partir de segunda: { ini, fim } em minutos, ou null se fecha (PRO-15). Vazio: sempre aberta.
   funcionamento Json?
+  /// Aparência das TVs (spec 12). `cor` é uma de lib/aparencia.js.
+  cor           String       @default("laranja")
+  recado        String       @default("")
+  relogio       Boolean      @default(true)
+  /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
+  equipamentos  Json?
+  anuncios      Anuncio[]
   criadaEm      DateTime     @default(now())
   contas        Conta[]
   cadastros     Cadastro[]
@@ -116,14 +123,16 @@ model TV {
   criadaEm   DateTime  @default(now())
 
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
-  manualAte      DateTime?
-  manualTreinoId String?
-  manualTreino   Treino?   @relation("manual", fields: [manualTreinoId], references: [id], onDelete: SetNull)
+  manualAte        DateTime?
+  manualTreinoId   String?
+  manualPropaganda Boolean   @default(false)
+  manualTreino     Treino?   @relation("manual", fields: [manualTreinoId], references: [id], onDelete: SetNull)
 
   /// Fora dos horários (PRO-10). Vazio é a Tela da academia.
-  padraoTreinoId String?
-  padraoTreino   Treino?   @relation("padrao", fields: [padraoTreinoId], references: [id], onDelete: SetNull)
-  horarios       Horario[]
+  padraoTreinoId   String?
+  padraoPropaganda Boolean   @default(false)
+  padraoTreino     Treino?   @relation("padrao", fields: [padraoTreinoId], references: [id], onDelete: SetNull)
+  horarios         Horario[]
 
   /// No máximo uma aula por TV (AUL-06). Aula vencida (AUL-22) não conta, mesmo ainda ligada aqui.
   aulaId String?
@@ -166,15 +175,17 @@ model Aula {
 /// Um horário da programação: toda semana (`dia`, 0 é segunda) ou só em uma data (`data`, AAAA-MM-DD).
 /// Minutos do dia no fuso da academia; `fim` vai até 1440. Sem treino, é a Tela da academia.
 model Horario {
-  id       String  @id @default(uuid())
-  tvId     String
-  tv       TV      @relation(fields: [tvId], references: [id], onDelete: Cascade)
-  dia      Int?
-  data     String?
-  ini      Int
-  fim      Int
-  treinoId String?
-  treino   Treino? @relation(fields: [treinoId], references: [id], onDelete: SetNull)
+  id         String  @id @default(uuid())
+  tvId       String
+  tv         TV      @relation(fields: [tvId], references: [id], onDelete: Cascade)
+  dia        Int?
+  data       String?
+  ini        Int
+  fim        Int
+  treinoId   String?
+  treino     Treino? @relation(fields: [treinoId], references: [id], onDelete: SetNull)
+  /// Mostra os anúncios. Sem treino e sem isto, é a Tela da academia.
+  propaganda Boolean @default(false)
 
   @@index([tvId, dia])
   @@index([tvId, data])
@@ -261,4 +272,21 @@ model BlocoSalvo {
   removidoEm  DateTime?
 
   @@unique([academiaId, chave])
+}
+
+/// Propaganda (spec 11). Muda na TV na hora.
+model Anuncio {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  titulo     String
+  texto      String   @default("")
+  segundos   Int      @default(8)
+  ativo      Boolean  @default(true)
+  ordem      Int
+  /// Último dia em que aparece, como "2026-12-31".
+  validade   String?
+  criadoEm   DateTime @default(now())
+
+  @@index([academiaId, ordem])
 }

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ajustar, completo, contarMudancas, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
 import { arquivar, desfazer, enviar, salvarBloco } from "../acoes";
+import { equipamento, nomeEquip } from "../../../../../lib/equipamento.js";
 import Icone from "../icone";
+import IconeEquip from "../equip";
+import EscolherIcone from "./escolher-icone";
 import Salvos from "./salvos";
 import { Cadeado, Era, EscolherTrava } from "./travas";
 import { useSalvamento } from "./salvamento";
@@ -31,6 +34,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   const dlgTirar = useRef(null);
   const dlgArquivar = useRef(null);
   const [usando, setUsando] = useState(false); // lista de blocos salvos aberta
+  const [icone, setIcone] = useState(null); // exercício com a escolha de ícone aberta: { b, x }
   const [guardando, setGuardando] = useState(false);
   const [troca, setTroca] = useState(null); // bloco salvo com o mesmo nome, à espera do sim
   const dlgTroca = useRef(null);
@@ -191,7 +195,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                 <p className={`${e.mut} ${e.peq}`}>Travado pela gestão. Você pode mudar {b.trava === "base" ? "a carga, as repetições e a ordem do bloco" : "só a ordem do bloco"}{b.solto ? ", ou remover do treino" : ""}.</p>
                 {b.exercicios.map((x) => (
                   <div key={x.id} className={`${e.ex} ${e.preso}`} role="group" aria-label={x.nome}>
-                    <span>{x.nome}</span>
+                    <span><IconeEquip k={equipamento(x)} /> {x.nome}</span>
                     {b.trava === "base"
                       ? <input id={`presc-${x.id}`} className={e.fld} aria-label={`Séries, repetições e carga de ${x.nome}`} maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? ajustar(y, ev.target.value) : y)))} />
                       : <b>{x.prescricao}</b>}
@@ -211,6 +215,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                 </div>
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
+                    <button type="button" id={`eq-${x.id}`} className={e.ico} aria-label={`Ícone do exercício ${k + 1}: ${nomeEquip(equipamento(x))}`} onClick={() => setIcone({ b: b.id, x: x.id })}><IconeEquip k={equipamento(x)} /></button>
                     <input id={`nome-${x.id}`} className={e.fld} aria-label="Exercício" placeholder="Exercício" maxLength={LIMITE.exercicio} autoComplete="off" value={x.nome} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { nome: ev.target.value }))} />
                     <input id={`presc-${x.id}`} className={e.fld} aria-label="Séries, repetições e carga" placeholder="4 × 10 · 90s" maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? { ...semMarca(y), prescricao: ev.target.value } : y)))} />
                     <div className={e.setas}>
@@ -253,6 +258,11 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
         <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : "Enviar para a TV"}</button>
       </div>
 
+      {icone && <EscolherIcone
+        x={doc.blocos.find((b) => b.id === icone.b)?.exercicios.find((x) => x.id === icone.x) ?? { nome: "" }}
+        escolher={(eq) => mudarExs(icone.b, (l) => mudarEm(l, icone.x, { eq }))}
+        fechar={() => { focar.current = [`eq-${icone.x}`]; setIcone(null); }}
+      />}
       {usando && <Salvos gestao={gestao} cabem={LIMITE.blocos - usarSalvos(doc.blocos, []).length} usar={usar} fechar={() => setUsando(false)} />}
       <dialog ref={dlgTroca} className={e.dlg} aria-labelledby="troca-t">
         <form method="dialog">

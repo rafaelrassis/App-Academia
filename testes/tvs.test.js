@@ -42,7 +42,7 @@ test("CON-03, CON-05 e CON-06 a gestão conecta e a TV continua conectada", asyn
   const chave = await tvPronta("  Sala   1 ");
   for (const m of [0, 60 * 24 * 90]) {
     const s = await sinal(banco, { chave }, { agora: em(m) });
-    assert.deepEqual(s, { estado: "conectada", nome: "Sala 1", academia: "Academia Um", som: "NAO_ATIVADO", conteudo: { tipo: "academia" }, espera: 4000 });
+    assert.deepEqual(s, { estado: "conectada", nome: "Sala 1", academia: "Academia Um", cara: { cor: "#ff5c1a", recado: "", relogio: true, fuso: -3 * 60 * MIN }, som: "NAO_ATIVADO", conteudo: { tipo: "academia" }, espera: 4000 });
   }
 });
 

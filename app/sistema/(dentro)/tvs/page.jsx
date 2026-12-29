@@ -20,6 +20,8 @@ export default async function TVs() {
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");
   const gestao = conta.papel === "GESTAO";
+  const { cor, recado, relogio, nome: casa } = conta.academia;
+  const cara = encodeURIComponent(JSON.stringify([casa, cor, recado, relogio])); // a prévia refaz quando a Aparência muda
   const on = tvs.filter((t) => t.conectada).length;
   const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
   return (
@@ -41,7 +43,7 @@ export default async function TVs() {
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
             {t.envioId
-              ? <div className={e.quadro} aria-hidden="true"><iframe key={t.envioId} tabIndex={-1} title={`Tela da ${t.nome}`} src={`/sistema/tv/previa?tv=${t.id}&v=${t.envioId}`} /></div>
+              ? <div className={e.quadro} aria-hidden="true"><iframe key={t.envioId} tabIndex={-1} title={`Tela da ${t.nome}`} src={`/sistema/tv/previa?tv=${t.id}&v=${t.envioId}&c=${cara}`} /></div>
               : <div className={e.previa} aria-hidden="true"><b>{conta.academia.nome}</b></div>}
             <div>
               <h2>{t.nome}</h2>

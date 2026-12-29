@@ -26,7 +26,7 @@ export default async function RevisarTreino({ params }) {
   return (
     <>
       <Atualiza segundos={5} />
-      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} mudou={!t.envioAtual || !mesmoConteudo(t, t.envioAtual)} hoje={hoje} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")} />
+      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} exercicios={limparBlocos(t.blocos).map((b) => ({ formato: b.formato, exercicios: b.exercicios.map(({ nome, eq }) => ({ nome, eq })) }))} tem={conta.academia.equipamentos} divididoInicial={t.envioAtual?.duasTelas ?? false} mudou={!t.envioAtual || !mesmoConteudo(t, t.envioAtual)} hoje={hoje} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")} />
     </>
   );
 }

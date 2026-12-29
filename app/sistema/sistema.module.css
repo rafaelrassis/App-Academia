@@ -89,7 +89,7 @@
 .gaveta { composes: dlg; margin: 0; width: min(320px, calc(100vw - 48px)); height: 100dvh; max-height: none; border-radius: 0; }
 .gaveta .lin { justify-content: space-between; }
 .gaveta h3 { margin: 20px 0 6px; font: 600 13px Inter, sans-serif; color: var(--mut); }
-.nav { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--mut); font-weight: 500; text-decoration: none; }
+.nav { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--mut); font-weight: 500; text-decoration: none; }
 .nav:hover { background: var(--s2); color: var(--text); }
 .nav[aria-current] { background: var(--s3); color: var(--text); font-weight: 600; }
 
@@ -114,7 +114,7 @@
 .ico:disabled { opacity: 0.3; cursor: default; }
 .corpo { display: grid; gap: 10px; padding: 12px 8px 10px 0; justify-items: start; }
 .trio { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 150px 96px; gap: 10px; }
-.ex { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto; gap: 8px; }
+.ex { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 200px) auto; gap: 8px; }
 .setas { display: flex; }
 .barra {
   position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px;
@@ -168,8 +168,9 @@ button.passo { cursor: pointer; }
   .trio > :first-child { grid-column: 1 / -1; }
   .bloco { padding: 8px 4px 8px 14px; }
   .corpo { padding-right: 10px; }
-  .ex { grid-template-columns: minmax(0, 1fr) auto; padding-top: 12px; border-top: 1px solid var(--line); }
-  .ex > :first-child { grid-column: 1 / -1; }
+  .ex { grid-template-columns: 44px minmax(0, 1fr) auto; padding-top: 12px; border-top: 1px solid var(--line); }
+  .ex > :nth-child(2) { grid-column: 2 / -1; }
+  .ex > :nth-child(3) { grid-column: 1 / 3; }
   .fora { grid-template-columns: minmax(0, 1fr); }
   .dir { display: none; }
   .main { padding: 20px 16px 48px; }
@@ -188,9 +189,26 @@ button.passo { cursor: pointer; }
 .trava { width: min(100%, 320px); }
 .era { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; color: #ffc24b; }
 .preso { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); align-items: center; padding-top: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.preso > :first-child { grid-column: auto; }
+.preso > * { grid-column: auto !important; }
+.preso > .era { grid-column: 1 / -1 !important; }
 .salvos { display: grid; gap: 8px; max-height: 50dvh; overflow-y: auto; }
 .salvo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 48px; }
 .salvo .op { flex: 1; min-width: 0; }
 .salvo .trava { flex-basis: 100%; padding: 4px 2px 8px; }
 .preso > b { text-align: right; }
+.equip { flex: none; width: 24px; height: 24px; vertical-align: -6px; }
+.cores { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.cores legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--mut); }
+.cor { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; cursor: pointer; }
+.cor:has(:checked) { border-color: var(--text); background: var(--s3); }
+.cor:has(:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.cor input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cor i { width: 24px; height: 24px; border-radius: 50%; }
+.tem { display: grid; grid-template-columns: auto minmax(0, 1fr) 110px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 600; }
+.separa { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.separa:first-of-type { margin-top: 12px; }
+.separa .setas { align-items: center; }
+.separa .ico { font-size: 22px; }
+.separa output { min-width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.soCel { display: none; }
+@media (max-width: 760px) { .soCel { display: block; } .soLargo { display: none; } }

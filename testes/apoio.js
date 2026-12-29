@@ -24,6 +24,7 @@ export async function limpar() {
   await banco.aula.deleteMany();
   await banco.treino.deleteMany();
   await banco.blocoSalvo.deleteMany();
+  await banco.anuncio.deleteMany();
   await banco.conta.deleteMany();
   await banco.academia.deleteMany();
 }

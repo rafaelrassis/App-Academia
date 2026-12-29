@@ -21,12 +21,13 @@ function useMudar() {
 const Conteudo = ({ treinos, ...p }) => (
   <select className={e.fld} {...p}>
     <option value="">Tela da academia</option>
+    <option value="propaganda">Propaganda</option>
     {treinos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
   </select>
 );
 
 export function Horario({ h, treinos, agora }) {
-  const antes = { ini: texto(h.ini), fim: texto(h.fim), treino: h.treinoId ?? "" };
+  const antes = { ini: texto(h.ini), fim: texto(h.fim), treino: h.conteudo };
   const [v, setV] = useState(antes);
   const { erro, setErro, indo, fazer } = useMudar();
   const campo = (nome) => ({ value: v[nome], disabled: indo, onChange: (ev) => { const x = ev.target.value; setErro(""); setV((a) => ({ ...a, [nome]: x })); } });
