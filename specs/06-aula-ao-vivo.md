@@ -32,6 +32,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-24** No EMOM, o relógio grande conta cada minuto e mostra "Minuto 3 de 12".
 - **AUL-25** No Tabata, conta 20 segundos de força e 10 de descanso e mostra "Força, série 3 de 8". O descanso aparece em outra cor.
 - **AUL-26** Só a TV toca: um toque agudo em cada minuto ou força, um grave no descanso do Tabata e três no fim do bloco. O exercício não troca sozinho.
+- **AUL-30** No EMOM, a TV dá um bipe curto em 3, 2 e 1 segundos do fim de cada minuto, em qualquer modo, com ou sem numeração. O toque da troca (AUL-26) vem logo depois. Pausada ou sem som, não toca.
 
 ### O que a TV mostra
 
@@ -75,3 +76,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 29/12/2026, Rafael: "olhando os prototipos faça a proxima tela". A que faltava era "Bloco em execução" (AUL-27).
 - 29/12/2026, Rafael: "Sim", sobre destacar sozinho o exercício do minuto no EMOM (AUL-28).
 - 29/12/2026, Rafael: "Sim", sobre avisar o próximo exercício nos 10 segundos finais (AUL-29).
+- 29/12/2026, Rafael: "Sim", sobre três bipes curtos nos 3 segundos finais do minuto (AUL-30).

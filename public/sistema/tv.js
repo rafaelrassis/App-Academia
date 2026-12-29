@@ -28,20 +28,21 @@
   }
   function botao(acao, texto, classe) { return '<button type="button" data-a="' + acao + '" class="' + (classe || "") + '">' + texto + "</button>"; }
 
-  // Três toques (CON-08). Com `nota`, um só, mais longo (AUL-26).
-  function tocar(nota) {
+  // Três toques (CON-08). Com `nota`, um só, mais longo (AUL-26), ou um bipe `curto` (AUL-30).
+  function tocar(nota, curto) {
     var Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
       if (!audio) audio = new Audio();
       if (audio.resume) audio.resume();
+      var dura = curto ? 0.12 : nota ? 0.6 : 0.3;
       for (var i = 0; i < (nota ? 1 : 3); i++) {
         var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + (nota ? 0.02 : 0.15) + i * 0.45;
         o.frequency.value = nota || (i === 2 ? 1175 : 880);
         o.connect(g); g.connect(audio.destination);
         g.gain.setValueAtTime(0.5, t);
-        g.gain.linearRampToValueAtTime(0.0001, t + (nota ? 0.6 : 0.3));
-        o.start(t); o.stop(t + (nota ? 0.62 : 0.32));
+        g.gain.linearRampToValueAtTime(0.0001, t + dura);
+        o.start(t); o.stop(t + dura + 0.02);
       }
     } catch (e) { audio = null; }
   }
@@ -270,9 +271,10 @@
   }
   var descansava = 0; // o fim do descanso só toca se esta TV viu ele correr (AUL-17)
   var intervia = ""; // bloco e passo do EMOM ou Tabata que esta TV viu por último
+  var faltava = ""; // passo e segundos do EMOM que esta TV mostrou por último
   function anda() {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
-    if (!c || c.tipo !== "aula") { descansava = 0; intervia = ""; return; }
+    if (!c || c.tipo !== "aula") { descansava = 0; intervia = faltava = ""; return; }
     var t = tempos(c), fim = c.estado.descansoAte;
     if (t.descanso) descansava = fim;
     else if (descansava) {
@@ -288,6 +290,10 @@
       }
       intervia = agora;
     }
+    // AUL-30: um bipe em 3, 2 e 1, se esta TV viu o segundo anterior; quem entra no meio não ouve bipe solto.
+    var segundo = t.inter && !t.falta && !t.pausada && c.blocos[c.estado.bloco].formato === "EMOM" ? agora + ":" : "";
+    if (segundo && t.inter.resta <= 3 && faltava === segundo + (t.inter.resta + 1) && !previa && som !== "SEM_SOM") tocar(880, true);
+    faltava = segundo && segundo + t.inter.resta;
     mostra();
     escreve(c, t);
   }
