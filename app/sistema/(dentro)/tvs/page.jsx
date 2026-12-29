@@ -28,7 +28,7 @@ export default async function TVs() {
         {gestao && (
           <Dialogo
             acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
-            texto={`No navegador da televisão, abra ${endereco}/tv1. Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
+            texto={`No navegador da televisão, abra ${endereco}/tv1 (na segunda TV, /tv2, e assim por diante). Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
             campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
           />
         )}
