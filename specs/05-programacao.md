@@ -37,6 +37,13 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - **PRO-13** Feriado ou data especial usa a troca "só esta data" do [envio](04-envio-para-a-tv.md), sem grade própria. **[novo]**
 - **PRO-14** Horário de uma data só vence o da semana naquele período; no resto do dia vale a semana. Dois horários da mesma data não se sobrepõem.
 
+### Horário de funcionamento
+
+- **PRO-15** A gestão define, para cada dia da semana, se a academia abre e de que horas a que horas. Sem horário definido, a academia conta como sempre aberta. O fechamento não passa da meia-noite.
+- **PRO-16** Fora do horário, a TV mostra a tela "Academia fechada", escura, com a próxima abertura, no lugar do conteúdo padrão. Aula, envio manual e horário da programação continuam valendo. Nessa tela a TV leva até 30 segundos para reagir.
+- **PRO-17** Envio ou troca manual acaba quando a academia fecha, se não houver troca da programação antes.
+- **PRO-18** Com a academia fechada, TV sem conexão não aparece em "Precisa de atenção".
+
 ## Critérios de aceite
 
 1. Dada a grade com treino até 12:00 e propaganda das 12:00 às 14:00, quando dá 12:00, então a TV troca sozinha.
@@ -47,4 +54,5 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 
 - 28/12/2026, Rafael: spec aprovada. Feriado ou data especial usa a trava "só esta data" do envio, sem grade própria (PRO-13).
 - 28/12/2026, Rafael: a academia não funciona depois da meia-noite; mantém o limite (PRO-06).
+- 28/12/2026, Rafael: a gestão define o horário de funcionamento por dia da semana (PRO-15). O efeito na TV (PRO-16 a 18) é proposta do Claude, a confirmar.
 - 28/12/2026, leitura do Claude ao codificar, a confirmar: para o feriado funcionar (PRO-13), o horário de uma data vence o da semana em vez de ser recusado (PRO-14, ENV-08).

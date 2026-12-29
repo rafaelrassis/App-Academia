@@ -19,15 +19,17 @@ enum Situacao {
 }
 
 model Academia {
-  id        String     @id @default(uuid())
-  nome      String
-  fuso      String     @default("America/Sao_Paulo")
-  criadaEm  DateTime   @default(now())
-  contas    Conta[]
-  cadastros Cadastro[]
-  tvs       TV[]
-  treinos   Treino[]
-  aulas     Aula[]
+  id            String     @id @default(uuid())
+  nome          String
+  fuso          String     @default("America/Sao_Paulo")
+  /// Sete dias a partir de segunda: { ini, fim } em minutos, ou null se fecha (PRO-15). Vazio: sempre aberta.
+  funcionamento Json?
+  criadaEm      DateTime   @default(now())
+  contas        Conta[]
+  cadastros     Cadastro[]
+  tvs           TV[]
+  treinos       Treino[]
+  aulas         Aula[]
 }
 
 model Conta {
@@ -204,11 +206,11 @@ model Treino {
   pdfTexto  String?
 
   /// A versão que as TVs mostram (ENV-01).
-  envioAtualId String? @unique
-  envioAtual   Envio?  @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
-  envios       Envio[] @relation("historico")
-  tvs          TV[]    @relation("manual")
-  tvsPadrao    TV[]    @relation("padrao")
+  envioAtualId String?   @unique
+  envioAtual   Envio?    @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
+  envios       Envio[]   @relation("historico")
+  tvs          TV[]      @relation("manual")
+  tvsPadrao    TV[]      @relation("padrao")
   horarios     Horario[]
   aulas        Aula[]
 

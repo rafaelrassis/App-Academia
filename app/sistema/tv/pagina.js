@@ -35,6 +35,9 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ex b { display: block; color: #fff; }
 .junto .ex { padding: .2em 0; }
 .junto .ex b { display: inline; margin-left: .3em; }
+/* Fechada: quase apagada, para não marcar a tela durante a noite. */
+.fechada h1 { margin: 0; font-size: 3em; color: #4a4e57; }
+.fechada p { margin-top: .4em; color: #4a4e57; }
 /* Aula */
 .aula { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 2.4vw 2.8vw; overflow: hidden; text-align: left; }
 .aula small { display: block; font: 600 1.7vw/1.3 Inter, Arial, sans-serif; color: #a3a9b2; }

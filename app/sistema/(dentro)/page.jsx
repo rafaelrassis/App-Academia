@@ -8,7 +8,8 @@ import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { juntar } from "../../../lib/treino.js";
-import { faixa } from "../../../lib/horario.js";
+import { casaDa } from "../../../lib/servidor/noar.js";
+import { aberta, faixa, noFuso } from "../../../lib/horario.js";
 import { estadoTreino } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
 import e from "../sistema.module.css";
@@ -20,7 +21,8 @@ export default async function Inicio({ searchParams }) {
   const { aviso } = await searchParams;
   const banco = obterBanco();
   const gestao = conta.papel === "GESTAO";
-  const [pedidos, todos, onde, tvs, hoje, aulas] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta)]);
+  const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
+  const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
   const [aula, ...outras] = aulas;
   const prox = !aula && hoje[0];
@@ -30,7 +32,8 @@ export default async function Inicio({ searchParams }) {
     .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
-    ...tvs.filter((t) => !t.conectada).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
+    // TV desligada com a academia fechada é o normal.
+    ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
     ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV"),
     ...deTreino("Rascunho", "Rascunho seu, ainda não enviado", (t) => t.meu),
   ];
@@ -106,6 +109,7 @@ export default async function Inicio({ searchParams }) {
             <h2>Gestão</h2>
             <div className={e.lin} style={{ marginTop: 12 }}>
               <Link className={e.btn} href="/sistema/programacao">Programação</Link>
+              <Link className={e.btn} href="/sistema/funcionamento">Horário de funcionamento</Link>
               <Link className={e.btn} href="/sistema/contas">Contas</Link>
               <Link className={e.btn} href="/sistema/tvs">TVs</Link>
             </div>

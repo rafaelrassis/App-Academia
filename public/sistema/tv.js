@@ -66,6 +66,7 @@
   function htmlConteudo() {
     var c = dados.conteudo;
     if (c && c.tipo === "aula") return htmlAula(c, tempos(c)) + semSom();
+    if (c && c.tipo === "fechada") return '<div class="fechada"><h1>' + esc(dados.academia) + "</h1><p>" + esc(c.abre) + "</p></div>" + semSom();
     return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>") + semSom();
   }
   function semSom() { return som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"); }

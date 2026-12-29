@@ -83,7 +83,8 @@ test("AUL-06 e critério 4: uma aula por TV, independentes, mesmo com dois toque
   await cmd(b, "bloco", 1);
   assert.deepEqual([(await na()).estado.bloco, !!(await na()).estado.pausadaEm], [0, true]);
   assert.deepEqual([(await na(tv2)).estado.bloco, (await na(tv2)).estado.pausadaEm], [1, null]);
-  assert.deepEqual((await listarAulas(banco, prof, { agora: mais(60) })).map((x) => [x.minha, x.tvs[0]]), [[true, "Funcional"], [false, "Musculação"]].map(([m, n]) => [a === r[1].id ? !m : m, n]).sort((x, y) => y[0] - x[0]));
+  const donos = (await listarAulas(banco, prof, { agora: mais(60) })).map((x) => `${x.tvs[0]} ${x.minha}`).sort();
+  assert.deepEqual(donos, [`Funcional ${!r[1].ok}`, "Musculação false"]);
 });
 
 test("AUL-08 e critério 2: pausa aos 5:00 e retoma 3 minutos depois em 5:00", async () => {
