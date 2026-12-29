@@ -1,0 +1,15 @@
+.pg { padding: 20px 16px 40px; display: grid; gap: 20px; justify-items: center; }
+.topo { width: 100%; max-width: 640px; }
+.folha { width: 100%; max-width: 640px; aspect-ratio: 186 / 270; container-type: inline-size; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 5% 7%; background: #fff; color: #000; text-align: center; overflow-wrap: anywhere; }
+.folha h1 { font-size: 11cqw; line-height: 1; text-wrap: balance; }
+.folha svg { display: block; width: 62cqw; flex: none; }
+.folha img { max-width: 60cqw; height: 16cqw; object-fit: contain; }
+.casa { font: 700 6.5cqw/1.05 var(--cond); }
+.como { font-size: 4cqw; line-height: 1.35; }
+.tv { font-size: 3cqw; }
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  .topo { display: none; }
+  .pg { padding: 0; background: #fff; }
+  .folha { max-width: none; width: 186mm; height: 270mm; aspect-ratio: auto; print-color-adjust: exact; }
+}
