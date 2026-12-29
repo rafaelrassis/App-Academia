@@ -57,7 +57,7 @@ export default function Abertura() {
       </div>
 
       <p className="entrar-nota" style={{ textAlign: "center" }}>
-        Protótipo · <Link href="/" style={{ color: "var(--accent)" }}>ver todas as telas</Link>
+        Protótipo · <Link href="/prototipo" style={{ color: "var(--accent)" }}>ver todas as telas</Link>
       </p>
     </main>
   );

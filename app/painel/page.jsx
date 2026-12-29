@@ -163,7 +163,7 @@ function Tela() {
   return (
     <div className="app sem-menu">
       <main className="main">
-        <Link href="/" className="marca-topo">
+        <Link href="/prototipo" className="marca-topo">
           <span className="side-logo">
             <Icone size={18} />
           </span>

@@ -18,6 +18,7 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 - **CON-18** A TV usa o navegador da própria smart TV ou o de um aparelho ligado a ela, como um TV box. As telas e o código são os mesmos nos dois.
 - **CON-19** Se o navegador for antigo demais, a TV mostra "Esta TV não é compatível. Ligue um aparelho, como um TV box", em vez de uma tela quebrada. **[novo]**
 - **CON-01** A TV mostra um código de 6 dígitos, sem login.
+- **CON-22** O endereço curto `/tv1` abre a tela da TV, para digitar no controle remoto.
 - **CON-02** O código vale 10 minutos, serve uma única vez e troca sozinho ao vencer.
 - **CON-03** Só a gestão conecta. Informa código, nome da TV e conteúdo padrão (inicial: Tela da academia).
 - **CON-04** Código inválido, vencido ou usado mostra "Código não encontrado. Confira o número na TV."

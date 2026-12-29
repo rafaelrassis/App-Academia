@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, caixa, SENHA, MIN } from "./apoio.js";
-import { entrar, lerSessao, sair, cadastrar, confirmarEmail, pedirNovaSenha, trocarSenha } from "../lib/servidor/acesso.js";
+import { entrar, lerSessao, sair, cadastrar, cadastrarSemEmail, confirmarEmail, pedirNovaSenha, trocarSenha } from "../lib/servidor/acesso.js";
 
 let gestao, correio;
 before(migrar);
@@ -168,4 +168,15 @@ test("ACE-10 conta desativada não recebe link nem troca a senha", async () => {
   assert.ok((await trocarSenha(banco, { codigo: correio.codigo(), senha: "nova-senha-3" }, { agora: T0 })).erro);
   await pede();
   assert.equal(correio.cartas.length, 1);
+});
+
+test("ACE-23 sem e-mail, o pedido vai direto para a gestão e não mexe em conta que já existe", async () => {
+  assert.deepEqual(await cadastrarSemEmail(banco, novo, { agora: T0 }), { ok: true });
+  const conta = await banco.conta.findUnique({ where: { email: novo.email.trim().toLowerCase() } });
+  assert.deepEqual([conta.situacao, conta.papel], ["AGUARDANDO", "PROFESSOR"]);
+  assert.deepEqual(await cadastrarSemEmail(banco, { ...novo, nome: "Outra", senha: "outra-senha-1" }, { agora: T0 }), { ok: true });
+  assert.equal((await banco.conta.findUnique({ where: { id: conta.id } })).senhaHash, conta.senhaHash);
+  assert.ok((await cadastrarSemEmail(banco, { ...novo, senha: "curta" }, { agora: T0 })).erro);
+  await banco.conta.createMany({ data: Array.from({ length: 49 }, (_, i) => ({ academiaId: conta.academiaId, nome: "P", email: `p${i}@um.com`, senhaHash: "x.y" })) });
+  assert.match((await cadastrarSemEmail(banco, { ...novo, email: "mais@um.com" }, { agora: T0 })).erro, /muitos pedidos/);
 });

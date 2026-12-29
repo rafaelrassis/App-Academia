@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { listarTVs } from "../../../../lib/servidor/tvs.js";
@@ -14,6 +15,7 @@ export default async function TVs() {
   const banco = obterBanco();
   const [tvs, todos] = await Promise.all([listarTVs(banco, conta), listarTreinos(banco, conta)]);
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
+  const endereco = (await headers()).get("host");
   const gestao = conta.papel === "GESTAO";
   const on = tvs.filter((t) => t.conectada).length;
   const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
@@ -25,7 +27,7 @@ export default async function TVs() {
         {gestao && (
           <Dialogo
             acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
-            texto={'No navegador da televisão, abra o Treino na TV e toque em "Esta tela é uma TV". Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.'}
+            texto={`No navegador da televisão, abra ${endereco}/tv1. Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
             campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
           />
         )}

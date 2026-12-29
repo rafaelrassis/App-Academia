@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Icone from "./icone";
+import Icone from "../icone";
 
 const grupos = [
   {
