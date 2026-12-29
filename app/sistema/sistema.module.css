@@ -137,6 +137,29 @@
 .quando legend { padding: 0; margin-bottom: 8px; font: 600 17px/1.3 Inter, sans-serif; }
 .agendar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 
+.destaque { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; border-color: rgba(255, 92, 26, 0.5); }
+.destaque h2 { font: 700 28px/1.15 var(--cond); margin: 4px 0; }
+.topo { flex-wrap: wrap; }
+.faixa {
+  flex: 1 0 100%; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 14px; border-radius: 10px;
+  background: var(--acc); color: #0c0d10; font-weight: 600; text-decoration: none;
+}
+.faixa b { font: 700 22px/1 var(--cond); }
+.faixa span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.controle { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
+.placar { composes: cx; text-align: center; }
+.placar strong { display: block; font: 700 84px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.placar .descanso { margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--acc); color: #0c0d10; font-weight: 600; }
+.descanso b { font: 700 40px/1 var(--cond); display: block; }
+.grandes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grandes > * { min-height: 56px; white-space: normal; padding: 6px 10px; }
+.grandes > .todo { grid-column: 1 / -1; min-height: 64px; font-size: 18px; }
+.passo { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; background: none; border: 0; border-top: 1px solid var(--line); color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; }
+button.passo { cursor: pointer; }
+.passo:first-of-type { border-top: 0; }
+.passo[aria-current] { background: var(--s3); border-radius: 10px; font-weight: 600; }
+.passo > span:first-child { flex: 1; min-width: 0; }
+
 @media (max-width: 760px) {
   .horario { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .horario > :nth-child(3) { grid-column: 1 / -1; }
@@ -153,3 +176,4 @@
   .sis h1 { font-size: 30px; }
   .cx { padding: 16px; }
 }
+.tres { grid-template-columns: repeat(3, 1fr); }

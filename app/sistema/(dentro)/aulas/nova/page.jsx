@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { exigirConta } from "../../../../../lib/servidor/sessao.js";
+import { obterBanco } from "../../../../../lib/servidor/banco.js";
+import { lerTreino } from "../../../../../lib/servidor/treinos.js";
+import { listarTVs } from "../../../../../lib/servidor/tvs.js";
+import { tvsParaAula } from "../../../../../lib/servidor/aulas.js";
+import { limparBlocos, mesmoConteudo, problema, resumoBloco } from "../../../../../lib/treino.js";
+import Atualiza from "../../../atualiza";
+import Nova from "./nova";
+import e from "../../../sistema.module.css";
+
+export default async function NovaAula({ searchParams }) {
+  const conta = await exigirConta();
+  const banco = obterBanco();
+  const t = await lerTreino(banco, conta, (await searchParams).treino);
+  if (!t) notFound();
+  if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
+  const blocos = limparBlocos(t.blocos);
+  if (problema({ nome: t.nome, blocos })) redirect(`/sistema/treinos/${t.id}?falta=1`);
+  const lista = await listarTVs(banco, conta);
+  const mudou = !t.envioAtual || !mesmoConteudo(t, t.envioAtual);
+  return (
+    <>
+      <Atualiza segundos={5} />
+      <p><Link className={e.lk} href={`/sistema/treinos/${t.id}`}>Ver ou editar o treino</Link></p>
+      <div className={e.cab}><h1>Iniciar aula</h1><p>{t.nome.trim()}</p></div>
+      <Nova
+        key={t.id} treino={t.id} versao={t.versao} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")}
+        tvs={await tvsParaAula(banco, conta, lista, t.id)}
+        enviar={mudou ? (t.envioAtual ? "mudancas" : "primeiro") : null}
+        mostram={mudou ? lista.filter((v) => !v.aula && v.treinoId === t.id).map((v) => v.nome) : []}
+        blocos={blocos.map((b) => ({ id: b.id, nome: b.nome, resumo: resumoBloco(b) }))}
+      />
+    </>
+  );
+}

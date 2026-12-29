@@ -6,6 +6,8 @@ import { listarTreinos } from "../../../lib/servidor/treinos.js";
 import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
+import { listarAulas } from "../../../lib/servidor/aulas.js";
+import { juntar } from "../../../lib/treino.js";
 import { faixa } from "../../../lib/horario.js";
 import { estadoTreino } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
@@ -18,7 +20,10 @@ export default async function Inicio({ searchParams }) {
   const { aviso } = await searchParams;
   const banco = obterBanco();
   const gestao = conta.papel === "GESTAO";
-  const [pedidos, todos, onde, tvs, hoje] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta)]);
+  const [pedidos, todos, onde, tvs, hoje, aulas] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta)]);
+  // INI-01 e 09
+  const [aula, ...outras] = aulas;
+  const prox = !aula && hoje[0];
   const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
@@ -39,9 +44,27 @@ export default async function Inicio({ searchParams }) {
         <p>{agora.toLocaleDateString("pt-BR", { ...FUSO, weekday: "long", day: "numeric", month: "long" })}<br />{PAPEL[conta.papel]}, {conta.academia.nome}</p>
       </div>
       <div className={e.pilha}>
-        {hoje.length > 0 && (
+        <section className={`${e.cx} ${e.destaque}`}>
+          <div className={e.quem}>
+            {aula ? <><span className={e.ok}>Em aula{aula.minha ? "" : `, com ${aula.por.split(" ")[0]}`}</span><h2>{aula.nome}</h2><p className={e.mut}>{aula.bloco}{aula.tvs.length ? `, ${juntar(aula.tvs)}` : ""}</p></>
+              : prox ? <><span className={prox.agora ? e.ok : e.selo}>{prox.agora ? "Agora" : "Próxima"}, {faixa(prox)}</span><h2>{prox.nome}</h2><p className={e.mut}>{prox.tv}</p></>
+                : <><h2>Nenhuma aula programada até o fim do dia</h2><p className={e.mut}>Escolha um treino para começar.</p></>}
+          </div>
+          <div className={e.lin}>
+            {aula ? <Link className={e.pri} href={`/sistema/aulas/${aula.id}`}>Controlar a aula</Link>
+              : prox ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${prox.treinoId}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${prox.treinoId}`}>Ver treino</Link></>
+                : <Link className={e.pri} href="/sistema/treinos">Escolher treino</Link>}
+          </div>
+        </section>
+        {hoje.length + outras.length > 0 && (
           <section className={e.cx}>
             <h2>Hoje nas TVs</h2>
+            {outras.map((a) => (
+              <div key={a.id} className={e.linha}>
+                <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>Em aula com {a.por.split(" ")[0]}, {juntar(a.tvs)}</span></div>
+                <Link className={e.btn} href={`/sistema/aulas/${a.id}`} aria-label={`Controlar a aula: ${a.nome}`}>Controlar</Link>
+              </div>
+            ))}
             {hoje.map((h) => (
               <div key={`${h.tv}-${h.ini}`} className={e.linha}>
                 <div className={e.quem}><b>{h.nome}</b><span className={`${e.mut} ${e.peq}`}>{faixa(h)}, {h.tv}</span></div>
@@ -53,7 +76,7 @@ export default async function Inicio({ searchParams }) {
         <section className={e.cx}>
           <div className={e.entre} style={{ alignItems: "center", marginBottom: 8 }}>
             <h2>Treinos</h2>
-            <Link className={e.pri} href="/sistema/treinos?novo=1">Novo treino</Link>
+            <Link className={e.btn} href="/sistema/treinos?novo=1">Novo treino</Link>
           </div>
           {treinos.slice(0, 5).map((t) => (
             <div key={t.id} className={e.linha}>
@@ -61,6 +84,7 @@ export default async function Inicio({ searchParams }) {
               <div className={e.lin}>
                 <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Abrir: ${t.nome}`}>Abrir</Link>
                 <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>
+                <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>
               </div>
             </div>
           ))}

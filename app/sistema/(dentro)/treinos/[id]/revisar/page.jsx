@@ -18,7 +18,7 @@ export default async function RevisarTreino({ params }) {
   if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
   if (problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}?falta=1`);
   const tvs = (await listarTVs(banco, conta)).map((v) => ({
-    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: v.treinoId === t.id, ate: v.ate,
+    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: !v.aula && v.treinoId === t.id, aula: !!v.aula, depoisDaAula: !!v.aula && v.depois === t.id, ate: v.ate,
   }));
   const hoje = noFuso(new Date(), await fusoDa(banco, conta.academiaId));
   return (

@@ -21,6 +21,7 @@ export async function limpar() {
   await banco.tentativaLogin.deleteMany();
   await banco.codigoTV.deleteMany();
   await banco.tV.deleteMany();
+  await banco.aula.deleteMany();
   await banco.treino.deleteMany();
   await banco.conta.deleteMany();
   await banco.academia.deleteMany();

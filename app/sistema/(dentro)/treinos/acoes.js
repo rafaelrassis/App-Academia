@@ -10,7 +10,7 @@ import { agendarTreino } from "../../../../lib/servidor/programacao.js";
 import { quandoMudou } from "./quando";
 
 // Sem isto, voltar para a edição mostraria uma versão velha guardada no aparelho.
-const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema/programacao"); revalidatePath("/sistema"); };
+const atualizar = () => { revalidatePath("/sistema/aulas", "layout"); revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema/programacao"); revalidatePath("/sistema"); };
 
 export async function criar(_, form) {
   const ator = await exigirConta();

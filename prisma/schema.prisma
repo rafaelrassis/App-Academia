@@ -27,6 +27,7 @@ model Academia {
   cadastros Cadastro[]
   tvs       TV[]
   treinos   Treino[]
+  aulas     Aula[]
 }
 
 model Conta {
@@ -43,6 +44,7 @@ model Conta {
   novaSenhas NovaSenha[]
   treinos    Treino[]
   envios     Envio[]
+  aulas      Aula[]
 
   @@index([academiaId, situacao])
 }
@@ -116,8 +118,42 @@ model TV {
   padraoTreino   Treino?   @relation("padrao", fields: [padraoTreinoId], references: [id], onDelete: SetNull)
   horarios       Horario[]
 
+  /// No máximo uma aula por TV (AUL-06). Aula vencida (AUL-22) não conta, mesmo ainda ligada aqui.
+  aulaId String?
+  aula   Aula?   @relation(fields: [aulaId], references: [id], onDelete: SetNull)
+
   @@unique([academiaId, nome])
   @@index([manualTreinoId])
+  @@index([aulaId])
+}
+
+/// Aula em andamento. `blocos` é uma cópia do treino (AUL-05). Os tempos são instantes do servidor:
+/// celular e TVs fazem a conta sozinhos (lib/aula.js), e a pausa empurra `desde` e `descansoAte` ao terminar.
+model Aula {
+  id          String    @id @default(uuid())
+  academiaId  String
+  academia    Academia  @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  treinoId    String?
+  treino      Treino?   @relation(fields: [treinoId], references: [id], onDelete: SetNull)
+  porId       String
+  por         Conta     @relation(fields: [porId], references: [id], onDelete: Restrict)
+  nome        String
+  blocos      Json
+  umPorVez    Boolean   @default(false)
+  bloco       Int       @default(0)
+  exercicio   Int       @default(0)
+  comecaEm    DateTime
+  desde       DateTime
+  pausadaEm   DateTime?
+  descansoAte DateTime?
+  toqueEm     DateTime
+  encerradaEm DateTime?
+  /// Sobe a cada comando.
+  versao      Int       @default(1)
+  tvs         TV[]
+
+  @@index([academiaId, encerradaEm])
+  @@index([treinoId])
 }
 
 /// Um horário da programação: toda semana (`dia`, 0 é segunda) ou só em uma data (`data`, AAAA-MM-DD).
@@ -174,6 +210,7 @@ model Treino {
   tvs          TV[]    @relation("manual")
   tvsPadrao    TV[]    @relation("padrao")
   horarios     Horario[]
+  aulas        Aula[]
 
   @@index([academiaId, arquivadoEm])
 }

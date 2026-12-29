@@ -16,8 +16,8 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 2 | [Conexão da TV](02-conexao-da-tv.md) | CON | Em construção |
 | 3 | [Treinos](03-treinos.md) | TRE | Em construção |
 | 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Em construção |
-| 5 | [Programação](05-programacao.md) | PRO | Aprovada |
-| 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Aprovada |
+| 5 | [Programação](05-programacao.md) | PRO | Em construção |
+| 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Em construção |
 | 7 | [Início e menu](07-inicio-e-menu.md) | INI | Aprovada |
 | 8 | [Blocos salvos e travas](08-blocos-salvos-e-travas.md) | BLO | Aprovada |
 | 9 | [Equipamentos](09-equipamentos.md) | EQP | Aprovada |
@@ -55,7 +55,7 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 - **GER-01** Dois papéis: professor e gestão. A gestão faz tudo o que o professor faz.
 - **GER-02** O que é editado salva sozinho. Salvar nunca muda a TV; enviar muda. Exceção: Aparência e Propaganda valem na hora.
 - **GER-03** Toda ação do celular funciona com TVs em outros aparelhos e redes. **[novo]** (hoje só no mesmo navegador)
-- **GER-04** A TV reflete uma ação em até 2 segundos, com conexão normal. **[novo]**
+- **GER-04** A TV reflete uma ação em até 2 segundos durante a aula e em até 5 fora dela, com conexão normal. **[novo]**
 - **GER-05** As telas de operação funcionam bem em celular de 360 px, com teclado e com leitor de tela.
 - **GER-06** A tela da TV funciona no navegador da smart TV e em um aparelho ligado a ela, como um TV box. O modelo mínimo está em aberto na [spec 2](02-conexao-da-tv.md).
 - **GER-07** Os dados de uma academia nunca aparecem para outra. O lançamento atende uma só.

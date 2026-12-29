@@ -39,7 +39,7 @@ export default async function EditarTreino({ params, searchParams }) {
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}
       mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}
       enviado={t.envioAtual && { nome: t.envioAtual.nome, modalidade: t.envioAtual.modalidade, blocos: limparBlocos(t.envioAtual.blocos) }}
-      tvs={((await ondeEsta(banco, conta)).get(t.id) ?? []).map((v) => v.nome)}
+      tvs={((await ondeEsta(banco, conta)).get(t.id) ?? []).filter((v) => !v.aula).map((v) => v.nome)}
       modalidades={await listarModalidades(banco, conta)}
     />
   );

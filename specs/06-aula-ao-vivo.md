@@ -1,6 +1,6 @@
 # 6. Aula ao vivo
 
-**Status:** Aprovada (28/12/2026)
+**Status:** Em construção; aprovada (28/12/2026)
 
 ## Objetivo
 

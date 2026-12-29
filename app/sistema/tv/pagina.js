@@ -35,6 +35,32 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ex b { display: block; color: #fff; }
 .junto .ex { padding: .2em 0; }
 .junto .ex b { display: inline; margin-left: .3em; }
+/* Aula */
+.aula { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 2.4vw 2.8vw; overflow: hidden; text-align: left; }
+.aula small { display: block; font: 600 1.7vw/1.3 Inter, Arial, sans-serif; color: #a3a9b2; }
+.aula h1 { margin: .3vw 0; font-size: 5.2vw; line-height: 1; color: #ff5c1a; word-wrap: break-word; }
+.aula .topo { display: table; width: 100%; table-layout: fixed; margin-bottom: 1.6vw; }
+.aula .tit { display: table-cell; vertical-align: top; }
+.aula .rel { display: table-cell; width: 30vw; vertical-align: top; text-align: right; }
+#rel, #desc, .num { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; line-height: .95; }
+#rel { font-size: 11.5vw; line-height: .85; padding-bottom: .8vw; }
+.parado #rel, .parado small { color: #ffc24b; }
+.lin { display: table; width: 100%; table-layout: fixed; padding: .28em 0; border-top: 1px solid #2b2e35; line-height: 1.15; page-break-inside: avoid; break-inside: avoid; }
+.lin span, .lin b { display: table-cell; vertical-align: middle; word-wrap: break-word; }
+.lin b { width: 42%; padding-left: .6em; text-align: right; }
+#cabe { column-gap: 3vw; }
+.nome { font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
+.carga { margin-top: .25em; font-size: .52em; font-weight: 600; line-height: 1.15; word-wrap: break-word; }
+.um.com { padding-right: 36vw; position: relative; }
+.desc { position: absolute; right: 0; top: 0; width: 33vw; padding: 1.4vw 0 1vw; background: #ff5c1a; color: #0c0d10; border-radius: 1vw; text-align: center; }
+.desc small { color: #0c0d10; }
+#desc { font-size: 11vw; }
+.pe { position: absolute; left: 2.8vw; right: 2.8vw; bottom: 0; padding: 1vw 0 2.4vw; background: #08090b; font-size: 2.6vw; font-weight: 600; line-height: 1.2; }
+.pe .sep { margin: 0 .5em; color: #a3a9b2; }
+.conta { text-align: center; padding-top: 5vw; }
+.conta p { margin: 0; max-width: none; font-size: 4vw; color: #f5f6f7; }
+.num { font-size: 27vw; color: #ff5c1a; }
+.conta h1 { color: #f5f6f7; }
 ol { margin: 0 auto 1.4em; padding: 0; list-style: none; max-width: 48em; }
 li { display: inline-block; vertical-align: top; width: 14em; margin: .4em; padding: 1em; background: #15171c; border-radius: .7em; text-align: left; line-height: 1.4; }
 p { margin: 0 auto 1.4em; max-width: 34em; line-height: 1.5; color: #a3a9b2; }

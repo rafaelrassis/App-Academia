@@ -18,7 +18,7 @@ const prazo = (tvs) => (new Set(tvs.map((t) => t.ate)).size === 1 ? tvs[0].ate :
 export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial, mudou, hoje, gestao, endereco }) {
   const [marcadas, setMarcadas] = useState(() => {
     const mostram = tvs.filter((t) => t.mostra);
-    const ligadas = tvs.filter((t) => t.conectada);
+    const ligadas = tvs.filter((t) => t.conectada && !t.aula);
     return (mostram.length ? mostram : ligadas.length === 1 ? ligadas : []).map((t) => t.id); // ENV-05
   });
   const [enviando, setEnviando] = useState(false);
@@ -47,11 +47,13 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
   }, []);
   useEffect(() => { if (feito) titulo.current?.focus(); }, [feito]);
 
-  const escolhidas = tvs.filter((t) => (depois || t.conectada) && marcadas.includes(t.id));
+  const livre = (t) => depois || (t.conectada && !t.aula); // ENV-06
+  const escolhidas = tvs.filter((t) => livre(t) && marcadas.includes(t.id));
   const tambem = depois
     ? tvs.filter((t) => t.mostra && (mudou || (podeDividir && dividido) !== divididoInicial))
     : tvs.filter((t) => t.mostra && !escolhidas.includes(t)); // ENV-02
-  const pode = escolhidas.length > 0 || (!depois && tambem.length > 0);
+  const posAula = depois ? [] : tvs.filter((t) => t.depoisDaAula); // ENV-03
+  const pode = escolhidas.length > 0 || (!depois && tambem.length + posAula.length > 0);
 
   async function mandar() {
     setEnviando(true);
@@ -68,11 +70,12 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
       <div className={`${e.pilha} ${e.estreita}`}>
         <div className={e.cab} style={{ marginBottom: 0 }} role="status">
           <h1 ref={titulo} tabIndex={-1}>{feito.quando ? "Agendado" : "Enviado para a TV"}</h1>
-          <p>{feito.quando ? `${feito.quando}: ` : ""}{frase(feito.tvs, "mostra", "mostram")} {nome.trim()}{feito.quando ? "" : feito.prazo}.</p>
+          {feito.tvs.length > 0 && <p>{feito.quando ? `${feito.quando}: ` : ""}{frase(feito.tvs, "mostra", "mostram")} {nome.trim()}{feito.quando ? "" : feito.prazo}.</p>}
+          {feito.depois?.length > 0 && <p>{frase(feito.depois, "mostra", "mostram")} a versão nova depois da aula.</p>}
           {feito.substitui?.length > 0 && <p>Nesse período, o treino entra no lugar da programação da semana em {feito.substitui.join(", ")}.</p>}
         </div>
         <div className={e.lin}>
-          {feito.quando ? <Link className={e.pri} href="/sistema/programacao">Ver a programação</Link> : <Link className={e.pri} href="/sistema/tvs">Ver as TVs</Link>}
+          {feito.quando ? <Link className={e.pri} href="/sistema/programacao">Ver a programação</Link> : <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${id}`}>Iniciar aula</Link><Link className={e.btn} href="/sistema/tvs">Ver as TVs</Link></>}
           <Link className={e.btn} href="/sistema">Início</Link>
           <Link className={e.lk} href={`/sistema/treinos/${id}`}>Voltar para o treino</Link>
         </div>
@@ -106,20 +109,21 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
           {!depois && tvs.length > 0 && !tvs.some((t) => t.conectada) && <p className={e.alerta}>Nenhuma TV está ligada agora. No navegador da TV, abra {endereco}/tv1 e ela aparece aqui sozinha.</p>}
           <div className={e.opcoes} role="group" aria-labelledby="onde">
             {tvs.map((t) => (
-              <label key={t.id} className={e.op} style={depois || t.conectada ? undefined : { opacity: 0.6, cursor: "default" }}>
+              <label key={t.id} className={e.op} style={livre(t) ? undefined : { opacity: 0.6, cursor: "default" }}>
                 <input
-                  type="checkbox" disabled={!depois && !t.conectada} checked={(depois || t.conectada) && marcadas.includes(t.id)}
+                  type="checkbox" disabled={!livre(t)} checked={livre(t) && marcadas.includes(t.id)}
                   onChange={(ev) => { const sim = ev.target.checked; setErro(""); setMarcadas((l) => (sim ? [...l, t.id] : l.filter((x) => x !== t.id))); }}
                 />
                 <span className={e.quem} style={{ flexBasis: 0 }}>
                   <b>{t.nome}</b>
                   <span className={`${e.mut} ${e.peq}`}>{t.mostra ? "Já mostra este treino" : `Agora: ${t.conteudo}`}</span>
                 </span>
-                {!t.conectada ? <span className={e.ruim}>Sem conexão</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
+                {!t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
               </label>
             ))}
           </div>
           {tambem.length > 0 && <p className={e.peq}>{depois ? frase(tambem.map((t) => t.nome), "muda agora", "mudam agora") : frase(tambem.map((t) => t.nome), "também muda", "também mudam")}, porque já {tambem.length > 1 ? "mostram" : "mostra"} este treino.</p>}
+          {posAula.length > 0 && <p className={e.peq}>{frase(posAula.map((t) => t.nome), "mostra", "mostram")} a versão nova depois da aula.</p>}
           {tvs.length > 0 && gestao && (
             <fieldset className={e.quando}>
               <legend>Quando?</legend>
@@ -140,7 +144,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, divididoInicial
             </div>
           )}
           {tvs.length > 0 && !(depois && pode) && (
-            <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua no mesmo horário."}</p>
+            <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua na mesma programação."}</p>
           )}
           <p className={e.erro} role="alert">{erro}</p>
           {tvs.length > 0 && <button type="button" className={e.pri} disabled={enviando || !pode} onClick={mandar}>

@@ -18,6 +18,8 @@
   var audio = null;
   var ultimoHtml = "";
   var previa = window.tvPrevia || null; // a mesma tela, dentro do sistema
+  var ajuste = Number(le("ajuste")) || 0; // relógio do servidor menos o desta TV, que pode estar errado (AUL-10)
+  var melhorVolta = Infinity;
 
   function esc(t) {
     return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
@@ -61,9 +63,72 @@
   }
   function htmlConteudo() {
     var c = dados.conteudo;
-    return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>")
-      + (som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"));
+    if (c && c.tipo === "aula") return htmlAula(c, tempos(c)) + semSom();
+    return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>") + semSom();
   }
+  function semSom() { return som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"); }
+
+  // Aula: a mesma conta de lib/aula.js. A TV segue sozinha, mesmo sem internet (CON-14).
+  function tempos(c) {
+    var e = c.estado, agora = Date.now() + ajuste, t = e.pausadaEm || agora, minutos = c.blocos[e.bloco].minutos;
+    var corrido = Math.max(0, t - e.desde), resta = minutos ? Math.max(0, minutos * 60000 - corrido) : null;
+    return {
+      falta: Math.max(0, Math.ceil((e.comecaEm - agora) / 1000)), pausada: !!e.pausadaEm, acabou: resta === 0,
+      tempo: resta === null ? Math.floor(corrido / 1000) : Math.ceil(resta / 1000),
+      descanso: e.descansoAte ? Math.max(0, Math.ceil((e.descansoAte - t) / 1000)) : 0
+    };
+  }
+  function relogio(s) { return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
+  function numeros(c, t) {
+    return { rel: t.acabou ? "0:00" : relogio(t.tempo), desc: relogio(t.descanso), falta: String(t.falta) };
+  }
+  // Os números entram depois, em anda(): assim a tela só é refeita quando algo muda de verdade.
+  function htmlAula(c, t) {
+    var e = c.estado, b = c.blocos[e.bloco], x = b.exercicios[e.exercicio], i;
+    if (t.falta) return '<div class="aula conta"><p>Prepare-se</p><div class="num" id="falta"></div><h1>' + esc(b.nome) + "</h1></div>";
+    var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
+    var h = '<div class="aula"><div class="topo"><div class="tit"><small>' + esc(c.nome) + "</small><h1>" + esc(b.nome) + "</h1><small>"
+      + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>"
+      + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + rotulo + "</small></div></div>";
+    if (!e.umPorVez) {
+      h += '<div id="cabe" data-max="5.5" data-min="1.2">';
+      for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin"><span>' + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
+      return h + "</div></div>";
+    }
+    var seguintes = b.exercicios.slice(e.exercicio + 1, e.exercicio + 4), prox = c.blocos[e.bloco + 1], pe = "";
+    for (i = 0; i < seguintes.length; i++) pe += (i ? '<span class="sep">·</span>' : "") + esc(seguintes[i].nome);
+    pe = pe ? "<small>A seguir</small>" + pe : prox ? "<small>Próximo bloco</small>" + esc(prox.nome) : "<small>Último exercício</small>";
+    return h + '<div id="cabe" data-max="9" data-min="2" class="um' + (t.descanso ? " com" : "") + '">'
+      + (t.descanso ? '<div class="desc"><small>' + (t.pausada ? "Descanso pausado" : "Descanso") + '</small><div id="desc"></div></div>' : "")
+      + '<div class="nome">' + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div></div>";
+  }
+  function ajustaAula(alvo) {
+    var pe = tela.querySelector(".pe"), sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.024 - (pe ? pe.offsetHeight : 0);
+    var min = Number(alvo.getAttribute("data-min"));
+    alvo.style.columnCount = "";
+    for (var colunas = 1; colunas <= 2; colunas++) {
+      if (colunas === 2) { if (pe) return; alvo.style.columnCount = 2; }
+      for (var letra = Number(alvo.getAttribute("data-max")); letra >= min; letra -= 0.1) {
+        alvo.style.fontSize = letra + "vw";
+        if (alvo.offsetHeight <= sobra && alvo.scrollWidth <= alvo.clientWidth + 2) { if (letra < 2.2 && colunas === 1 && !pe) break; return; }
+      }
+    }
+  }
+  var descansava = 0; // o fim do descanso só toca se esta TV viu ele correr (AUL-17)
+  function anda() {
+    var c = dados && dados.estado === "conectada" && dados.conteudo;
+    if (!c || c.tipo !== "aula") { descansava = 0; return; }
+    var t = tempos(c), fim = c.estado.descansoAte;
+    if (t.descanso) descansava = fim;
+    else if (descansava) {
+      if (descansava === fim && !previa && som !== "SEM_SOM") tocar();
+      descansava = 0;
+    }
+    mostra();
+    var n = numeros(c, t);
+    for (var k in n) { var alvo = document.getElementById(k); if (alvo && alvo.innerHTML !== n[k]) alvo.innerHTML = n[k]; }
+  }
+  setInterval(anda, 200);
 
   // Blocos em filas; o ajuste escolhe quantos por fila e o tamanho da letra.
   function htmlFilas(bs, porFila) {
@@ -119,6 +184,8 @@
   function qualLado() { return Math.floor(Date.now() / (previa && !previa.viva ? 4000 : 20000)) % 2; }
   var lado = 0;
   function ajusta() {
+    var cabe = document.getElementById("cabe");
+    if (cabe) return ajustaAula(cabe);
     var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
     if (!bs) return;
     var partes = dados.conteudo.duasTelas && bs.length > 1 ? divide(bs) : [bs];
@@ -144,6 +211,7 @@
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";
       if (!teste) ajusta();
+      if (document.getElementById("rel") || document.getElementById("falta")) anda();
       var b = tela.querySelector("button"); // controle remoto: já chega no botão
       if (b) b.focus();
     }
@@ -167,14 +235,25 @@
     if (a && acoes[a]) { acoes[a](); mostra(); }
   });
 
+  // A resposta mais rápida é a que melhor diz a hora do servidor.
+  function acerta(servidor, saiu) {
+    var volta = Date.now() - saiu, novo = servidor + volta / 2 - Date.now();
+    melhorVolta += 20; // a velha perde valor: o relógio da TV pode mudar
+    if (volta > melhorVolta && Math.abs(novo - ajuste) < 1000 + volta) return;
+    melhorVolta = volta;
+    if (Math.abs(novo - Number(le("ajuste"))) > 200) guarda("ajuste", String(Math.round(novo)));
+    ajuste = novo;
+  }
   function recebe(r) {
     if (r.estado === "codigo") {
       guarda("chave", r.chave);
       guarda("som", ""); som = "NAO_ATIVADO"; passo = "testar";
       venceEm = Date.now() + r.restam * 1000;
     } else if (r.conteudo.envio && !r.conteudo.blocos) {
+      if (r.conteudo.estado) dados.conteudo.estado = r.conteudo.estado; // aula: os blocos são os mesmos, o ponto não
       r.conteudo = dados.conteudo; // nada mudou: o servidor não repete os blocos
     }
+    delete r.agora; // muda sempre: não pode ir para a memória
     dados = r;
     // Para ligar sem internet já com o último conteúdo (CON-14).
     var texto = r.estado === "conectada" ? JSON.stringify(r) : "";
@@ -182,20 +261,20 @@
   }
   function sinal() {
     if (som === "FUNCIONANDO" && !audioLiberado()) som = "NAO_ATIVADO";
-    var x = new XMLHttpRequest(), fim = false;
+    var x = new XMLHttpRequest(), fim = false, saiu = Date.now();
     function acaba(ok) {
       if (fim) return;
       fim = true;
       falhas = ok ? 0 : falhas + 1;
       mostra();
-      setTimeout(sinal, 1500);
+      setTimeout(sinal, ok && dados.espera || 1500);
     }
     x.open("POST", "/sistema/tv/sinal", true);
     x.setRequestHeader("Content-Type", "application/json");
     x.timeout = 8000;
     x.onload = function () {
       var ok = false;
-      if (x.status === 200) try { recebe(JSON.parse(x.responseText)); ok = true; } catch (e) { /* conta como falha */ }
+      if (x.status === 200) try { var r = JSON.parse(x.responseText); acerta(r.agora, saiu); recebe(r); ok = true; } catch (e) { /* conta como falha */ }
       acaba(ok);
     };
     x.onerror = x.ontimeout = x.onabort = function () { acaba(false); };
@@ -205,10 +284,10 @@
 
   // Prévia ao vivo: "Tela cheia" na lista de TVs.
   function acompanha() {
-    var x = new XMLHttpRequest();
+    var x = new XMLHttpRequest(), saiu = Date.now();
     x.open("GET", location.pathname + location.search + "&json=1", true);
     x.timeout = 8000;
-    x.onload = function () { if (x.status === 200) try { dados = JSON.parse(x.responseText); mostra(); } catch (e) { /* tenta na próxima */ } };
+    x.onload = function () { if (x.status === 200) try { dados = JSON.parse(x.responseText); acerta(dados.agora, saiu); mostra(); } catch (e) { /* tenta na próxima */ } };
     x.onloadend = function () { setTimeout(acompanha, 2000); };
     x.send();
   }
@@ -218,6 +297,7 @@
   window.tvPronta = true;
   if (previa) {
     dados = previa.dados;
+    ajuste = dados.agora - Date.now();
     mostra();
     if (previa.viva) setTimeout(acompanha, 2000);
     return;

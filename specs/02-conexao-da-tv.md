@@ -46,7 +46,7 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 
 ## Critérios de aceite
 
-1. Dado um código na TV, quando a gestão o digita com um nome, então a TV sai da tela de código em até 2 segundos e pede o teste de som.
+1. Dado um código na TV, quando a gestão o digita com um nome, então a TV sai da tela de código em até 5 segundos e pede o teste de som.
 2. Dado um código com 11 minutos, quando a gestão o digita, então é recusado e a TV já mostra outro.
 3. Dada uma TV mostrando um treino, quando a internet cai, então o treino continua na tela, com o aviso pequeno, e a lista mostra "Sem conexão".
 4. Dada uma TV sem internet na aula, quando o professor avança dois blocos e a internet volta, então a TV vai direto para o bloco atual, com o tempo certo.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
@@ -48,14 +49,15 @@ export default async function TVs() {
               {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
             </div>
             <div className={e.lin}>
-              <Dialogo
+              {t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
+              {!t.aula && <Dialogo
                 acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
                 texto={`Vale ${t.ate}.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
-              />
+              />}
               {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}
               <a className={e.btn} href={`/sistema/tv/previa?tv=${t.id}&viva=1`} target="_blank" rel="noreferrer">Tela cheia</a>
               {gestao && <Dialogo acao="renomear" id={t.id} abrir="Renomear" titulo={`Renomear ${t.nome}`} ok="Salvar" campos={[{ ...nome, defaultValue: t.nome }]} />}
-              {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto="A TV volta para a tela de código. Para usar de novo, conecte com um código novo." ok="Desconectar" />}
+              {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto={`${t.aula ? "Esta TV está em aula e sai dela agora. As outras TVs da aula seguem. " : ""}A TV volta para a tela de código. Para usar de novo, conecte com um código novo.`} ok="Desconectar" />}
             </div>
           </section>
         ))}

@@ -21,6 +21,7 @@ export async function GET(req) {
     if (tv) dados = { ...base, conteudo: await conteudoParaTela(banco, tv, new Date()) };
   }
   if (!dados) return new Response("Não encontramos essa tela.", { status: 404 });
+  dados.agora = Date.now(); // para o cronômetro da aula
   const semGuardar = { "Cache-Control": "no-store" };
   if (q.has("json")) return Response.json(dados, { headers: semGuardar });
   return new Response(pagina({ dados, viva: q.has("viva") }), { headers: { ...semGuardar, "Content-Type": "text/html; charset=utf-8" } });
