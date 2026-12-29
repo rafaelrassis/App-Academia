@@ -28,6 +28,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   const [mod, setMod] = useState("");
   const [nasTVs, setNasTVs] = useState([]);
   const [[ini, fim], setHoras] = useState(horario);
+  const [antigos, setAntigos] = useState(false); // PDF-32
   const [indo, setIndo] = useState(false);
   const [feito, setFeito] = useState(null);
   const vez = useRef(0);
@@ -35,7 +36,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   const ler = async (arquivo) => {
     if (!arquivo) return;
     const minha = ++vez.current;
-    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setLendo(true); setDoc(null);
+    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setAntigos(false); setLendo(true); setDoc(null);
     const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje);
     if (minha !== vez.current) return;
     const r = p.erro ? p : lerMeses(p.linhas, hoje);
@@ -50,19 +51,20 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   const datas = lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
   const linhas = (lido?.treinos ?? []).map((t, i) => {
     const todas = trocas[i] ? [trocas[i]] : datas[i], vale = todas.filter((d) => d >= hoje);
-    const uma = vale.length === 1, base = uma ? t.titulo : [t.rotulo, t.titulo].filter(Boolean).join(" · ") || (t.dia !== null ? DIAS[t.dia] : "Treino");
-    const nome = uma ? (base ? `${base} · ${vale[0].slice(8)}/${vale[0].slice(5, 7)}` : dataCurta(vale[0])) : base;
+    const passou = !vale.length && todas.length > 0, uma = vale.length === 1 || (passou && todas.length === 1), dia = vale[0] ?? todas[0];
+    const base = uma ? t.titulo : [t.rotulo, t.titulo].filter(Boolean).join(" · ") || (t.dia !== null ? DIAS[t.dia] : "Treino");
+    const nome = uma ? (base ? `${base} · ${dia.slice(8)}/${dia.slice(5, 7)}` : dataCurta(dia)) : base;
     const repetida = vale.find((d) => ocupados[d]);
-    return { ...t, i, vale, nome, repetida, passou: !vale.length && todas.length > 0, vai: vale.length > 0 && (marcas[i] ?? !repetida) };
+    return { ...t, i, vale, nome, repetida, passou, vai: vale.length > 0 ? marcas[i] ?? !repetida : passou && (marcas[i] ?? antigos) };
   });
-  const vao = linhas.filter((l) => l.vai), todasDatas = vao.flatMap((l) => l.vale).sort();
+  const vao = linhas.filter((l) => l.vai), todasDatas = vao.flatMap((l) => l.vale).sort(), velhos = linhas.filter((l) => l.passou).length;
 
   const mandar = async (ev) => {
     ev.preventDefault();
     setIndo(true); setErro("");
     let r;
     try {
-      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale })) });
+      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale, semDia: l.passou })) });
     } catch { r = { erro: "Sem resposta do servidor. Antes de tentar de novo, veja em Importações feitas se ela já entrou." }; }
     setIndo(false);
     if (r.erro) return setErro(r.erro);
@@ -76,7 +78,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
       {feito && (
         <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }} role="status">
           <h2>{feito.treinos === 1 ? "1 treino pronto" : `${feito.treinos} treinos prontos`}</h2>
-          <p>De {dataCurta(feito.de)} a {dataCurta(feito.ate)}. No dia, o treino aparece no Início{feito.nomes.length ? " e sozinho nas TVs" : ""}.</p>
+          {feito.de ? <p>De {dataCurta(feito.de)} a {dataCurta(feito.ate)}. No dia, o treino aparece no Início{feito.nomes.length ? " e sozinho nas TVs" : ""}.</p> : <p>Eles estão em Treinos, sem dia marcado. Marque o dia no Calendário ou envie direto para a TV.</p>}
           {feito.ocupados.length > 0 && <p>Ficou o que já estava programado em: {feito.ocupados.map((o) => `${o.tv}, ${dataCurta(o.data)}`).join("; ")}.</p>}
           <div className={e.lin}><Link className={e.pri} href="/sistema/treinos">Ver os treinos</Link></div>
         </section>
@@ -114,12 +116,13 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
           </section>
           <section className={e.cx}>
             <h2>Confira os treinos</h2>
+            {velhos > 0 && <label className={e.op} style={{ marginBlock: 12 }}><input type="checkbox" checked={antigos} onChange={(ev) => { setAntigos(ev.target.checked); setMarcas({}); }} />{velhos === 1 ? "Trazer também o treino de data que já passou, sem dia marcado" : `Trazer também os ${velhos} treinos de datas que já passaram, sem dia marcado`}</label>}
             {linhas.map((l) => (
               <div key={l.i} className={e.linha}>
-                <label className={e.caixinha}><input type="checkbox" checked={l.vai} disabled={!l.vale.length} aria-label={`Importar ${l.nome}`} onChange={(ev) => setMarcas((m) => ({ ...m, [l.i]: ev.target.checked }))} /></label>
+                <label className={e.caixinha}><input type="checkbox" checked={l.vai} disabled={!l.vale.length && !l.passou} aria-label={`Importar ${l.nome}`} onChange={(ev) => setMarcas((m) => ({ ...m, [l.i]: ev.target.checked }))} /></label>
                 <div className={e.quem}>
                   <b>{l.nome}</b>
-                  <span className={`${e.mut} ${e.peq}`}>{l.vale.length > 1 ? `${l.vale.length} dias, de ${dataCurta(l.vale[0])} a ${dataCurta(l.vale.at(-1))}` : l.vale.length ? dataCurta(l.vale[0]) : l.passou ? "Essa data já passou" : "Sem data"}</span>
+                  <span className={`${e.mut} ${e.peq}`}>{l.vale.length > 1 ? `${l.vale.length} dias, de ${dataCurta(l.vale[0])} a ${dataCurta(l.vale.at(-1))}` : l.vale.length ? dataCurta(l.vale[0]) : l.passou ? l.vai ? "Essa data já passou, entra sem dia marcado" : "Essa data já passou" : "Sem data"}</span>
                   {l.repetida && <span className={`${e.alerta} ${e.peq}`}>{dataCurta(l.repetida)} já tem {ocupados[l.repetida]}</span>}
                 </div>
                 {l.vale.length < 2 && <input type="date" className={`${e.fld} ${e.data}`} min={hoje} aria-label={`Data de ${l.nome}`} value={l.vale[0] ?? ""} onChange={(ev) => { const v = ev.target.value; setTrocas((t) => ({ ...t, [l.i]: v })); }} />}

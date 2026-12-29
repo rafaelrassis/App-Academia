@@ -35,6 +35,12 @@ test("PDF-17: o professor importa e cada treino aparece no seu dia, sem depender
   assert.equal(await banco.treino.count(), 2);
 });
 
+test("PDF-32: treino de data que já passou entra sem dia, só quando a pessoa pede", async () => {
+  assert.match((await importarMeses(banco, prof, { ...base, itens: [item("Velho")] }, { agora: T0 })).erro, /Escolha a data/);
+  const r = await importarMeses(banco, prof, { ...base, itens: [{ ...item("Velho"), semDia: true }, ITENS[1]] }, { agora: T0 });
+  assert.deepEqual([r.treinos, r.dias, await banco.treino.count(), await banco.diaDeTreino.count()], [2, 1, 2, 1]);
+});
+
 test("PDF-18: a gestão programa as TVs, e horário que já existe na data fica", async () => {
   const velho = await banco.horario.create({ data: { tvId: tv.id, data: "2027-01-05", ini: 600, fim: 660 } });
   const r = await importarMeses(banco, g, { ...base, tvs: [tv.id], ini: "06:00", fim: "22:00" }, { agora: T0 });

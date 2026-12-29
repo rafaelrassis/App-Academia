@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cabecalho, datar, juntarQuebradas, lerTabela, semana, separarDias } from "../lib/meses.js";
 import { diaDaData } from "../lib/horario.js";
+import { deitados, lerMeses } from "../lib/pdf.js";
 
 const HOJE = "2026-12-29";
 const c = (l) => { const r = cabecalho(l, HOJE); return r && [r.tipo, r.data ?? null, r.dia ?? null, r.resto]; };
@@ -76,4 +77,37 @@ test("PDF-16: tabela com um dia por coluna e as semanas ao lado", () => {
   }
   assert.equal(lerTabela([i("Segunda 04/01", 20, 780), i("Supino", 20, 760), i("4 x 10", 200, 760)], HOJE), null);
   assert.equal(lerTabela([i("Treino A", 20, 780), i("04/01/2027", 300, 780)], HOJE), null);
+});
+
+test("PDF-28 a 31: quadro da semana de box, com título em letra maior", () => {
+  const t = (str, x, y, h = 18, segue = false) => ({ str, x, y, w: str.length * h * 0.5, h, segue });
+  const col = (x, l) => l.map(([str, h, segue], i) => t(str, x, 850 - i * 23, h, segue));
+  const itens = [
+    ...["SEGUNDA", "TERÇA", "QUARTA"].map((d, i) => t(d, 100 + i * 400, 980, 40)),
+    ...["0 4 / 0 1 / 2 0 2 7", "0 5 / 0 1 / 2 0 2 7", "0 6 / 0 1 / 2 0 2 7"].map((d, i) => t(d, 110 + i * 400, 950)),
+    ...col(60, [["WARM UP (10 MIN)", 20], ["NÚCLEO FORTE - 12", 20], ["MIN", 20], ["3 ROUNDS"], ["15 REMADA"], ["1' PLANK"], ["WOD - 20 MIN.", 20], ["7-5-3"], ["RO W"], ["CORDA (x5)"]]),
+    ...col(460, [["START - 6 MIN", 20], ["EMON"], ["MIN 1 - 8 SALTO", 18, true], ["ALTO"], ["MIN 2 - REST"], ["WOD A - 9 MIN", 20], ["5 ROUNDS"], ["250 M RUN"], ["4 ROUNDS"], ["BIKE"], ["X"], ["ROW"], ["WOD B - 8 MIN", 20], ["LADDER 1 - 2 - 3 - ..."], ["REMADA ( CARGA"], ["LEVE )"]]),
+    ...col(860, [["FERIADO"]]),
+  ];
+  const r = lerMeses(lerTabela(itens, HOJE), HOJE);
+  assert.deepEqual([r.tipo, r.vazios, r.treinos.map((x) => x.data)], ["datas", 1, ["2027-01-04", "2027-01-05"]]);
+  const curto = (x) => x.blocos.map((b) => [b.nome, b.formato, b.minutos, b.exercicios.map((e) => [e.nome, e.prescricao].filter(Boolean).join("|"))]);
+  assert.deepEqual(curto(r.treinos[0]), [
+    ["WARM UP", "Tempo livre", 10, ["WARM UP"]],
+    ["NÚCLEO FORTE · 3 ROUNDS", "Rounds", 12, ["REMADA|15", "PLANK|1'"]],
+    ["WOD · 7-5-3", "For time", 20, ["ROW", "CORDA|x5"]],
+  ]);
+  assert.deepEqual(curto(r.treinos[1]), [
+    ["START", "EMOM", 6, ["MIN 1 - SALTO ALTO|8", "MIN 2 - REST"]],
+    ["WOD A", "Tempo livre", 9, ["5 ROUNDS", "RUN|250 M", "4 ROUNDS", "BIKE X ROW"]],
+    ["WOD B · LADDER 1-2-3-...", "AMRAP", 8, ["REMADA ( CARGA LEVE )"]],
+  ]);
+  assert.doesNotMatch(r.treinos[0].texto, /⇥/);
+});
+
+test("PDF-31: texto inclinado sai, e página toda deitada continua", () => {
+  const i = (str, ...transform) => ({ str, transform });
+  const reto = i("Supino 4 x 10", 10, 0, 0, 10, 0, 0), torto = i("Enfeite de capa bem comprido", 9, 5, -5, 9, 0, 0), lado = i("SEMANA", 0, 10, -10, 0, 0, 0);
+  assert.deepEqual(deitados([torto, reto, lado]), [reto]);
+  assert.deepEqual(deitados([lado, torto]), [lado]);
 });

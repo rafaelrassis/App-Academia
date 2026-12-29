@@ -38,6 +38,11 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-25** Planilha .xlsx ou .csv entra pelos mesmos lugares do PDF, com as mesmas regras e a mesma conferência, e também é lida só no aparelho. O .xls antigo pede para salvar como .xlsx. Linha, coluna e folha escondidas ficam de fora.
 - **PDF-26** Com um alto de colunas (Exercício e Séries, Repetições, Carga ou Descanso), cada linha é um exercício, com qualquer texto na prescrição. As colunas Data ou Dia, Treino, Bloco e Semana são opcionais, e célula vazia repete a de cima. Vale também um grupo de colunas por dia, lado a lado.
 - **PDF-27** Sem esse alto, a planilha é lida como o PDF, inclusive com um dia por coluna. Uma folha por treino vira um dia por folha.
+- **PDF-28** Quadro da semana de box é entendido: um dia por coluna, com o dia da semana e a data, o título do bloco em letra maior com o tempo ("Força - 15 min"), o formato embaixo e os exercícios com a quantidade na frente ("12 Remada", "250 m Corrida"). Todo exercício entra, mesmo sem quantidade.
+- **PDF-29** O formato sai do texto embaixo do título: AMRAP, EMOM, Tabata, For time ou Rounds. Sequência como 21-15-9 vira For time, e escada sem fim vira AMRAP. O que não cabe no formato (7 rounds, 21-15-9, em dupla) fica no nome do bloco.
+- **PDF-30** Bloco só com título, como o aquecimento, fica com o tempo dele e o título como exercício, para o relógio da aula não perder a parte.
+- **PDF-31** Texto inclinado de capa e enfeite é ignorado, palavra partida pelo PDF é juntada, e nome quebrado em duas linhas volta a ser um só. Dia só com feriado conta como dia sem exercício.
+- **PDF-32** Treino de data que já passou vem desmarcado e pode entrar sem dia, um por um ou todos de uma vez.
 
 ## Critérios de aceite
 
@@ -56,3 +61,4 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - 29/12/2026, Rafael: a importação pode ser de meses; o sistema lê, cria os treinos, e quando o professor chega o do dia já está pronto. Os detalhes (PDF-12 a 19) são proposta do Claude.
 - 28/12/2026, Rafael: spec aprovada. PDF escaneado ou foto de quadro fica sem leitura por imagem por agora; Rafael vai mandar 5 PDFs de exemplo para medir quantos falham antes de reconsiderar.
 - 28/12/2026, Rafael: o aviso de conferência não impede o envio (já coberto por PDF-07).
+- 29/12/2026, Rafael: mandou o primeiro PDF real da academia para ajustar a leitura (PDF-28 a 32). O documento não entra no repositório, que é público.

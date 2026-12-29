@@ -22,7 +22,7 @@ export default async function Cartaz({ params }) {
       <div className={`${e.lin} ${c.topo}`}>
         <Link className={e.btn} href="/sistema/tvs">Voltar para TVs</Link>
         {qr && <Imprimir />}
-        {qr && <p className={`${e.mut} ${e.peq}`}>Uma folha A4. Se a TV for desconectada e conectada de novo, imprima outro.</p>}
+        {qr && <p className={`${e.mut} ${e.peq}`}>Uma folha A4. Se a TV for conectada de novo, use o mesmo nome e este cartaz continua valendo.</p>}
       </div>
       {!qr ? <p>O QR code do treino está desligado. {conta.papel === "GESTAO" ? <Link className={e.lk} href="/sistema/aparencia">Ligar em Aparência</Link> : "A gestão liga em Aparência."}</p> : (
         <article className={c.folha}>

@@ -19,6 +19,7 @@ enum Situacao {
 }
 
 model Academia {
+  enderecos     EnderecoDeTV[]
   id            String       @id @default(uuid())
   nome          String
   fuso          String       @default("America/Sao_Paulo")
@@ -146,6 +147,17 @@ enum Som {
   FUNCIONANDO
   SEM_SOM
   NAO_ATIVADO
+}
+
+/// Endereço de uma TV desconectada, para o cartaz valer quando ela voltar com o mesmo nome (ALU-07).
+model EnderecoDeTV {
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  /// Nome da TV em minúsculas.
+  nome       String
+  publico    String   @unique
+
+  @@id([academiaId, nome])
 }
 
 model TV {

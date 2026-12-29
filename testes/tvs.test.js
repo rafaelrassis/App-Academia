@@ -146,3 +146,18 @@ test("CON-23 até 2 TVs por academia, mesmo com dois celulares juntos; desconect
   await desconectarTV(banco, gestao, { id: (await banco.tV.findFirst()).id });
   assert.ok((await conecta([a, b, c][i], "Nova")).ok, "o código recusado continua valendo");
 });
+
+test("ALU-07 a TV que volta com o mesmo nome fica com o mesmo endereço", async () => {
+  await tvPronta("Sala 1");
+  const { id, publico } = await banco.tV.findFirst();
+  assert.ok((await desconectarTV(banco, gestao, { id })).ok);
+  await tvPronta("Sala 2");
+  const outra = await banco.tV.findFirst();
+  assert.notEqual(outra.publico, publico);
+  await tvPronta("SALA 1");
+  const volta = await banco.tV.findFirst({ where: { nome: "SALA 1" } });
+  assert.equal(volta.publico, publico);
+  assert.equal(await banco.enderecoDeTV.count(), 0);
+  for (let i = 0; i < 2; i++) { const tv = await banco.tV.findFirst({ where: { publico } }); assert.ok((await desconectarTV(banco, gestao, { id: tv.id })).ok); await tvPronta("Sala 1"); }
+  assert.equal((await banco.tV.findFirst({ where: { nome: "Sala 1" } })).publico, publico);
+});

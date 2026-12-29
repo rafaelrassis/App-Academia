@@ -70,7 +70,7 @@ export default async function TVs() {
               {conta.academia.qrTreino && <Link className={e.btn} href={`/sistema/cartaz/${t.id}`}>Imprimir QR code</Link>}
               <a className={e.btn} href={`/sistema/tv/previa?tv=${t.id}&viva=1`} target="_blank" rel="noreferrer">Tela cheia</a>
               {gestao && <Dialogo acao="renomear" id={t.id} abrir="Renomear" titulo={`Renomear ${t.nome}`} ok="Salvar" campos={[{ ...nome, defaultValue: t.nome }]} />}
-              {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto={`${t.aula ? "Esta TV está em aula e sai dela agora. As outras TVs da aula seguem. " : ""}A TV volta para a tela de código. Para usar de novo, conecte com um código novo.`} ok="Desconectar" />}
+              {gestao && <Dialogo acao="desconectar" id={t.id} abrir="Desconectar" classe="perigo" titulo={`Desconectar ${t.nome}?`} texto={`${t.aula ? "Esta TV está em aula e sai dela agora. As outras TVs da aula seguem. " : ""}A TV volta para a tela de código. Para usar de novo, conecte com um código novo${conta.academia.qrTreino ? " e o mesmo nome: assim o QR code impresso continua valendo" : ""}.`} ok="Desconectar" />}
             </div>
           </section>
         ))}
