@@ -1,7 +1,7 @@
 // Guarda a página da TV no aparelho, para ela ligar sem internet (CON-14).
 // Sempre tenta a rede primeiro: a TV pega versão nova ao ligar.
 var CAIXA = "tv-1";
-var FOTOS = "tv-fotos-1"; // imagens de anúncio (ADS-12): cada endereço nunca muda, então a guardada vale sempre
+var FOTOS = "tv-fotos-1"; // imagens de anúncio e de exercício (ADS-12, IMG-05): cada endereço nunca muda, então a guardada vale sempre
 var FONTES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", function (ev) {
@@ -29,7 +29,7 @@ function foto(pedido) {
     return c.match(pedido).then(function (tem) {
       return tem || fetch(pedido).then(function (r) {
         if (r.ok) c.put(pedido, r.clone()).then(function () { return c.keys(); }).then(function (l) {
-          for (var i = 0; i < l.length - 40; i++) c["delete"](l[i]); // as mais antigas saem
+          for (var i = 0; i < l.length - 100; i++) c["delete"](l[i]); // as mais antigas saem
         })["catch"](function () { /* sem espaço: só não guarda */ });
         return r;
       });

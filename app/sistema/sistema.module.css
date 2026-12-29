@@ -230,3 +230,4 @@ button.passo { cursor: pointer; }
 .arquivo label { position: relative; overflow: hidden; }
 .arquivo label:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 .arquivo input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
+.mini2 { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }

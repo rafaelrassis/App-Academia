@@ -24,6 +24,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 10 | [Importar PDF](10-importar-pdf.md) | PDF | Aprovada |
 | 11 | [Propaganda](11-propaganda.md) | ADS | Aprovada |
 | 12 | [Aparência](12-aparencia.md) | APA | Aprovada |
+| 13 | [Imagem do exercício](13-imagem-do-exercicio.md) | IMG | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 

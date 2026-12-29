@@ -99,8 +99,12 @@
   function daImagem(id) { return "/sistema/tv/imagem/" + encodeURIComponent(id); }
   // Busca todas antes da vez delas, para trocar sem tela preta e guardar para ficar sem internet (ADS-12).
   var fotos = {};
-  function adianta(l) {
-    for (var i = 0; i < l.length; i++) if (l[i].imagem && !fotos[l[i].imagem]) { fotos[l[i].imagem] = new Image(); fotos[l[i].imagem].src = daImagem(l[i].imagem); }
+  var adiantada = "";
+  function adianta(l, campo) {
+    for (var i = 0; i < l.length; i++) {
+      var id = l[i][campo];
+      if (id && !fotos[id]) { fotos[id] = new Image(); fotos[id].src = daImagem(id); }
+    }
   }
   function htmlAnuncio(c) {
     var a = c.anuncios[anuncio];
@@ -116,7 +120,7 @@
   function htmlConteudo() {
     var c = dados.conteudo;
     if (c && c.anuncios) {
-      adianta(c.anuncios);
+      adianta(c.anuncios, "imagem");
       anuncio = qualAnuncio(c);
       if (anuncio >= 0) return htmlAnuncio(c) + semSom();
     }
@@ -143,6 +147,7 @@
   // Os números entram depois, em anda(): assim a tela só é refeita quando algo muda de verdade.
   function htmlAula(c, t) {
     var e = c.estado, b = c.blocos[e.bloco], x = b.exercicios[e.exercicio], i;
+    if (adiantada !== c.envio) { adiantada = c.envio; for (i = 0; i < c.blocos.length; i++) adianta(c.blocos[i].exercicios, "foto"); }
     if (t.falta) return '<div class="aula conta"><p>Prepare-se</p><div class="num" id="falta"></div><h1>' + esc(b.nome) + "</h1></div>";
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
     var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
@@ -156,12 +161,22 @@
     var seguintes = b.exercicios.slice(e.exercicio + 1, e.exercicio + 4), prox = c.blocos[e.bloco + 1], pe = "";
     for (i = 0; i < seguintes.length; i++) pe += (i ? '<span class="sep">·</span>' : "") + esc(seguintes[i].nome);
     pe = pe ? "<small>A seguir</small>" + pe : prox ? "<small>Próximo bloco</small>" + esc(prox.nome) : "<small>Último exercício</small>";
-    return h + '<div id="cabe" data-max="9" data-min="2" class="um' + (t.descanso ? " com" : "") + '">'
+    // IMG-03 e 06
+    var foto = x.foto ? '<div class="figura"><img alt="" src="' + daImagem(x.foto) + '" onerror="tvSemFigura(this)"></div>' : "";
+    return h + foto + '<div id="cabe" data-max="9" data-min="2" class="um' + (t.descanso ? " com" : "") + (foto ? " fig" : "") + '">'
       + (t.descanso ? '<div class="desc"><small>' + (t.pausada ? "Descanso pausado" : "Descanso") + '</small><div id="desc"></div></div>' : "")
       + '<div class="nome">' + icone(x.ic) + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div>" + recado() + "</div>";
   }
+  window.tvSemFigura = function (img) {
+    var f = img.parentNode, cabe = document.getElementById("cabe");
+    f.parentNode.removeChild(f);
+    if (cabe) { cabe.className = cabe.className.replace(" fig", ""); ajusta(); }
+  };
   function ajustaAula(alvo) {
+    escreve(dados.conteudo, tempos(dados.conteudo)); // antes de medir: relógio vazio é mais baixo
     var pe = tela.querySelector(".pe"), sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.024 - (pe ? pe.offsetHeight : 0) - altoRecado();
+    var figura = tela.querySelector(".figura"), desc = tela.querySelector(".desc"), abaixo = desc ? desc.offsetHeight + window.innerWidth * 0.012 : 0;
+    if (figura) { figura.style.top = alvo.offsetTop + abaixo + "px"; figura.style.height = Math.max(0, sobra - abaixo) + "px"; }
     var min = Number(alvo.getAttribute("data-min"));
     alvo.style.columnCount = "";
     for (var colunas = 1; colunas <= 2; colunas++) {
@@ -183,6 +198,9 @@
       descansava = 0;
     }
     mostra();
+    escreve(c, t);
+  }
+  function escreve(c, t) {
     var n = numeros(c, t);
     for (var k in n) { var alvo = document.getElementById(k); if (alvo && alvo.innerHTML !== n[k]) alvo.innerHTML = n[k]; }
   }

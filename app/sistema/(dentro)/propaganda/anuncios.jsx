@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { LIMITE_ANUNCIO as L } from "../../../../lib/anuncio.js";
 import Icone from "../treinos/icone";
 import { mudar } from "./acoes";
-import { reduzir } from "./reduzir";
+import { reduzir } from "../reduzir";
 import e from "../../sistema.module.css";
 
 const NOVO = { titulo: "", texto: "", link: "", segundos: L.padrao, validade: "", foto: null };
@@ -31,7 +31,7 @@ export default function Anuncios({ lista, hoje }) {
     if (!arquivo) return;
     setErro("");
     setLendo(true);
-    const r = await reduzir(arquivo);
+    const r = await reduzir(arquivo, { largura: 1920, altura: 1080, bytes: L.imagem });
     setLendo(false);
     if (r.erro) setErro(r.erro); else setForm((f) => ({ ...f, foto: r.url, imagem: r.dados }));
   };

@@ -7,6 +7,7 @@ const TV_VERSAO = createHash("sha256").update(["public/sistema/tv.js", "app/sist
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: { TV_VERSAO },
+  experimental: { serverActions: { bodySizeLimit: "2mb" } }, // GIF de 1 MB em base64 (IMG-04)
   // CON-22: endereço curto para digitar no controle da TV. Permanente para o aparelho guardar e abrir sem internet.
   redirects: async () => [
     { source: "/", destination: "/sistema", permanent: false },

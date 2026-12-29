@@ -6,6 +6,7 @@ import { ondeEsta } from "../../../../../lib/servidor/envios.js";
 import { limparBlocos } from "../../../../../lib/treino.js";
 import { quandoMudou } from "../quando";
 import { conferir, recuperar } from "../acoes";
+import { lerFotos } from "../../../../../lib/servidor/fotos.js";
 import Editor from "./editor";
 import e from "../../../sistema.module.css";
 
@@ -35,6 +36,7 @@ export default async function EditarTreino({ params, searchParams }) {
         </section>
       )}
       key={t.id}
+      fotosIniciais={await lerFotos(banco, conta.academiaId)}
       contaId={conta.id}
       gestao={conta.papel === "GESTAO"}
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}

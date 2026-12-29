@@ -33,6 +33,7 @@ model Academia {
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
+  fotos         FotoExercicio[]
   criadaEm      DateTime     @default(now())
   contas        Conta[]
   cadastros     Cadastro[]
@@ -294,6 +295,21 @@ model Anuncio {
   imagem     ImagemAnuncio?
 
   @@index([academiaId, ordem])
+}
+
+/// Imagem de um exercício, pelo nome (spec 13). `chave` é o nome sem acento, caixa ou pontuação.
+model FotoExercicio {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  chave      String
+  nome       String
+  /// image/jpeg ou image/gif
+  tipo       String
+  dados      Bytes
+  criadaEm   DateTime @default(now())
+
+  @@unique([academiaId, chave])
 }
 
 /// ADS-10. À parte, para a lista de anúncios não carregar os arquivos. Trocar a imagem cria outro id.

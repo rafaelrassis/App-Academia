@@ -7,6 +7,7 @@ import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAn
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
+import { fotoDoExercicio, lerFotos, salvarFoto } from "../lib/servidor/fotos.js";
 import { lerLink } from "../lib/anuncio.js";
 import { iniciarAula } from "../lib/servidor/aulas.js";
 import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
@@ -93,6 +94,28 @@ test("ADS-10 e 11: imagem no anúncio, com troca, retirada e recusa", async () =
   await poe({ id: a.id, titulo: "Arte 2", imagem: jpg(600) });
   await removerAnuncio(banco, g, { id: a.id });
   assert.equal(await banco.imagemAnuncio.count(), 0);
+});
+
+test("IMG-01, 02, 04 e critério 1: a imagem é do nome, vale em todo treino e aparece na aula", async () => {
+  const arq = (cabeca, n) => Buffer.concat([Buffer.from(cabeca, "latin1"), Buffer.alloc(n, 1)]).toString("base64");
+  const jpg = arq("\xff\xd8\xff", 500), gif = arq("GIF89a", 900_000);
+  for (const ruim of [arq("GIF89a", 1_000_000), arq("\xff\xd8\xff", 300_000), arq("<svg>", 500), undefined, 3]) assert.match((await salvarFoto(banco, prof, { nome: "Supino", imagem: ruim })).erro, /imagem/);
+  assert.match((await salvarFoto(banco, prof, { nome: " - ", imagem: jpg })).erro, /nome/);
+  const um = await salvarFoto(banco, prof, { nome: "Supino  com Barra", imagem: jpg });
+  const dois = await salvarFoto(banco, g, { nome: "supino com barra.", imagem: gif });
+  assert.notEqual(um.id, dois.id);
+  assert.equal(await fotoDoExercicio(banco, um.id), null);
+  assert.equal((await fotoDoExercicio(banco, dois.id)).tipo, "image/gif");
+  const { id: outra } = await banco.academia.create({ data: { nome: "Outra" } });
+  assert.deepEqual(await lerFotos(banco, outra), {});
+  const { id } = await criarTreino(banco, prof, { nome: "T", modalidade: "" });
+  const t = await lerTreino(banco, prof, id);
+  await salvarTreino(banco, prof, { ...t, blocos: [{ id: "b", nome: "A", formato: "Séries", minutos: 5, exercicios: [{ id: "e", nome: "SUPINO com bárra", prescricao: "" }, { id: "f", nome: "Remada", prescricao: "" }] }] });
+  await naTV();
+  assert.ok((await iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 5 }, { agora: T0 })).ok);
+  assert.deepEqual((await naTV()).conteudo.blocos[0].exercicios.map((x) => x.foto), [dois.id, undefined]);
+  assert.deepEqual(await salvarFoto(banco, prof, { nome: "Supino com barra", imagem: null }), { ok: true, id: null });
+  assert.equal(await banco.fotoExercicio.count(), 0);
 });
 
 test("ADS-15: QR code de link ou WhatsApp", async () => {

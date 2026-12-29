@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ajustar, completo, contarMudancas, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
 import { arquivar, desfazer, enviar, salvarBloco } from "../acoes";
 import { equipamento, nomeEquip } from "../../../../../lib/equipamento.js";
+import { chaveFoto } from "../../../../../lib/foto.js";
 import Icone from "../icone";
 import IconeEquip from "../equip";
 import EscolherIcone from "./escolher-icone";
@@ -18,7 +19,8 @@ import e from "../../../sistema.module.css";
 const trocar = (l, n, d) => { const c = [...l]; c.splice(n + d, 0, ...c.splice(n, 1)); return c; };
 const mudarEm = (l, id, dados) => l.map((x) => (x.id === id ? { ...x, ...dados } : x));
 
-export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, pdf, validar }) {
+export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, pdf, validar, fotosIniciais }) {
+  const [fotos, setFotos] = useState(fotosIniciais); // chave do nome → id da imagem (spec 13)
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
   const [indo, setIndo] = useState(false); // clicou em enviar ou revisar: espera salvar e segue
@@ -42,6 +44,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   const emConflito = status.tipo === "conflito";
   const naTV = enviado && tvs.length > 0;
   const antiga = naTV && !mesmoConteudo(doc, enviado); // ENV-10
+  const fotoDe = (x) => fotos[chaveFoto(x.nome)];
   const mudar = (fn) => { setFeito(null); mudarDoc(fn); };
 
   // ENV-11, 12 e 14: direto só se a TV já mostra o treino e mudaram apenas textos.
@@ -145,6 +148,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto]);
 
+  const noIcone = (icone && doc.blocos.find((b) => b.id === icone.b)?.exercicios.find((x) => x.id === icone.x)) || { nome: "" };
   const quem = emConflito && status.por.split(" ")[0];
   const SITUACAO = { carregando: "Carregando…", salvo: "Salvo automaticamente", salvando: "Salvando…", falha: "Não salvou. Vamos tentar de novo, e o texto está guardado neste aparelho.", erro: status.texto, conflito: "Outra versão deste treino foi salva. Escolha no alto da tela qual fica." };
 
@@ -217,7 +221,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                 </div>
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
-                    <button type="button" id={`eq-${x.id}`} className={e.ico} aria-label={`Ícone do exercício ${k + 1}: ${nomeEquip(equipamento(x))}`} onClick={() => setIcone({ b: b.id, x: x.id })}><IconeEquip k={equipamento(x)} /></button>
+                    <button type="button" id={`eq-${x.id}`} className={e.ico} aria-label={`Imagem e ícone do exercício ${k + 1}: ${nomeEquip(equipamento(x))}${fotoDe(x) ? ", com imagem" : ""}`} onClick={() => setIcone({ b: b.id, x: x.id })}>{fotoDe(x) ? <img className={e.mini2} src={`/sistema/tv/imagem/${fotoDe(x)}`} alt="" loading="lazy" /> : <IconeEquip k={equipamento(x)} />}</button>
                     <input id={`nome-${x.id}`} className={e.fld} aria-label="Exercício" placeholder="Exercício" maxLength={LIMITE.exercicio} autoComplete="off" value={x.nome} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { nome: ev.target.value }))} />
                     <input id={`presc-${x.id}`} className={e.fld} aria-label="Séries, repetições e carga" placeholder="4 × 10 · 90s" maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? { ...semMarca(y), prescricao: ev.target.value } : y)))} />
                     <div className={e.setas}>
@@ -261,7 +265,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
       </div>
 
       {icone && <EscolherIcone
-        x={doc.blocos.find((b) => b.id === icone.b)?.exercicios.find((x) => x.id === icone.x) ?? { nome: "" }}
+        x={noIcone} foto={fotoDe(noIcone)} mudouFoto={(id) => setFotos((f) => ({ ...f, [chaveFoto(noIcone.nome)]: id }))}
         escolher={(eq) => mudarExs(icone.b, (l) => mudarEm(l, icone.x, { eq }))}
         fechar={() => { focar.current = [`eq-${icone.x}`]; setIcone(null); }}
       />}

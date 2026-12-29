@@ -76,6 +76,10 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .nome { font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 .carga { margin-top: .25em; font-size: .52em; font-weight: 600; line-height: 1.15; word-wrap: break-word; }
 .um.com { padding-right: 36vw; position: relative; }
+.um.fig { padding-right: 42vw; }
+.figura { position: absolute; right: 2.8vw; width: 39vw; }
+.figura img { width: 100%; height: 100%; object-fit: contain; object-position: right top; }
+.um.fig .desc { width: 39vw; }
 .desc { position: absolute; right: 0; top: 0; width: 33vw; padding: 1.4vw 0 1vw; background: #ff5c1a; color: #0c0d10; border-radius: 1vw; text-align: center; }
 .desc small { color: #0c0d10; }
 #desc { font-size: 11vw; }

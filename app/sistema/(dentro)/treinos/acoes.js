@@ -9,6 +9,7 @@ import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
 import { agendarTreino } from "../../../../lib/servidor/programacao.js";
+import { salvarFoto } from "../../../../lib/servidor/fotos.js";
 import * as blocos from "../../../../lib/servidor/blocos.js";
 import { quando, quandoMudou } from "./quando";
 
@@ -101,3 +102,6 @@ export async function removerSalvo(dados) {
 export async function restaurarSalvo(dados) {
   return blocos.restaurarBloco(obterBanco(), await exigirConta(), dados);
 }
+
+// IMG-02
+export const porImagem = async (dados) => salvarFoto(obterBanco(), await exigirConta(), dados ?? {});
