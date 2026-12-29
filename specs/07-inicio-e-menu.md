@@ -37,3 +37,4 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - 28/12/2026, Rafael: enviou o ícone do app (halter e kettlebell). Vale no celular, no navegador e no app instalado. O logo dentro das telas segue o kettlebell simples (INI-07), que é legível em tamanho pequeno.
 - 29/12/2026: INI-04, 06 e 07 no código. A gaveta traz também Horário de funcionamento e Contas no grupo Gestão.
 - 29/12/2026: o botão do menu mostra três riscos no lugar da palavra (pedido do Rafael); o leitor de tela continua dizendo "Menu".
+- 29/12/2026, Rafael: o app tem de ter o que os protótipos mostram. Entraram a TV de exemplo na entrada, a prévia da TV no Início, no envio e na aula, e os passos Montar, Revisar e Enviar.

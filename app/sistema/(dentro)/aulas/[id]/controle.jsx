@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { relogio, tempos } from "../../../../../lib/aula.js";
 import { descansoDe, frase } from "../../../../../lib/treino.js";
 import { comandar } from "../acoes";
 import { useConsulta, useHora } from "../relogio";
+import Quadro from "../../../quadro";
 import e from "../../../sistema.module.css";
 
 export default function Controle({ inicial, agora: comeco }) {
@@ -16,7 +17,11 @@ export default function Controle({ inicial, agora: comeco }) {
   const [semRede, setSemRede] = useState(false);
   const fila = useRef(Promise.resolve());
   const dlg = useRef(null);
+  const quadro = useRef(null);
   const { estado: s, blocos } = aula;
+
+  const espelhar = () => quadro.current?.contentWindow?.postMessage({ tvAula: s }, location.origin);
+  useEffect(espelhar, [s]);
 
   // Uma consulta que saiu antes do comando chega velha: não volta a tela.
   const novo = (estado) => setAula((a) => (estado && estado.versao >= a.estado.versao ? { ...a, estado } : a));
@@ -54,6 +59,7 @@ export default function Controle({ inicial, agora: comeco }) {
   const fora = aula.tvs.filter((v) => !v.conectada);
   return (
     <div className={e.controle}>
+      <div className={e.pilha} style={{ gap: 16 }}>
       <div className={e.cab} style={{ marginBottom: 0 }}><h1>{aula.nome}</h1><p>{aula.minha ? "Aula em andamento" : `Aula de ${aula.por}`}{aula.tvs.length ? `, ${aula.tvs.map((v) => v.nome).join(", ")}` : ""}</p></div>
       {aula.parada && (
         <section className={e.conflito} role="alert">
@@ -103,13 +109,22 @@ export default function Controle({ inicial, agora: comeco }) {
           })}
         </div>
       </section>
+      </div>
+      <div className={e.pilha} style={{ gap: 16 }}>
+      {aula.tvs.length > 0 && (
+        <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+          <h2>O que a TV mostra</h2>
+          <Quadro key={aula.tvs[0].id} quadro={quadro} src={`tv=${aula.tvs[0].id}`} titulo="O que a TV mostra" onLoad={espelhar} />
+        </section>
+      )}
       <section className={e.cx}>
-        <h2 style={{ marginBottom: 8 }}>Blocos</h2>
+        <h2 style={{ marginBottom: 8 }}>Sequência da aula</h2>
         {blocos.map((x, i) => <button key={x.id} type="button" className={e.passo} aria-current={i === s.bloco ? "step" : undefined} onClick={() => mandar("bloco", i)}><span>{x.nome}</span><span className={`${e.mut} ${e.peq}`}>{x.minutos ? `${x.minutos} min` : "Livre"}</span></button>)}
       </section>
       {aula.encerra
         ? <button type="button" className={e.perigo} onClick={() => dlg.current.showModal()}>Encerrar aula</button>
         : <p className={`${e.mut} ${e.peq}`}>Só {aula.por.split(" ")[0]} ou a gestão pode encerrar esta aula.</p>}
+      </div>
       <dialog ref={dlg} className={e.dlg} aria-labelledby="fim-t">
         <div className={e.pilha}>
           <h2 id="fim-t">Encerrar a aula?</h2>

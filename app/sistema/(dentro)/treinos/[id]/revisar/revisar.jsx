@@ -7,6 +7,8 @@ import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
 import { agendar, enviar } from "../../acoes";
 import Separe from "./separe";
+import Passos from "../../../passos";
+import Quadro from "../../../../quadro";
 import e from "../../../../sistema.module.css";
 
 const SOM = { SEM_SOM: "Sem som", NAO_ATIVADO: "Som não ativado" };
@@ -81,6 +83,8 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
           {feito.depois?.length > 0 && <p>{frase(feito.depois, "mostra", "mostram")} a versão nova depois da aula.</p>}
           {feito.substitui?.length > 0 && <p>Nesse período, o treino entra no lugar da programação da semana em {feito.substitui.join(", ")}.</p>}
         </div>
+        <Passos em={2} />
+        <Quadro src={`treino=${id}&enviado=1`} titulo="O treino na TV" />
         {separe && ( // EQP-11 e 13
           <section className={e.cx}>
             <h2>Separe para a aula</h2>
@@ -100,6 +104,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
     <>
       <p><Link className={e.lk} href={`/sistema/treinos/${id}`}>Voltar para a edição</Link></p>
       <div className={e.cab}><h1>Revisar {nome.trim()}</h1><p>É assim que o treino fica na TV</p></div>
+      <Passos em={1} />
       <div className={e.revisar}>
         <div className={e.pilha} style={{ gap: 10 }}>
           <div className={e.quadro}>{pronto && <iframe ref={quadro} key={`${versao}-${dividido}`} title="Prévia da TV" src={`/sistema/tv/previa?treino=${id}&v=${versao}${dividido ? "&duas=1" : ""}`} />}</div>

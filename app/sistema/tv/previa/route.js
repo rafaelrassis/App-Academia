@@ -17,19 +17,25 @@ const EXEMPLO = {
   ].map(([nome, formato, minutos, l]) => ({ nome, formato, minutos, exercicios: l.map(([n, prescricao]) => ({ nome: n, prescricao })) }))),
 };
 
+const MODELO = { nome: "Academia Modelo", cor: "laranja", recado: "Devolva as anilhas no suporte depois da série.", relogio: true, fuso: "America/Sao_Paulo" };
+
+// ?modelo é fixa e não lê nada do banco: aparece para quem ainda não entrou.
 // ?exemplo e ?anuncio servem à Aparência e à Propaganda.
-// ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
+// ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas, ou com &enviado=1 a versão que foi para a TV; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
 // Com &viva=1 a página se atualiza, pedindo &json=1.
 export async function GET(req) {
+  const q = new URL(req.url).searchParams;
+  if (q.has("modelo")) return new Response(pagina({ dados: { estado: "conectada", ...caraDa(MODELO, new Date()), conteudo: EXEMPLO, agora: Date.now() } }), { headers: { "Cache-Control": "no-store", "Content-Type": "text/html; charset=utf-8" } });
   const conta = await exigirConta();
   const banco = obterBanco();
-  const q = new URL(req.url).searchParams;
   const agora = new Date();
   const base = { estado: "conectada", ...caraDa(conta.academia, agora) };
   let dados = null;
   if (q.has("treino")) {
     const t = await lerTreino(banco, conta, q.get("treino"));
-    if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: comIcones(limparBlocos(t.blocos)), duasTelas: q.has("duas") } };
+    const enviado = q.has("enviado") && t?.envioAtual;
+    if (enviado) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: enviado.nome, blocos: comIcones(limparBlocos(enviado.blocos)), duasTelas: enviado.duasTelas } };
+    else if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: comIcones(limparBlocos(t.blocos)), duasTelas: q.has("duas") } };
   } else if (q.has("exemplo")) {
     dados = { ...base, conteudo: EXEMPLO };
   } else if (q.has("anuncio")) {

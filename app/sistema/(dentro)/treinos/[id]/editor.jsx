@@ -12,6 +12,7 @@ import EscolherIcone from "./escolher-icone";
 import Salvos from "./salvos";
 import { Cadeado, Era, EscolherTrava } from "./travas";
 import { useSalvamento } from "./salvamento";
+import Passos from "../../passos";
 import e from "../../../sistema.module.css";
 
 const trocar = (l, n, d) => { const c = [...l]; c.splice(n + d, 0, ...c.splice(n, 1)); return c; };
@@ -150,7 +151,8 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   return (
     <div className={e.editor}>
       <p><Link className={e.lk} href="/sistema/treinos">Voltar para Treinos</Link></p>
-      <h1 className={e.sr}>Editar treino</h1>
+      <div className={e.cab} style={{ marginBottom: 0 }}><h1>Editar treino</h1></div>
+      <Passos em={0} />
       {emConflito && (
         <section className={e.conflito} role="alert">
           <h2>{status.eu ? "Você mudou este treino em outro lugar" : `${quem} mudou este treino`}</h2>

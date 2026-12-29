@@ -13,6 +13,7 @@ import { casaDa } from "../../../lib/servidor/noar.js";
 import { aberta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
+import Quadro from "../quadro";
 import e from "../sistema.module.css";
 
 const FUSO = { timeZone: "America/Sao_Paulo" };
@@ -28,6 +29,9 @@ export default async function Inicio({ searchParams }) {
   // INI-01 e 09
   const [aula, ...outras] = aulas;
   const prox = !aula && hoje[0];
+  // INI-01: a TV da aula, o treino que vem a seguir ou o que a primeira TV mostra.
+  const naAula = aula && tvs.find((t) => t.aula === aula.id);
+  const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : !aula && tvs.length ? `tv=${tvs[0].id}&v=${tvs[0].envioId ?? ""}` : null;
   const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
@@ -53,15 +57,18 @@ export default async function Inicio({ searchParams }) {
       <div className={e.pilha}>
         <section className={`${e.cx} ${e.destaque}`}>
           <div className={e.quem}>
+          <div>
             {aula ? <><span className={e.ok}>Em aula{aula.minha ? "" : `, com ${aula.por.split(" ")[0]}`}</span><h2>{aula.nome}</h2><p className={e.mut}>{aula.bloco}{aula.tvs.length ? `, ${juntar(aula.tvs)}` : ""}</p></>
               : prox ? <><span className={prox.agora ? e.ok : e.selo}>{prox.agora ? "Agora" : "Próxima"}, {faixa(prox)}</span><h2>{prox.nome}</h2><p className={e.mut}>{prox.tv}</p></>
                 : <><h2>Nenhuma aula programada até o fim do dia</h2><p className={e.mut}>Escolha um treino para começar.</p></>}
           </div>
-          <div className={e.lin}>
+          <div className={e.lin} style={{ marginTop: 16 }}>
             {aula ? <Link className={e.pri} href={`/sistema/aulas/${aula.id}`}>Controlar a aula</Link>
               : prox ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${prox.treinoId}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${prox.treinoId}`}>Ver treino</Link></>
                 : <Link className={e.pri} href="/sistema/treinos">Escolher treino</Link>}
           </div>
+          </div>
+          {previa && <Quadro src={previa} titulo={naAula || !prox ? `Agora na TV ${(naAula || tvs[0]).nome}` : `Prévia de ${prox.nome}`} />}
         </section>
         {hoje.length + outras.length > 0 && (
           <section className={e.cx}>
@@ -113,6 +120,9 @@ export default async function Inicio({ searchParams }) {
             <h2>Gestão</h2>
             <div className={e.lin} style={{ marginTop: 12 }}>
               <Link className={e.btn} href="/sistema/programacao">Programação</Link>
+              <Link className={e.btn} href="/sistema/propaganda">Propaganda</Link>
+              <Link className={e.btn} href="/sistema/aparencia">Aparência</Link>
+              <Link className={e.btn} href="/sistema/equipamentos">Equipamentos</Link>
               <Link className={e.btn} href="/sistema/funcionamento">Horário de funcionamento</Link>
               <Link className={e.btn} href="/sistema/contas">Contas</Link>
               <Link className={e.btn} href="/sistema/tvs">TVs</Link>

@@ -41,6 +41,8 @@
 .esq { padding: 0 24px; display: grid; }
 .cartao { width: 100%; max-width: 380px; margin: auto; display: grid; gap: 18px; padding: 40px 0; }
 .dir { background: var(--acc); color: #0c0d10; display: grid; align-content: center; padding: 6vw 5vw; }
+.dir { gap: 28px; }
+.dir .quadro { max-width: 640px; border: 10px solid #0c0d10; border-radius: 16px; }
 .dir p { font: 700 clamp(32px, 3.6vw, 54px)/1.05 var(--cond); max-width: 14em; }
 
 .topo {
@@ -148,7 +150,12 @@
 }
 .faixa b { font: 700 22px/1 var(--cond); }
 .faixa span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.controle { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
+.destaque .quadro { flex: 1 1 280px; max-width: 420px; }
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.editor .passos { margin-bottom: 0; }
+.passos li { padding-top: 8px; border-top: 3px solid var(--s3); color: var(--mut); font-size: 13px; font-weight: 600; }
+.passos .foi { border-color: var(--acc); color: var(--text); }
+.controle { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px 20px; align-items: start; }
 .placar { composes: cx; text-align: center; }
 .placar strong { display: block; font: 700 84px/1 var(--cond); font-variant-numeric: tabular-nums; }
 .placar .descanso { margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--acc); color: #0c0d10; font-weight: 600; }
@@ -175,6 +182,7 @@ button.passo { cursor: pointer; }
   .ex > :nth-child(3) { grid-column: 1 / 3; }
   .fora { grid-template-columns: minmax(0, 1fr); }
   .dir { display: none; }
+  .controle { grid-template-columns: minmax(0, 1fr); }
   .main { padding: 20px 16px 48px; }
   .sis h1 { font-size: 30px; }
   .cx { padding: 16px; }

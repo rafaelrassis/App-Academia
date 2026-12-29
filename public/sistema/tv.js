@@ -398,7 +398,10 @@
     mostra();
     // A tela Aparência manda o que está sendo digitado (APA-04).
     window.addEventListener("message", function (ev) {
-      if (ev.origin !== location.origin || !ev.data || !ev.data.tvCara) return;
+      if (ev.origin !== location.origin || !ev.data) return;
+      // O controle da aula manda cada comando, sem nova consulta.
+      if (ev.data.tvAula && dados.conteudo && dados.conteudo.tipo === "aula") { dados.conteudo.estado = ev.data.tvAula; mostra(); }
+      if (!ev.data.tvCara) return;
       dados.academia = ev.data.academia;
       ev.data.tvCara.fuso = cara().fuso;
       dados.cara = ev.data.tvCara;
