@@ -27,7 +27,7 @@ export default async function Calendario({ searchParams }) {
         <h2 aria-live="polite">{nome(mes)}</h2>
         <Link className={e.btn} href={vai(1)} scroll={false} aria-label={`Próximo mês, ${nome(outro(mes, 1))}`}>Próximo</Link>
       </nav>
-      <Mes key={mes} dias={dias} hoje={hoje} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
+      <Mes key={mes} dias={dias} hoje={hoje} gestao={conta.papel === "GESTAO"} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
     </>
   );
 }

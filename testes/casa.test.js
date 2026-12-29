@@ -31,7 +31,7 @@ const VISUAL = { nome: "Academia Dois", recado: "Guarde as anilhas", cor: "azul"
 const poe = (dados, agora = T0) => salvarAnuncio(banco, g, dados, { agora });
 
 test("APA-01, 02, 03 e 07: a gestão muda, com limites, e a TV recebe", async () => {
-  assert.deepEqual((await naTV()).cara, { cor: "#ff5c1a", recado: "", relogio: true, fuso: -3 * 60 * MIN });
+  assert.deepEqual((await naTV()).cara, { cor: "#ff5c1a", recado: "", relogio: true, fundo: ["#08090b", "#15171c", "#2b2e35"], arranjo: "auto", titulo: "esquerda", fuso: -3 * 60 * MIN });
   assert.match((await mudarAparencia(banco, prof, VISUAL)).erro, /gestão/);
   assert.match((await mudarAparencia(banco, g, { ...VISUAL, nome: " " })).erro, /nome/);
   assert.match((await mudarAparencia(banco, g, { ...VISUAL, recado: "x".repeat(81) })).erro, /80/);
@@ -39,6 +39,14 @@ test("APA-01, 02, 03 e 07: a gestão muda, com limites, e a TV recebe", async ()
   assert.deepEqual(await mudarAparencia(banco, g, VISUAL), { ok: true });
   const r = await naTV();
   assert.deepEqual([r.academia, r.cara.cor, r.cara.recado, r.cara.relogio], ["Academia Dois", "#38bdf8", "Guarde as anilhas", false]);
+});
+
+test("APA-08 a 10: fundo, blocos e nome do treino, só com as opções da lista", async () => {
+  for (const mau of [{ fundo: "branco" }, { arranjo: "livre" }, { titulo: "direita" }]) assert.match((await mudarAparencia(banco, g, { ...VISUAL, ...mau })).erro, /layout/);
+  assert.ok((await mudarAparencia(banco, g, { ...VISUAL, fundo: "azul", arranjo: "faixas", titulo: "centro" })).ok);
+  assert.ok((await mudarAparencia(banco, g, VISUAL)).ok); // o que não vem fica
+  const { cara } = await naTV();
+  assert.deepEqual([cara.fundo[0], cara.arranjo, cara.titulo], ["#0a1628", "faixas", "centro"]);
 });
 
 test("APA critério 1: trocar a cor na aula não mexe no cronômetro", async () => {

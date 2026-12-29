@@ -68,10 +68,12 @@
   document.getElementsByTagName("head")[0].appendChild(folha);
   function cara() { return (dados && dados.cara) || {}; }
   function pinta() {
-    var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a";
-    if (c === pintada) return;
-    pintada = c;
-    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,button.pri{background:" + c + "}";
+    var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], quer = c + f.join() + cara().titulo;
+    if (quer === pintada) return;
+    pintada = quer;
+    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,button.pri{background:" + c + "}"
+      + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
+      + (cara().titulo === "centro" ? ".treino h1{text-align:center}" : "");
   }
   function poeHora() {
     var alvo = document.getElementById("hora"), d = new Date(Date.now() + ajuste + (cara().fuso || 0)), h = d.getUTCHours(), m = d.getUTCMinutes();
@@ -237,20 +239,26 @@
     }
     return [bs.slice(0, corte), bs.slice(corte)];
   }
-  // A maior letra que cabe, em vw; 0 se nem a menor cabe.
+  // O arranjo da gestão vale enquanto a letra continuar boa de ler de longe (APA-09).
   function mede(alvo, bs) {
+    var a = cara().arranjo, m = a === "colunas" || a === "faixas" ? tenta(alvo, bs, a) : null;
+    return m && m.letra >= 1.5 ? m : tenta(alvo, bs, "");
+  }
+  // A maior letra que cabe, em vw; 0 se nem a menor cabe.
+  function tenta(alvo, bs, arranjo) {
     var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
-    var melhor = { letra: 0, porFila: Math.min(6, bs.length), junto: true };
+    var melhor = { letra: 0, porFila: Math.min(6, bs.length), classe: "junto" };
+    var primeira = arranjo === "faixas" ? bs.length : 1, ultima = arranjo === "colunas" ? 1 : arranjo ? bs.length : Math.min(4, bs.length);
     // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
     for (var junto = 0; junto < 2 && melhor.letra < 1.5; junto++) {
-      alvo.className = junto ? "junto" : "";
-      for (var filas = 1; filas <= Math.min(4, bs.length); filas++) {
+      alvo.className = (junto ? "junto " : "") + arranjo;
+      for (var filas = primeira; filas <= ultima; filas++) {
         var porFila = Math.ceil(bs.length / filas);
         if (porFila > 6) continue;
         alvo.innerHTML = htmlFilas(bs, porFila);
         for (var letra = 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
           alvo.style.fontSize = letra + "vw";
-          if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, junto: !!junto }; break; }
+          if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, classe: alvo.className }; break; }
         }
       }
     }
@@ -268,7 +276,7 @@
     lado = qualLado();
     var n = lado % partes.length, medidas = [], letra = 3;
     for (var i = 0; i < partes.length; i++) { medidas[i] = mede(alvo, partes[i]); letra = Math.min(letra, medidas[i].letra); }
-    alvo.className = medidas[n].junto ? "junto" : "";
+    alvo.className = medidas[n].classe;
     alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila);
     alvo.style.fontSize = (letra || 1) + "vw"; // a mesma nas duas telas
     document.getElementById("qual").innerHTML = partes.length > 1 ? n + 1 + " de 2" : "";
@@ -283,7 +291,7 @@
     var teste = !previa && dados && dados.estado === "conectada" && !le("som");
     var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : teste ? htmlSom() : htmlConteudo();
     // Mudança só nos blocos não aparece em h: o envio entra na comparação.
-    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio : "");
+    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio : "") + cara().arranjo + cara().titulo;
     if (chaveTela !== ultimoHtml) {
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";

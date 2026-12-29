@@ -7,8 +7,15 @@ import { juntar } from "../../../../lib/treino.js";
 import { mudarDia } from "./acoes";
 import e from "../../sistema.module.css";
 
-// CAL-01 a 06. `aberto`: { data } para pôr, ou { data, t } para o treino de um dia; `ocupado` pergunta o que fazer (CAL-03).
-export default function Mes({ dias, hoje, treinos }) {
+// CAL-01 a 11. `aberto`: { livre: true, data } para o feriado, { data } para pôr, ou { data, t } para o treino de um dia; `ocupado` pergunta o que fazer (CAL-03).
+const quantos = (n) => (n === 1 ? "1 treino" : `${n} treinos`);
+function contar(f) {
+  if (f.feriado) return `${dataCurta(f.feriado)} é feriado.${f.treinos ? ` ${quantos(f.treinos)} ${f.treinos === 1 ? "mudou" : "mudaram"} de dia. O último ficou em ${dataCurta(f.ate)}.` : ""}`;
+  if (f.desmarcou) return `${dataCurta(f.desmarcou)} não é mais feriado.${f.treinos ? ` ${quantos(f.treinos)} ${f.treinos === 1 ? "voltou" : "voltaram"} de dia.` : ""}`;
+  return f.tirou ? `${f.nome} saiu de ${dataCurta(f.data)}.` : `${f.nome} ficou em ${dataCurta(f.data)}${f.trocou?.length ? `, no lugar de ${juntar(f.trocou)}` : ""}.`;
+}
+
+export default function Mes({ dias, hoje, treinos, gestao }) {
   const [aberto, setAberto] = useState(null);
   const [feito, setFeito] = useState(null);
   const [erro, setErro] = useState("");
@@ -26,6 +33,7 @@ export default function Mes({ dias, hoje, treinos }) {
     setIndo(false);
     if (r.ocupado) return setAberto({ ...se, para: dados.para, ocupado: r.ocupado });
     if (r.erro) { setErro(r.erro); return; }
+    if (r.previsto) return setAberto({ livre: true, data: dados.data, previsto: r.previsto });
     dlg.current?.close();
     setFeito(r);
   }
@@ -35,8 +43,8 @@ export default function Mes({ dias, hoje, treinos }) {
   const temAlgum = dias.some((d) => !d.fora && d.treinos.length);
   return (
     <>
-      <div className={e.lin} style={{ marginBottom: 12 }}><button type="button" className={e.pri} onClick={() => abrir({ data: "" })}>Pôr treino em um dia</button></div>
-      <div role="status" style={feito ? { marginBottom: 12 } : undefined}>{feito && <p className={e.aviso}>{feito.tirou ? `${feito.nome} saiu de ${dataCurta(feito.data)}.` : `${feito.nome} ficou em ${dataCurta(feito.data)}${feito.trocou?.length ? `, no lugar de ${juntar(feito.trocou)}` : ""}.`}</p>}</div>
+      <div className={e.lin} style={{ marginBottom: 12 }}><button type="button" className={e.pri} onClick={() => abrir({ data: "" })}>Pôr treino em um dia</button>{gestao && <button type="button" className={e.btn} onClick={() => abrir({ livre: true, data: "" })}>Marcar feriado</button>}</div>
+      <div role="status" style={feito ? { marginBottom: 12 } : undefined}>{feito && <p className={e.aviso}>{contar(feito)}</p>}</div>
       {!aberto && <p className={e.erro} role="alert">{erro}</p>}
       <div className={e.semana7} aria-hidden="true">{DIAS.map((d) => <span key={d}>{d}</span>)}</div>
       <div className={e.mes}>
@@ -45,10 +53,11 @@ export default function Mes({ dias, hoje, treinos }) {
           return (
             <section
               key={d.data} aria-label={`${dataCurta(d.data)}${d.data === hoje ? ", hoje" : ""}`}
-              className={[e.casaDia, d.fora && e.outroMes, passou && e.passou, d.data === hoje && e.hoje, !d.treinos.length && e.vazio, sobre === d.data && e.sobre].filter(Boolean).join(" ")}
+              className={[e.casaDia, d.fora && e.outroMes, passou && e.passou, d.data === hoje && e.hoje, !d.treinos.length && !d.feriado && e.vazio, sobre === d.data && e.sobre].filter(Boolean).join(" ")}
               onDragOver={(ev) => { if (!passou && arrasta.current) { ev.preventDefault(); setSobre(d.data); } }} onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setSobre(null); }} onDrop={(ev) => { ev.preventDefault(); soltar(d.data); }}
             >
               <h3><span className={e.num}>{Number(d.data.slice(8))}</span><span className={e.extenso}>{d.data === hoje ? "Hoje, " : ""}{dataCurta(d.data)}</span></h3>
+              {d.feriado && (gestao && !passou ? <button type="button" className={`${e.ficha} ${e.livre}`} onClick={() => abrir({ livre: true, data: d.data, marcado: true, mudou: d.mudou })}>Feriado</button> : <span className={`${e.mut} ${e.peq}`}>Feriado</span>)}
               {d.treinos.map((t) => (
                 <button
                   key={t.id} type="button" className={e.ficha} draggable={!passou} disabled={indo}
@@ -65,7 +74,28 @@ export default function Mes({ dias, hoje, treinos }) {
       <p className={`${e.mut} ${e.peq}`} style={{ marginTop: 16 }}>O que as TVs repetem toda semana fica em Programação.</p>
 
       <dialog ref={dlg} className={e.dlg} aria-labelledby="dia-t" onClose={() => { setAberto(null); setErro(""); }}>
-        {aberto?.ocupado ? (
+        {aberto?.marcado ? (
+          <form method="dialog">
+            <h2 id="dia-t">{dataCurta(aberto.data)} é feriado</h2>
+            <p className={e.mut}>{aberto.mudou ? `${quantos(aberto.mudou)} ${aberto.mudou === 1 ? "mudou" : "mudaram"} de dia por causa dele.` : "Nenhum treino mudou de dia por causa dele."}</p>
+            <div className={e.pilha} style={{ gap: 8 }}>
+              {aberto.mudou > 0 && <button type="button" className={e.pri} disabled={indo} onClick={() => fazer("desmarcar", { data: aberto.data, trazer: true })}>{indo ? "Aguarde…" : "Desmarcar e trazer os treinos de volta"}</button>}
+              <button type="button" className={e.btn} disabled={indo} onClick={() => fazer("desmarcar", { data: aberto.data })}>Só desmarcar</button>
+              <button className={e.btn}>Cancelar</button>
+            </div>
+            <p className={e.erro} role="alert">{erro}</p>
+          </form>
+        ) : aberto?.livre ? (
+          <form onSubmit={(ev) => { ev.preventDefault(); fazer("feriado", { data: aberto.data, certo: !!aberto.previsto }); }}>
+            <h2 id="dia-t">Marcar feriado</h2>
+            <label className={e.campo}>Dia<input type="date" required className={e.fld} min={hoje} value={aberto.data} onChange={(ev) => { const data = ev.target.value; setErro(""); setAberto({ livre: true, data }); }} /></label>
+            {aberto.previsto
+              ? <p role="status">{aberto.previsto.treinos ? `O treino desse dia vai para ${dataCurta(aberto.previsto.volta)}, e os seguintes andam junto. ${quantos(aberto.previsto.treinos)} ${aberto.previsto.treinos === 1 ? "muda" : "mudam"} de dia, com o horário das TVs. O último fica em ${dataCurta(aberto.previsto.ate)}.` : "Não há treino nesse dia. Ele só fica marcado."}</p>
+              : <p className={`${e.mut} ${e.peq}`}>O treino do feriado vai para o próximo dia de treino, e os seguintes andam junto.</p>}
+            <p className={e.erro} role="alert">{erro}</p>
+            <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button><button className={e.pri} disabled={indo}>{indo ? "Aguarde…" : aberto.previsto ? "Confirmar feriado" : "Ver o que muda"}</button></div>
+          </form>
+        ) : aberto?.ocupado ? (
           <form method="dialog">
             <h2 id="dia-t">{dataCurta(aberto.para)} já tem treino</h2>
             <p className={e.mut}>Lá está {juntar(aberto.ocupado)}. O que fazer com {aberto.t.nome}?</p>

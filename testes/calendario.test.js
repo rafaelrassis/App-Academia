@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
-import { lerMes, moverDia, nomeNaData, porNoDia, tirarDoDia } from "../lib/servidor/calendario.js";
+import { desmarcarFeriado, lerMes, marcarFeriado, moverDia, nomeNaData, porNoDia, tirarDoDia } from "../lib/servidor/calendario.js";
 import { importarMeses } from "../lib/servidor/meses.js";
 import { agendarTreino } from "../lib/servidor/programacao.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
@@ -93,4 +93,58 @@ test("CAL-08: agendar para uma data aparece no calendário", async () => {
   const r = await agendarTreino(banco, g, { id, versao, tvs: [tv.id], quando: "data", data: QUA, ini: "08:00", fim: "09:00" }, em);
   assert.ok(r.ok, JSON.stringify(r));
   assert.deepEqual((await lerMes(banco, prof, "2027-01")).find((d) => d.data === QUA).treinos.map((t) => [t.nome, t.tvs]), [["Feriado", ["Sala 1, 08:00 às 09:00"]]]);
+});
+
+const SEG11 = "2027-01-11", dia = (n) => `2027-01-${String(n).padStart(2, "0")}`;
+// Duas semanas de segunda a sexta, a partir de 04/01, mais um sábado especial em 09/01.
+const mesCheio = async (comTV) => {
+  const uteis = [4, 5, 6, 7, 8, 11, 12, 13, 14, 15].map(dia);
+  await importarMeses(banco, g, { arquivo: "a.pdf", itens: [...uteis.map((d, i) => item(`T${i} · ${d.slice(8)}/01`, d)), item("Especial · 09/01", dia(9))], ...(comTV && { tvs: [tv.id], ini: "06:00", fim: "22:00" }) }, em);
+};
+const mapa = async () => Object.fromEntries((await lerMes(banco, prof, "2027-01")).filter((d) => d.treinos.length).map((d) => [Number(d.data.slice(8)), d.treinos.map((t) => t.nome).join()]));
+
+test("CAL-09, 10 e critério 3: feriado empurra os seguintes, sem fim de semana, com as TVs", async () => {
+  await mesCheio(true);
+  const antes = await mapa();
+  assert.deepEqual((await marcarFeriado(banco, g, { data: SEG }, em)).previsto, { treinos: 10, volta: TER, ate: dia(18) });
+  assert.deepEqual(await mapa(), antes); // só mostrou
+  assert.ok((await marcarFeriado(banco, g, { data: SEG, certo: true }, em)).ok);
+  assert.deepEqual(await mapa(), { 5: "T0 · 05/01", 6: "T1 · 06/01", 7: "T2 · 07/01", 8: "T3 · 08/01", 9: "Especial · 09/01", 11: "T4 · 11/01", 12: "T5 · 12/01", 13: "T6 · 13/01", 14: "T7 · 14/01", 15: "T8 · 15/01", 18: "T9 · 18/01" });
+  assert.notEqual(await naTV(SEG), "T0 · 04/01");
+  assert.deepEqual([await naTV(TER), await naTV(dia(18))], ["T0 · 05/01", "T9 · 18/01"]);
+  // Outro feriado: o primeiro continua vazio.
+  assert.ok((await marcarFeriado(banco, g, { data: SEG11, certo: true }, em)).ok);
+  assert.deepEqual([(await mapa())[4], (await mapa())[11], (await mapa())[12], (await mapa())[19]], [undefined, undefined, "T4 · 12/01", "T9 · 19/01"]);
+  assert.match((await marcarFeriado(banco, g, { data: SEG11 }, em)).erro, /já está marcado/);
+});
+
+test("CAL-11: desmarcar traz tudo de volta, e recusa se alguém mudou depois", async () => {
+  await mesCheio(true);
+  const antes = await mapa();
+  await marcarFeriado(banco, g, { data: SEG, certo: true }, em);
+  assert.equal((await lerMes(banco, prof, "2027-01")).find((d) => d.data === SEG).feriado, true);
+  assert.deepEqual(await desmarcarFeriado(banco, g, { data: SEG, trazer: true }, em), { ok: true, desmarcou: SEG, treinos: 10 });
+  assert.deepEqual(await mapa(), antes);
+  assert.equal(await naTV(dia(15)), "T9 · 15/01");
+  await marcarFeriado(banco, g, { data: SEG, certo: true }, em);
+  const t = await banco.treino.findFirst({ where: { nome: "T3 · 08/01" } });
+  await tirarDoDia(banco, g, { treino: t.id, data: dia(8) }, em);
+  assert.match((await desmarcarFeriado(banco, g, { data: SEG, trazer: true }, em)).erro, /mudou depois/);
+  assert.ok((await desmarcarFeriado(banco, g, { data: SEG }, em)).ok);
+  assert.equal((await mapa())[5], "T0 · 05/01");
+});
+
+test("CAL-09: treino repetido em vários dias, dia vazio, conflito na TV e permissão", async () => {
+  await importarMeses(banco, g, { arquivo: "a.pdf", itens: [{ ...item("A", SEG), datas: [SEG, TER, QUA] }, { ...item("B", SEG), datas: [dia(7)] }] }, em);
+  assert.match((await marcarFeriado(banco, prof, { data: SEG, certo: true }, em)).erro, /gestão/);
+  assert.match((await marcarFeriado(banco, g, { data: "2027-01-01" }, em)).erro, /já passou/);
+  assert.equal((await marcarFeriado(banco, g, { data: dia(20) }, em)).previsto.treinos, 0);
+  assert.ok((await marcarFeriado(banco, g, { data: SEG, certo: true }, em)).ok);
+  assert.deepEqual(await mapa(), { 5: "A", 6: "A", 7: "A", 11: "B" }); // 04/01 é feriado; a sexta não é dia de treino aqui
+  const b = await banco.treino.findFirst({ where: { nome: "B" } });
+  await banco.horario.createMany({ data: [{ tvId: tv.id, data: dia(11), ini: 480, fim: 540, treinoId: b.id }, { tvId: tv.id, data: dia(12), ini: 480, fim: 540, propaganda: true }] });
+  assert.match((await marcarFeriado(banco, g, { data: dia(11), certo: true }, em)).erro, /Sala 1 já tem um horário/);
+  assert.equal((await mapa())[11], "B");
+  const outra = await banco.academia.create({ data: { nome: "Outra" } });
+  assert.match((await desmarcarFeriado(banco, { ...g, academiaId: outra.id }, { data: SEG }, em)).erro, /não está mais/);
 });

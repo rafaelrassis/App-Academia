@@ -30,11 +30,14 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-17** Cada treino fica marcado no seu dia. No dia, ele é o destaque do Início, pronto para iniciar a aula, para professor e gestão. O Início mostra também o treino do próximo dia marcado, para conferir na véspera. Data que já passou não entra; dia que já tem treino vem desmarcado.
 - **PDF-18** A gestão pode, na mesma tela, programar as TVs e o horário: o treino do dia aparece sozinho. Horário que já existe naquela data fica como está, e o resultado avisa.
 - **PDF-19** Dá para desfazer uma importação inteira: os treinos vão para Arquivados e saem dos dias e das TVs. Professor só desfaz a que ele fez e que não está nas TVs.
-- **PDF-20** Onde se escolhe o PDF há um exemplo com um mês de treinos, para ver em PDF ou baixar em Word e preencher. O exemplo sempre importa sem erro.
+- **PDF-20** Onde se escolhe o PDF há um exemplo com um mês de treinos, para ver em PDF ou baixar em Word ou Excel e preencher. O exemplo sempre importa sem erro.
 - **PDF-21** No mesmo lugar, um aviso: documento de outro formato pode ser escolhido mesmo assim, e a equipe libera em breve.
-- **PDF-22** Quando o formato não é entendido (sem texto, sem dias, sem exercícios, Word, planilha ou foto), a tela diz que ele é novo e oferece "Enviar para a equipe". O mesmo botão aparece na conferência, para quando a leitura saiu errada. Só nesse caso, e por escolha da pessoa, o arquivo sai do aparelho (exceção à PDF-02). Até 3,5 MB e 10 em análise por academia. A academia acompanha: Em análise ou Liberado.
+- **PDF-22** Quando o formato não é entendido (sem texto, sem dias, sem exercícios, Word ou foto), a tela diz que ele é novo e oferece "Enviar para a equipe". O mesmo botão aparece na conferência, para quando a leitura saiu errada. Só nesse caso, e por escolha da pessoa, o arquivo sai do aparelho (exceção à PDF-02). Até 3,5 MB e 10 em análise por academia. A academia acompanha: Em análise ou Liberado.
 - **PDF-23** Conta marcada como equipe, só pelo banco, vê em "Formatos novos" os documentos de todas as academias, baixa e marca como liberado. Liberar apaga o arquivo. O Início dela avisa quando há documento esperando.
 - **PDF-24** Cada documento novo manda um e-mail para as contas da equipe, com a academia, quem enviou, o nome do arquivo e o link de "Formatos novos". O documento não vai no e-mail. Se o e-mail falhar, o envio da academia continua valendo.
+- **PDF-25** Planilha .xlsx ou .csv entra pelos mesmos lugares do PDF, com as mesmas regras e a mesma conferência, e também é lida só no aparelho. O .xls antigo pede para salvar como .xlsx. Linha, coluna e folha escondidas ficam de fora.
+- **PDF-26** Com um alto de colunas (Exercício e Séries, Repetições, Carga ou Descanso), cada linha é um exercício, com qualquer texto na prescrição. As colunas Data ou Dia, Treino, Bloco e Semana são opcionais, e célula vazia repete a de cima. Vale também um grupo de colunas por dia, lado a lado.
+- **PDF-27** Sem esse alto, a planilha é lida como o PDF, inclusive com um dia por coluna. Uma folha por treino vira um dia por folha.
 
 ## Critérios de aceite
 
@@ -46,6 +49,7 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 
 ## Decisões
 
+- 29/12/2026, Rafael: "pode fazer tudo", com a leitura de Excel (PDF-25 a 27).
 - 29/12/2026, Rafael: recebe formato novo por e-mail, em vez de abrir issue no GitHub.
 - 29/12/2026, Rafael: em formato novo, o sistema avisa que ele é novo e que a equipe vai liberar em breve, e o documento é enviado pelo app. Substitui o contato com o suporte.
 - 29/12/2026, Rafael: a importação fica como está por enquanto. Exemplo de arquivo para o usuário, e cada formato específico é liberado a pedido.

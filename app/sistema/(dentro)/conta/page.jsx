@@ -1,6 +1,7 @@
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { sair } from "../../acoes";
 import { iniciais, PAPEL } from "../../papeis";
+import Senha from "./senha";
 import e from "../../sistema.module.css";
 
 export default async function MinhaConta() {
@@ -15,6 +16,7 @@ export default async function MinhaConta() {
         </div>
         <form action={sair}><button className={e.btn}>Sair</button></form>
       </section>
+      <Senha email={conta.email} />
     </>
   );
 }

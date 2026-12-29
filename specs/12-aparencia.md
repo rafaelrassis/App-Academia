@@ -15,6 +15,9 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 - **APA-05** Durante a digitação, a TV só recebe o texto depois de 1 segundo sem teclar. **[novo]**
 - **APA-06** O recado e o relógio aparecem no treino e na aula. Não aparecem na Propaganda nem na Tela da academia.
 - **APA-07** O recado tem até 80 caracteres. **[novo]**
+- **APA-08** O fundo das TVs é um de cinco, todos escuros: Preto, Grafite, Azul-noite, Verde-escuro ou Vinho.
+- **APA-09** Os blocos do treino ficam no automático, lado a lado ou um embaixo do outro. Se a escolha deixar a letra pequena, a TV usa o automático naquele treino.
+- **APA-10** O nome do treino fica à esquerda ou no centro.
 
 ## Critérios de aceite
 
@@ -24,3 +27,4 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 ## Decisões
 
 - 28/12/2026, Rafael: spec aprovada. Logo da academia entra na TV, mas na segunda etapa.
+- 29/12/2026, Rafael: "pode fazer tudo", com o Layout das telas (APA-08 a 10). Fica de fora, por proposta do Claude, arrastar cada peça livremente e imagem de fundo: atrapalham a leitura de longe.

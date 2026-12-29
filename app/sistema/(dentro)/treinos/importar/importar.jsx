@@ -82,9 +82,9 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
         </section>
       )}
       <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
-        <label className={e.campo}>{lido || feito ? "Ler outro PDF" : "Arquivo PDF"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
-        <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O PDF é lido só neste aparelho.</p>
-        {lendo && <p role="status">Lendo o PDF…</p>}
+        <label className={e.campo}>{lido || feito ? "Ler outro arquivo" : "Arquivo PDF ou Excel"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
+        <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O arquivo é lido só neste aparelho.</p>
+        {lendo && <p role="status">Lendo o arquivo…</p>}
         {!lido && <p className={e.erro} role="alert">{erro}</p>}
         {!lido && !feito && doc && <FormatoNovo key={`${doc.name}-${doc.lastModified}`} arquivo={doc} />}
         <AjudaPdf />
@@ -96,7 +96,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
             {lido.vazios > 0 && <p className={`${e.mut} ${e.peq}`}>{plural(lido.vazios, "dia sem exercício ficou", "dias sem exercício ficaram")} de fora.</p>}
             {lido.tipo !== "datas" && (
               <>
-                <p>O PDF não traz datas. Diga quando começa:</p>
+                <p>O arquivo não traz datas. Diga quando começa:</p>
                 <div className={e.duplo}>
                   <label className={e.campo}>Começa em<input type="date" required className={e.fld} min={hoje} value={op.inicio} onChange={campo("inicio")} /></label>
                   <label className={e.campo}>Repetir até (opcional)<input type="date" className={e.fld} min={op.inicio || hoje} value={op.ate} onChange={campo("ate")} /></label>

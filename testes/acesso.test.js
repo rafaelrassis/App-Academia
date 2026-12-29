@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, caixa, SENHA, MIN } from "./apoio.js";
-import { entrar, lerSessao, sair, cadastrar, cadastrarSemEmail, confirmarEmail, pedirNovaSenha, trocarSenha } from "../lib/servidor/acesso.js";
+import { entrar, lerSessao, sair, cadastrar, cadastrarSemEmail, confirmarEmail, pedirNovaSenha, trocarSenha, mudarMinhaSenha } from "../lib/servidor/acesso.js";
 
 let gestao, correio;
 before(migrar);
@@ -179,4 +179,24 @@ test("ACE-23 sem e-mail, o pedido vai direto para a gestão e não mexe em conta
   assert.ok((await cadastrarSemEmail(banco, { ...novo, senha: "curta" }, { agora: T0 })).erro);
   await banco.conta.createMany({ data: Array.from({ length: 49 }, (_, i) => ({ academiaId: conta.academiaId, nome: "P", email: `p${i}@um.com`, senhaHash: "x.y" })) });
   assert.match((await cadastrarSemEmail(banco, { ...novo, email: "mais@um.com" }, { agora: T0 })).erro, /muitos pedidos/);
+});
+
+test("ACE-24 a pessoa troca a própria senha; só este aparelho continua", async () => {
+  const este = (await login()).codigo, outro = (await login()).codigo;
+  const ator = await lerSessao(banco, este, { agora: T0 });
+  const troca = (atual, nova, agora = T0) => mudarMinhaSenha(banco, ator, { atual, nova, codigo: este }, { agora });
+  assert.match((await troca("errada", "senha-nova-9")).erro, /atual não confere/);
+  assert.match((await troca(SENHA, "curta")).erro, /8 caracteres/);
+  assert.match((await troca(SENHA, SENHA)).erro, /diferente/);
+  assert.deepEqual(await troca(SENHA, "senha-nova-9"), { ok: true });
+  assert.ok(await lerSessao(banco, este, { agora: T0 }));
+  assert.equal(await lerSessao(banco, outro, { agora: T0 }), null);
+  assert.ok((await login(SENHA)).erro);
+  assert.ok((await login("senha-nova-9")).codigo);
+});
+
+test("ACE-24 e ACE-05 senha atual errada tem limite", async () => {
+  const este = (await login()).codigo, ator = await lerSessao(banco, este, { agora: T0 });
+  for (let i = 0; i < 5; i++) await mudarMinhaSenha(banco, ator, { atual: "errada", nova: "senha-nova-9", codigo: este }, { agora: em(i) });
+  assert.match((await mudarMinhaSenha(banco, ator, { atual: SENHA, nova: "senha-nova-9", codigo: este }, { agora: em(5) })).erro, /15 minutos/);
 });

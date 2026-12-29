@@ -49,7 +49,7 @@ export default async function Inicio({ searchParams }) {
     ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
     // INI-04
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
-    ...doDia.filter((t) => t.pdfResumo).map((t) => ({ chave: `p-${t.id}`, titulo: t.nome, texto: "Treino de hoje, lido do PDF. Confira antes da aula", href: `/sistema/treinos/${t.id}` })),
+    ...doDia.filter((t) => t.pdfResumo).map((t) => ({ chave: `p-${t.id}`, titulo: t.nome, texto: "Treino de hoje, lido do arquivo. Confira antes da aula", href: `/sistema/treinos/${t.id}` })),
     // TV desligada com a academia fechada é o normal.
     ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
     // INI-12. "Sem som" foi escolha de alguém na TV: não avisa.
@@ -117,7 +117,7 @@ export default async function Inicio({ searchParams }) {
             <h2>{amanha ? "Amanhã" : "Próximo treino"}, {dataCurta(proximo.data).toLowerCase()}</h2>
             {proximo.treinos.map((t) => (
               <div key={t.id} className={e.linha}>
-                <div className={e.quem}><b>{t.nome}</b>{t.pdfResumo && <span className={`${e.mut} ${e.peq}`}>Lido do PDF, ainda não conferido</span>}</div>
+                <div className={e.quem}><b>{t.nome}</b>{t.pdfResumo && <span className={`${e.mut} ${e.peq}`}>Lido do arquivo, ainda não conferido</span>}</div>
                 <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Conferir: ${t.nome}`}>{t.pdfResumo ? "Conferir" : "Ver treino"}</Link>
               </div>
             ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CORES, hexDa, LIMITE_CASA } from "../../../../lib/aparencia.js";
+import { ARRANJOS, CORES, FUNDOS, fundoDe, hexDa, LIMITE_CASA, TITULOS } from "../../../../lib/aparencia.js";
 import { textoStatus, useAutoSalvar } from "../autosalvar";
 import { salvar } from "./acoes";
 import e from "../../sistema.module.css";
@@ -10,7 +10,7 @@ export default function Painel({ inicial }) {
   const { valor: v, mudar, status } = useAutoSalvar(inicial, salvar);
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
   const quadro = useRef(null);
-  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio } }, location.origin);
+  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio, fundo: fundoDe(v.fundo), arranjo: v.arranjo, titulo: v.titulo } }, location.origin);
   useEffect(() => setPronto(true), []);
   useEffect(mandar);
   return (
@@ -29,6 +29,14 @@ export default function Painel({ inicial }) {
             <label key={id} className={e.cor}><input type="radio" name="cor" checked={v.cor === id} onChange={() => mudar({ cor: id })} /><i style={{ background: hex }} aria-hidden="true" />{nome}</label>
           ))}
         </fieldset>
+        <fieldset className={e.cores}>
+          <legend>Fundo</legend>
+          {FUNDOS.map(([id, nome, , cartao]) => (
+            <label key={id} className={e.cor}><input type="radio" name="fundo" checked={v.fundo === id} onChange={() => mudar({ fundo: id })} /><i style={{ background: cartao, border: "1px solid var(--mut)" }} aria-hidden="true" />{nome}</label>
+          ))}
+        </fieldset>
+        <label className={e.campo}>Blocos do treino<select className={e.fld} value={v.arranjo} onChange={(ev) => mudar({ arranjo: ev.target.value })}>{ARRANJOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>{v.arranjo !== "auto" && <span className={e.peq}>Se a letra ficar pequena, a TV usa o automático nesse treino.</span>}</label>
+        <label className={e.campo}>Nome do treino<select className={e.fld} value={v.titulo} onChange={(ev) => mudar({ titulo: ev.target.value })}>{TITULOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
         <label className={e.op}><input type="checkbox" checked={v.relogio} onChange={(ev) => mudar({ relogio: ev.target.checked })} />Mostrar relógio</label>
         <p role="status" className={status.tipo === "erro" ? e.erro : `${e.mut} ${e.peq}`}>{textoStatus(status)}</p>
       </section>

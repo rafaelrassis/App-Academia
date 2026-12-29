@@ -28,6 +28,10 @@ model Academia {
   cor           String       @default("laranja")
   recado        String       @default("")
   relogio       Boolean      @default(true)
+  /// Layout das telas (APA-08 a 10), com valores de lib/aparencia.js.
+  fundo         String       @default("preto")
+  arranjo       String       @default("auto")
+  titulo        String       @default("esquerda")
   /// Segundos de treino entre um anúncio e outro (ADS-13).
   treinoNaTela  Int          @default(40)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
@@ -43,6 +47,7 @@ model Academia {
   blocosSalvos  BlocoSalvo[]
   importacoes   Importacao[]
   documentos    DocumentoNovo[]
+  feriados      Feriado[]
 }
 
 model Conta {
@@ -248,6 +253,15 @@ model Treino {
 }
 
 /// "Neste dia, este treino" (PDF-17). Não depende de TV.
+/// Dia sem treino (CAL-09). `mudancas`: [{ treino, de, para }], para poder trazer de volta (CAL-11).
+model Feriado {
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  data       String
+  mudancas   Json
+
+  @@id([academiaId, data])
+}
 model DiaDeTreino {
   treinoId String
   treino   Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)

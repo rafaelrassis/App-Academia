@@ -64,4 +64,4 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
 ## Fora do escopo por enquanto
 
-Aplicativo ou área do aluno, pagamento, foto ou GIF de exercício, imagem em anúncio, layout livre da TV e tela apagada por horário.
+Aplicativo ou área do aluno, pagamento, layout livre da TV e tela apagada por horário.

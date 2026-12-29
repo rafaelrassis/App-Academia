@@ -39,6 +39,7 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ex b { display: block; color: #fff; }
 .junto .ex { padding: .2em 0; }
 .junto .ex b { display: inline; margin-left: .3em; }
+.faixas .ex { display: inline-block; vertical-align: top; width: 31.5%; margin-right: 1.5%; }
 .ic { width: 1em; height: 1em; margin-right: .35em; vertical-align: -.13em; color: #ff5c1a; }
 .recado { position: absolute; left: 0; right: 0; bottom: 0; height: 4.2vw; padding: 0 2.8vw; overflow: hidden; background: #15171c; color: #f5f6f7; font: 700 2.2vw/4.2vw "Barlow Condensed", "Arial Narrow", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .comrec .pe { bottom: 4.2vw; padding-bottom: 1.2vw; }
@@ -56,7 +57,8 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ad.comqr > div:not(.qr) { padding-right: 35vw; }
 .comqr h1 { font-size: 6.6vw; }
 .ad p { max-width: none; margin: 2vw 0 0; font-size: 3.4vw; font-weight: 600; line-height: 1.25; color: #0c0d10; word-wrap: break-word; }
-/* Fechada: quase apagada, para não marcar a tela durante a noite. */
+/* Fechada: quase apagada, para não marcar a tela durante a noite, seja qual for o fundo. */
+.fechada { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 22vw 4vw 0; background: #08090b; }
 .fechada h1 { margin: 0; font-size: 3em; color: #4a4e57; }
 .fechada p { margin-top: .4em; color: #4a4e57; }
 /* Aula */

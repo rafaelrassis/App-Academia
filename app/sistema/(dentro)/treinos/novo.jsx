@@ -49,7 +49,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
         <form onSubmit={mandar}>
           <h2 id="novo-t">Novo treino</h2>
           <div className={e.opcoes} role="radiogroup" aria-label="Como começar">
-            {[["branco", "Em branco"], ["pdf", "Importar um PDF"], ...(treinos.length ? [["copia", "Copiar um treino"]] : [])].map(([v, t]) => (
+            {[["branco", "Em branco"], ["pdf", "Importar PDF ou Excel"], ...(treinos.length ? [["copia", "Copiar um treino"]] : [])].map(([v, t]) => (
               <label key={v} className={e.op}><input type="radio" name="base" value={v} checked={base === v} onChange={() => setBase(v)} />{t}</label>
             ))}
           </div>
@@ -62,24 +62,24 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
             </label>
           )}
           {base === "pdf" && (
-            <label className={e.campo}>Arquivo PDF<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept={TIPOS_DOC.join()} /><span className={e.peq}>O PDF é lido só neste aparelho.</span></label>
+            <label className={e.campo}>Arquivo PDF ou Excel<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept={TIPOS_DOC.join()} /><span className={e.peq}>O arquivo é lido só neste aparelho.</span></label>
           )}
           {base === "pdf" && <AjudaPdf />}
           {base === "pdf" && r?.doc && <FormatoNovo key={`${r.doc.name}-${r.doc.lastModified}`} arquivo={r.doc} />}
-          <label className={e.campo}>{base === "pdf" ? "Nome (se vazio, vale o título do PDF)" : "Nome"}<input className={e.fld} name="nome" required={base !== "pdf"} maxLength={LIMITE.nome} autoComplete="off" placeholder="Treino A · Peito e tríceps" value={nome} onChange={(ev) => setNome(ev.target.value)} /></label>
+          <label className={e.campo}>{base === "pdf" ? "Nome (se vazio, vale o título do arquivo)" : "Nome"}<input className={e.fld} name="nome" required={base !== "pdf"} maxLength={LIMITE.nome} autoComplete="off" placeholder="Treino A · Peito e tríceps" value={nome} onChange={(ev) => setNome(ev.target.value)} /></label>
           <label className={e.campo}>Modalidade<input className={e.fld} name="modalidade" list="novo-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
           <datalist id="novo-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>
           <p className={e.erro} role="alert">{r?.erro}</p>
           {base === "pdf" && r?.muitos && (
             <div className={e.pilha} style={{ gap: 12 }} role="status">
               <input type="hidden" name="so" value={r.arquivo} />
-              <p>Este PDF tem {r.muitos} treinos. Quer um para cada dia?</p>
+              <p>Este arquivo tem {r.muitos} treinos. Quer um para cada dia?</p>
               <button type="button" className={e.pri} onClick={() => router.push("/sistema/treinos/importar")}>Separar em {r.muitos} treinos</button>
             </div>
           )}
           <div className={e.lin}>
             <button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button>
-            <button className={base === "pdf" && r?.muitos ? e.btn : e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? "Lendo o PDF…" : "Aguarde…") : base === "pdf" && r?.muitos ? "Criar um treino só" : "Criar treino"}</button>
+            <button className={base === "pdf" && r?.muitos ? e.btn : e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? "Lendo o arquivo…" : "Aguarde…") : base === "pdf" && r?.muitos ? "Criar um treino só" : "Criar treino"}</button>
           </div>
         </form>
       </dialog>

@@ -32,7 +32,7 @@ export default async function EditarTreino({ params, searchParams }) {
             <div className={e.quem}><h2>Confira antes de enviar</h2><p className={`${e.mut} ${e.peq}`}>{t.pdfResumo}</p></div>
             <form action={conferir}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Já conferi</button></form>
           </div>
-          <details><summary>Ver o texto do PDF</summary><pre className={e.texto}>{t.pdfTexto}</pre></details>
+          <details><summary>Ver o texto do arquivo</summary><pre className={e.texto}>{t.pdfTexto}</pre></details>
         </section>
       )}
       key={t.id}

@@ -62,6 +62,12 @@ export async function trocarSenha(_, form) {
   return acesso.trocarSenha(obterBanco(), { codigo: form.get("codigo"), senha: form.get("senha") });
 }
 
+export async function mudarMinhaSenha(_, form) {
+  const ator = await exigirConta();
+  if (form.get("nova") !== form.get("repete")) return { erro: "As duas senhas novas estão diferentes." };
+  return acesso.mudarMinhaSenha(obterBanco(), ator, { atual: form.get("atual"), nova: form.get("nova"), codigo: await lerCodigo() });
+}
+
 export async function mudarConta(_, form) {
   const ator = await exigirGestao(); // ACE-08
   const banco = obterBanco();

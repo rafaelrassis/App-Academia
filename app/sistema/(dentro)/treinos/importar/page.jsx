@@ -25,7 +25,7 @@ export default async function Pagina() {
   return (
     <>
       <p style={{ marginBottom: 12 }}><Link className={e.lk} href="/sistema/treinos">Voltar para Treinos</Link></p>
-      <div className={e.cab}><h1>Importar meses</h1><p>Um PDF com vários dias vira um treino para cada dia</p></div>
+      <div className={e.cab}><h1>Importar meses</h1><p>Um PDF ou uma planilha com vários dias vira um treino para cada dia</p></div>
       <div className={e.pilha}>
         <Importar hoje={hoje} ocupados={ocupados} tvs={tvs} modalidades={modalidades} horario={horario} />
         {docs.length > 0 && (
