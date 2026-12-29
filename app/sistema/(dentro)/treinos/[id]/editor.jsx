@@ -220,6 +220,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                     <input className={e.fld} inputMode="numeric" autoComplete="off" placeholder="Livre" value={b.minutos ?? ""} onChange={(ev) => mudarBloco(b.id, { minutos: Math.min(Number(ev.target.value.replace(/\D/g, "").slice(0, 3)), LIMITE.minutos) || null })} />
                   </label>
                 </div>
+                {b.formato === "EMOM" && <p className={`${e.mut} ${e.peq}`}>Comece cada exercício com MIN 1, MIN 2… e a TV destaca o do minuto.</p>}
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
                     <button type="button" id={`eq-${x.id}`} className={e.ico} aria-label={`Imagem e ícone do exercício ${k + 1}: ${nomeEquip(equipamento(x))}${fotoDe(x) ? ", com imagem" : ""}`} onClick={() => setIcone({ b: b.id, x: x.id })}>{fotoDe(x) ? <img className={e.mini2} src={`/sistema/tv/imagem/${fotoDe(x)}`} alt="" loading="lazy" /> : <IconeEquip k={equipamento(x)} />}</button>

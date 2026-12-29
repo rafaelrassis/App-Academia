@@ -41,6 +41,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-14** No último exercício do bloco, o botão de avançar vira "Próximo bloco".
 - **AUL-21** Treino [dividido em duas telas](04-envio-para-a-tv.md) não alterna durante a aula: a TV fica no bloco que está acontecendo. Quando a aula acaba, volta a alternar.
 - **AUL-27** "Relógio grande": o tempo ocupa a largura da TV, na cor da academia, com o formato, "Bloco 3 de 4" e os exercícios em cartões embaixo. Pausado e tempo encerrado mudam a cor, e o descanso do Tabata também. Com muitos exercícios, o relógio encolhe para eles caberem. A escolha vale até o fim da aula.
+- **AUL-28** No EMOM com exercícios numerados ("MIN 1 - ...", "MIN 2 - ..."), a TV e o celular destacam o do minuto atual, em "Bloco inteiro" e "Relógio grande". Acabou a lista, volta ao primeiro. Exercício sem número acompanha o de cima. Sem numeração, ou com faixa ("MIN 1 a 3"), nada é destacado, porque pode ser tudo no mesmo minuto. Em "Um exercício", quem troca é o professor (AUL-26).
 
 ### Descanso
 
@@ -71,3 +72,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 28/12/2026, Rafael: só quem iniciou a aula ou a gestão pode encerrá-la (AUL-23).
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com os intervalos que estavam para a segunda etapa (AUL-24 a 26).
 - 29/12/2026, Rafael: "olhando os prototipos faça a proxima tela". A que faltava era "Bloco em execução" (AUL-27).
+- 29/12/2026, Rafael: "Sim", sobre destacar sozinho o exercício do minuto no EMOM (AUL-28).

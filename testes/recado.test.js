@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao } from "./apoio.js";
@@ -5,7 +6,7 @@ import { LIMITE_LOGO } from "../lib/aparencia.js";
 import { logoPorId, salvarLogo } from "../lib/servidor/casa.js";
 import { mandarRecado, recadoAgora, tirarRecado } from "../lib/servidor/recado.js";
 import { conectarTV, sinal } from "../lib/servidor/tvs.js";
-import { intervalo } from "../lib/aula.js";
+import { intervalo, minutosDe, noMinuto } from "../lib/aula.js";
 import { sugestoes } from "../lib/exercicios.js";
 
 let g, prof, chave;
@@ -55,6 +56,18 @@ test("AUL-24 e 25: EMOM de 1 minuto, Tabata de 20 e 10 segundos", () => {
   assert.deepEqual([0, 59.5, 60, 130].map((s) => v("EMOM", 12, s)), [[0, 60, "Minuto 1 de 12"], [0, 1, "Minuto 1 de 12"], [1, 60, "Minuto 2 de 12"], [2, 50, "Minuto 3 de 12"]]);
   assert.deepEqual([0, 19.1, 20, 29.5, 30].map((s) => v("Tabata", 4, s)), [[0, 20, "Força, série 1 de 8"], [0, 1, "Força, série 1 de 8"], [1, 10, "Descanso, série 1 de 8"], [1, 1, "Descanso, série 1 de 8"], [2, 20, "Força, série 2 de 8"]]);
   assert.equal(v("EMOM", null, 60)[2], "Minuto 2");
+});
+
+test("AUL-28: o exercício do minuto no EMOM, só quando o bloco numera; a TV faz a mesma conta", () => {
+  const xs = (...n) => n.map((nome) => ({ nome })), vez = (l, s, f = "EMOM") => noMinuto(f, l, intervalo(f, 12, s * 1000)).flatMap((v, i) => (v ? [i] : []));
+  const l = xs("MIN 1 - Corda", "MIN 2 - Prancha", "Abdominal", "Minuto 3 Remada");
+  assert.deepEqual([0, 59, 60, 120, 180, 660].map((s) => vez(l, s)), [[0], [0], [1, 2], [3], [0], [3]]);
+  assert.deepEqual(vez(xs("MIN 1 - 10 Burpees", "MIN 2 - REST"), 60), [1]);
+  for (const sem of [xs("Corda", "Prancha"), xs("MIN 1 a 3 - Corda", "MIN 4 - Prancha"), xs("Mina terrestre", "Corda"), xs("MIN 1 - Corda")]) assert.deepEqual(vez(sem, 0), []);
+  assert.deepEqual(vez(l, 0, "Tabata"), []);
+  assert.deepEqual(noMinuto("EMOM", l, null), [false, false, false, false]);
+  const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function minutosDe"), daTV = Function(`${fonte.slice(i, fonte.indexOf("function relogio", i))}; return minutosDe;`)();
+  for (const lista of [l, xs("MIN 1 a 3 - A", "MIN 4 - B"), xs("A", "MIN 2 - B")]) assert.deepEqual(daTV(lista), minutosDe(lista));
 });
 
 test("TRE-24 sugestões: os da academia primeiro, sem repetir", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { comModo, MODOS, modoDe, relogio, tempos } from "../../../../../lib/aula.js";
+import { comModo, MODOS, modoDe, noMinuto, relogio, tempos } from "../../../../../lib/aula.js";
 import { descansoDe, frase } from "../../../../../lib/treino.js";
 import { comandar } from "../acoes";
 import { useConsulta, useHora } from "../relogio";
@@ -54,6 +54,7 @@ export default function Controle({ inicial, agora: comeco }) {
   const b = blocos[s.bloco];
   const ex = b.exercicios[s.exercicio];
   const t = tempos(s, b.minutos, agora, b.formato);
+  const vez = noMinuto(b.formato, b.exercicios, t.falta ? null : t.inter); // AUL-28
   const ultimoEx = !s.umPorVez || s.exercicio === b.exercicios.length - 1; // AUL-14
   const voltaEx = s.umPorVez && s.exercicio > 0;
   const fora = aula.tvs.filter((v) => !v.conectada);
@@ -104,7 +105,7 @@ export default function Controle({ inicial, agora: comeco }) {
             const dentro = <><span>{x.nome}</span><span className={`${e.mut} ${e.peq}`}>{x.prescricao}</span></>;
             return s.umPorVez
               ? <button key={x.id} type="button" className={e.passo} aria-current={i === s.exercicio ? "step" : undefined} onClick={() => mandar("exercicio", i)}>{dentro}</button>
-              : <div key={x.id} className={e.passo}>{dentro}</div>;
+              : <div key={x.id} className={e.passo} aria-current={vez[i] ? "step" : undefined}>{dentro}</div>;
           })}
         </div>
       </section>

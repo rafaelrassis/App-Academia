@@ -110,6 +110,9 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .lin { display: table; width: 100%; table-layout: fixed; padding: .28em 0; border-top: 1px solid #2b2e35; line-height: 1.15; page-break-inside: avoid; break-inside: avoid; }
 .lin span, .lin b { display: table-cell; vertical-align: middle; word-wrap: break-word; }
 .lin b { width: 42%; padding-left: .6em; text-align: right; }
+.aula .vez, .aula .vez b, .aula .vez .ic { color: #0c0d10; }
+.aula .vez { background: #ff5c1a; }
+.ct div.vez { border-radius: .4vw; }
 #cabe { column-gap: 3vw; }
 .nome { font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 .carga { margin-top: .25em; font-size: .52em; font-weight: 600; line-height: 1.15; word-wrap: break-word; }

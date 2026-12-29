@@ -71,7 +71,7 @@
     var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], quer = c + f.join() + cara().titulo;
     if (quer === pintada) return;
     pintada = quer;
-    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,#fina .vez,button.pri{background:" + c + "}"
+    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,#fina .vez,.aula .vez,button.pri{background:" + c + "}.aula .lin.vez{border-color:" + c + ";box-shadow:-.8vw 0 0 " + c + ",.8vw 0 0 " + c + "}"
       + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,.ct i,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
       + (cara().titulo === "centro" ? ".treino h1{text-align:center}" : "");
   }
@@ -162,6 +162,20 @@
     var fim = tabata && !pausa ? 20000 : volta, de = minutos ? " de " + Math.round(minutos * 60000 / volta) : "";
     return { passo: tabata ? n * 2 + (pausa ? 1 : 0) : n, resta: Math.ceil((fim - dentro) / 1000), descanso: pausa, texto: (pausa ? "Descanso, série " : tabata ? "Força, série " : "Minuto ") + (n + 1) + de };
   }
+  // AUL-28: a mesma conta de minutosDe() em lib/aula.js.
+  function minutosDe(xs) {
+    var atual = 0, total = 0, l = [];
+    for (var i = 0; i < xs.length; i++) {
+      if (/^min(uto)?s?\b/i.test(xs[i].nome)) {
+        var n = /^min(?:uto)?\.?\s*(\d+)(?!\d|\s*(?:a|e|,|\/|&)\s*\d)/i.exec(xs[i].nome);
+        if (!n || !Number(n[1])) return null;
+        atual = Number(n[1]);
+        total = Math.max(total, atual);
+      }
+      l.push(atual);
+    }
+    return total > 1 ? { minutos: l, total: total } : null;
+  }
   function relogio(s) { return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
   function numeros(c, t) {
     return { rel: t.acabou ? "0:00" : relogio(t.inter ? t.inter.resta : t.tempo), rot: t.inter && !t.pausada ? t.inter.texto : "", desc: relogio(t.descanso), falta: String(t.falta) };
@@ -178,7 +192,7 @@
       + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + "</small></div></div>";
     if (!e.umPorVez) {
       h += '<div id="cabe" data-max="5.5" data-min="1.2">';
-      for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin"><span>' + icone(b.exercicios[i].ic) + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
+      for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin" data-ex="' + i + '"><span>' + icone(b.exercicios[i].ic) + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
       return h + "</div>" + recado() + "</div>";
     }
     var seguintes = b.exercicios.slice(e.exercicio + 1, e.exercicio + 4), prox = c.blocos[e.bloco + 1], pe = "";
@@ -201,14 +215,14 @@
     for (i = 0; i < b.exercicios.length; i++) {
       var x = b.exercicios[i], linha = "<span>" + icone(x.ic) + esc(x.nome) + "</span><b>" + esc(x.prescricao) + "</b>";
       if (ehParte(x)) l.push({ parte: true, h: "<strong>" + esc(x.nome) + "</strong>" });
-      else if (l.length && l[l.length - 1].parte) l[l.length - 1].h += "<div>" + linha + "</div>";
-      else l.push({ h: linha });
+      else if (l.length && l[l.length - 1].parte) l[l.length - 1].h += '<div data-ex="' + i + '">' + linha + "</div>";
+      else l.push({ h: linha, ex: i });
     }
     n = l.length;
     col = n < 4 ? n : n === 4 ? 2 : 3;
     for (i = 0; i < n; i += col) {
       h += '<div class="ct">';
-      for (k = i; k < i + col; k++) h += l[k] ? "<i" + (l[k].parte ? ' class="parte"' : "") + ">" + l[k].h + "</i>" : "<em></em>";
+      for (k = i; k < i + col; k++) h += l[k] ? "<i" + (l[k].parte ? ' class="parte"' : ' data-ex="' + l[k].ex + '"') + ">" + l[k].h + "</i>" : "<em></em>";
       h += "</div>";
     }
     return h + "</div>" + recado() + "</div>";
@@ -276,6 +290,12 @@
     if (rel && rel.className !== cor) rel.className = cor;
     var painel = document.getElementById("painel"), classe = "painel" + (t.acabou || t.pausada ? " parado" : cor ? " alivio" : "");
     if (painel && painel.className !== classe) painel.className = classe;
+    // O exercício do minuto (AUL-28). Só muda a cor, então a tela não se mexe.
+    var b = c.blocos[c.estado.bloco], m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
+    for (var i = 0; i < itens.length; i++) {
+      var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.passo % m.total + 1 ? (base ? base + " " : "") + "vez" : base;
+      if (itens[i].className !== quer) itens[i].className = quer;
+    }
   }
   setInterval(anda, 200);
 
