@@ -87,12 +87,13 @@
   }
 
   // Propaganda: pelo relógio, para as TVs mostrarem o mesmo anúncio juntas (ADS-04).
-  var anuncio = -1;
-  function qualAnuncio(l) {
-    var total = 0, i;
-    for (i = 0; i < l.length; i++) total += l[i].segundos;
+  // Com `base`, o treino aparece por esse tempo antes de cada anúncio, e a vez dele é -1 (ADS-13).
+  var anuncio = -2;
+  function qualAnuncio(c) {
+    var l = c.anuncios, base = c.base || 0, total = 0, i;
+    for (i = 0; i < l.length; i++) total += base + l[i].segundos;
     var t = ((Date.now() + ajuste) / 1000) % total;
-    for (i = 0; i < l.length - 1; i++) { t -= l[i].segundos; if (t < 0) return i; }
+    for (i = 0; i < l.length; i++) { if (t < base) return -1; t -= base + l[i].segundos; if (t < 0) return i; }
     return l.length - 1;
   }
   function daImagem(id) { return "/sistema/tv/imagem/" + encodeURIComponent(id); }
@@ -102,8 +103,6 @@
     for (var i = 0; i < l.length; i++) if (l[i].imagem && !fotos[l[i].imagem]) { fotos[l[i].imagem] = new Image(); fotos[l[i].imagem].src = daImagem(l[i].imagem); }
   }
   function htmlAnuncio(c) {
-    adianta(c.anuncios);
-    anuncio = qualAnuncio(c.anuncios);
     var a = c.anuncios[anuncio];
     // Se a imagem não abrir, ficam o título e o texto.
     var foto = a.imagem ? '<img alt="" src="' + daImagem(a.imagem) + '" onerror="this.parentNode.className=\'ad\';this.parentNode.removeChild(this)">' : "";
@@ -111,12 +110,16 @@
   }
   setInterval(function () {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
-    if (c && c.anuncios && qualAnuncio(c.anuncios) !== anuncio) mostra();
+    if (c && c.anuncios && qualAnuncio(c) !== anuncio) mostra();
   }, 250);
 
   function htmlConteudo() {
     var c = dados.conteudo;
-    if (c && c.anuncios) return htmlAnuncio(c) + semSom();
+    if (c && c.anuncios) {
+      adianta(c.anuncios);
+      anuncio = qualAnuncio(c);
+      if (anuncio >= 0) return htmlAnuncio(c) + semSom();
+    }
     if (c && c.tipo === "aula") return htmlAula(c, tempos(c)) + semSom();
     if (c && c.tipo === "fechada") return '<div class="fechada"><h1>' + esc(dados.academia) + "</h1><p>" + esc(c.abre) + "</p></div>" + semSom();
     return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>") + semSom();

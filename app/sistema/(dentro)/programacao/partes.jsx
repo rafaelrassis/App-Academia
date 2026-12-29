@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { texto } from "../../../../lib/horario.js";
+import Escolha from "../escolha";
 import { mudar } from "./acoes";
 import e from "../../sistema.module.css";
 
@@ -18,14 +19,6 @@ function useMudar() {
   return { erro, setErro, indo, fazer };
 }
 
-const Conteudo = ({ treinos, ...p }) => (
-  <select className={e.fld} {...p}>
-    <option value="">Tela da academia</option>
-    <option value="propaganda">Propaganda</option>
-    {treinos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
-  </select>
-);
-
 export function Horario({ h, treinos, agora }) {
   const antes = { ini: texto(h.ini), fim: texto(h.fim), treino: h.conteudo };
   const [v, setV] = useState(antes);
@@ -40,7 +33,7 @@ export function Horario({ h, treinos, agora }) {
     <form className={e.horario} onSubmit={salvar}>
       <label className={e.campo}>Início<input type="time" className={e.fld} {...campo("ini")} /></label>
       <label className={e.campo}>Fim<input type="time" className={e.fld} {...campo("fim")} /></label>
-      <label className={e.campo}>{agora ? "Mostra agora" : "Mostra"}<Conteudo treinos={treinos} {...campo("treino")} /></label>
+      <Escolha rotulo={agora ? "Mostra agora" : "Mostra"} treinos={treinos} valor={v.treino} disabled={indo} mudar={(x) => { setErro(""); setV((a) => ({ ...a, treino: x })); }} />
       {mudou
         ? <div className={e.lin}><button className={e.pri} disabled={indo}>{indo ? "Salvando…" : "Salvar"}</button><button type="button" className={e.btn} disabled={indo} onClick={() => setV(antes)}>Cancelar</button></div>
         : <button type="button" className={e.perigo} disabled={indo} aria-label={`Remover das ${antes.ini} às ${antes.fim}`} onClick={() => fazer("remover", { id: h.id })}>Remover</button>}
@@ -83,7 +76,7 @@ export function Padrao({ tv, atual, treinos }) {
   const { erro, indo, fazer } = useMudar();
   return (
     <form className={e.pilha} style={{ gap: 12 }} onSubmit={(ev) => { ev.preventDefault(); fazer("padrao", { tv, treino: v }, (r) => { if (r.erro) setV(atual); }); }}>
-      <label className={e.campo}>Fora dos horários, a TV mostra<Conteudo treinos={treinos} value={v} disabled={indo} onChange={(ev) => setV(ev.target.value)} /></label>
+      <Escolha rotulo="Fora dos horários, a TV mostra" treinos={treinos} valor={v} disabled={indo} mudar={setV} />
       {v !== atual && <div className={e.lin}><button className={e.pri} disabled={indo}>{indo ? "Salvando…" : "Salvar"}</button><button type="button" className={e.btn} disabled={indo} onClick={() => setV(atual)}>Cancelar</button></div>}
       <p className={e.erro} role="alert">{erro}</p>
     </form>

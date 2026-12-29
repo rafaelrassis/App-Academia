@@ -20,6 +20,8 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-10** O anúncio pode ter uma imagem, escolhida no celular ou computador. Na TV ela ocupa a tela inteira, sem corte e no lugar do título e do texto, que seguem valendo na lista e se a imagem não abrir. **[novo]**
 - **ADS-11** A imagem é reduzida no aparelho antes de enviar, para até 1920 × 1080. Arquivo que não é imagem é recusado com o motivo. **[novo]**
 - **ADS-12** A TV guarda as imagens e segue mostrando sem internet. **[novo]**
+- **ADS-13** Ao escolher um treino em um horário, no conteúdo padrão, em uma troca ou em um envio, dá para marcar "Alternar com a propaganda". A TV mostra o treino por 40 segundos, um anúncio pelo tempo dele, o treino de novo, e segue com o próximo anúncio. **[novo]**
+- **ADS-14** Sem anúncio ativo, fica só o treino. Durante a aula não passa anúncio (ADS-06). **[novo]**
 
 ## Critérios de aceite
 
@@ -32,3 +34,4 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - 28/12/2026, Rafael: spec aprovada. Anúncio tem data de validade, para evitar promoção vencida na TV (ADS-09).
 - 28/12/2026, Rafael: imagem no anúncio fica para a segunda etapa.
 - 29/12/2026, Rafael: imagem no anúncio entra agora (ADS-10 a 12).
+- 29/12/2026, Rafael: treino e propaganda podem dividir o mesmo horário (ADS-13 e 14). Os 40 segundos são proposta, a conferir na academia.

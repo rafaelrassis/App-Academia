@@ -7,6 +7,7 @@ import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
 import { agendar, enviar } from "../../acoes";
 import Separe from "./separe";
+import { Alternar } from "../../../escolha";
 import Passos from "../../../passos";
 import Quadro from "../../../../quadro";
 import e from "../../../../sistema.module.css";
@@ -31,6 +32,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
   const [letra, setLetra] = useState(null); // 0 quando nem tudo cabe
   const [dividido, setDividido] = useState(divididoInicial);
+  const [ads, setAds] = useState(() => tvs.some((t) => t.mostra && t.comAds)); // ADS-13
   const [depois, setDepois] = useState(false); // ENV-08
   const [hora, setHora] = useState(() => {
     const ini = Math.min((Math.floor(hoje.min / 60) + 1) * 60, 23 * 60);
@@ -67,7 +69,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
     setEnviando(true);
     setErro("");
     let r;
-    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido };
+    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido, ads };
     try { r = await (depois ? agendar({ ...dados, ...hora }) : enviar(dados)); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
     setEnviando(false);
     if (r.erro) setErro(r.erro); else setFeito({ ...r, prazo: escolhidas.length ? ` ${prazo(escolhidas)}` : "" });
@@ -163,6 +165,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
               <label className={e.campo}>Fim<input type="time" className={e.fld} value={hora.fim} onChange={muda("fim")} /></label>
             </div>
           )}
+          {escolhidas.length > 0 && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
           {tvs.length > 0 && !(depois && pode) && (
             <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua na mesma programação."}</p>
           )}

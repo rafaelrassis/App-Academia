@@ -22,7 +22,7 @@ export default async function Programacao({ searchParams }) {
   if (!g) return <>{cab}<section className={`${e.cx} ${e.pilha}`}><p className={e.mut}>Para programar, conecte uma TV primeiro.</p><Link className={e.pri} style={{ justifySelf: "start" }} href="/sistema/tvs">Ir para TVs</Link></section></>;
 
   const treinos = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
-  const nome = (h) => (h.propaganda ? "Propaganda" : treinos.find((t) => t.id === h.treinoId)?.nome ?? "Tela da academia");
+  const nome = (h) => { const t = treinos.find((x) => x.id === h.treinoId)?.nome; return t ? `${t}${h.propaganda ? ", com propaganda" : ""}` : h.propaganda ? "Propaganda" : "Tela da academia"; };
   const padrao = conteudoDe({ propaganda: g.tv.padraoPropaganda, treinoId: g.tv.padraoTreinoId });
   const dia = /^[0-6]$/.test(q.dia) ? Number(q.dia) : g.hoje.dia;
   const eHoje = dia === g.hoje.dia;

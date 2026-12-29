@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { mudarTV, trocarTV } from "../../acoes";
 import { Campo } from "../../(fora)/formulario";
+import Escolha from "../escolha";
 import e from "../../sistema.module.css";
 
 export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto, campos = [], treinos, ok }) {
   const [r, enviar, enviando] = useActionState(acao === "trocar" ? trocarTV : mudarTV, null);
   const dlg = useRef(null);
+  const [treino, setTreino] = useState("");
   useEffect(() => { if (r?.ok) dlg.current.close(); }, [r]);
   const t = `t-${acao}-${id ?? ""}`;
   return (
@@ -21,13 +23,7 @@ export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto
           {id && <input type="hidden" name="id" value={id} />}
           {campos.map((c) => <Campo key={c.name} autoComplete="off" {...c} defaultValue={r?.[c.name] ?? c.defaultValue ?? ""} />)}
           {treinos && (
-            <label className={e.campo}>Mostrar
-              <select name="treino" className={e.fld} defaultValue="">
-                <option value="">Tela da academia</option>
-                <option value="propaganda">Propaganda</option>
-                {treinos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-              </select>
-            </label>
+            <><input type="hidden" name="treino" value={treino} /><Escolha rotulo="Mostrar" treinos={treinos} valor={treino} mudar={setTreino} /></>
           )}
           <p className={e.erro} role="alert">{r?.erro}</p>
           <div className={e.lin}>

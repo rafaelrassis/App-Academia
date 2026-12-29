@@ -14,6 +14,7 @@
 | A imagem fica no PostgreSQL, em tabela própria, com até 650 KB | Não exige outro serviço nem conta; 30 anúncios somam no máximo 20 MB |
 | Quem tem o endereço da imagem abre sem login | A TV não tem login, e o anúncio já é público no salão; o endereço não dá para adivinhar |
 | Trocar a imagem cria outro endereço | A TV e a Vercel guardam cada imagem para sempre, sem consultar o banco |
+| Treino e propaganda juntos usam as colunas que já existem: treino preenchido e `propaganda` ligada | Sem migração; tudo que lê o treino da TV continua valendo |
 
 ## Tarefas
 
@@ -22,6 +23,7 @@
 - [x] **3. Tela.** `/sistema/propaganda`. ADS-05.
 - [x] **4. Verificação.** Os 2 critérios, em `testes/casa.test.js` e no navegador.
 - [x] **5. Imagem.** `ImagemAnuncio`, `/sistema/tv/imagem/[id]`, redução no aparelho. ADS-10 a 12.
+- [x] **6. Alternar.** Escolha `ads:<treino>` em todas as telas de conteúdo. ADS-13 e 14.
 
 ## Fica para depois
 
