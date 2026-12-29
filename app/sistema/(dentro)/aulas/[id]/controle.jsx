@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { relogio, tempos } from "../../../../../lib/aula.js";
+import { comModo, MODOS, modoDe, relogio, tempos } from "../../../../../lib/aula.js";
 import { descansoDe, frase } from "../../../../../lib/treino.js";
 import { comandar } from "../acoes";
 import { useConsulta, useHora } from "../relogio";
@@ -49,7 +49,7 @@ export default function Controle({ inicial, agora: comeco }) {
   };
 
   // A opção marca na hora; se o comando falhar, a próxima consulta volta ao que vale.
-  const modo = (umPorVez) => { setAula((a) => ({ ...a, estado: { ...a.estado, umPorVez } })); mandar("modo", umPorVez); };
+  const modo = (m) => { setAula((a) => ({ ...a, estado: { ...a.estado, ...comModo(m) } })); mandar("modo", m); };
 
   const b = blocos[s.bloco];
   const ex = b.exercicios[s.exercicio];
@@ -97,8 +97,7 @@ export default function Controle({ inicial, agora: comeco }) {
       <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
         <fieldset className={e.quando}>
           <legend>A TV mostra</legend>
-          <label className={e.op}><input type="radio" name="modo" checked={!s.umPorVez} onChange={() => modo(false)} />Bloco inteiro</label>
-          <label className={e.op}><input type="radio" name="modo" checked={s.umPorVez} onChange={() => modo(true)} />Um exercício</label>
+          {MODOS.map(([v, nome]) => <label key={v} className={e.op}><input type="radio" name="modo" checked={modoDe(s) === v} onChange={() => modo(v)} />{nome}</label>)}
         </fieldset>
         <div>
           {b.exercicios.map((x, i) => {

@@ -214,6 +214,8 @@ model Aula {
   nome        String
   blocos      Json
   umPorVez    Boolean   @default(false)
+  /// Relógio grande na TV (AUL-27). Nunca junto com umPorVez.
+  grande      Boolean   @default(false)
   bloco       Int       @default(0)
   exercicio   Int       @default(0)
   comecaEm    DateTime

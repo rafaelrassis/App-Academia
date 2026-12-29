@@ -203,3 +203,16 @@ test("GER-07 ninguém vê nem controla aula de outra academia", async () => {
   assert.ok((await inicia({ tvs: [tv2.id] }, { ator: z })).erro);
   assert.ok((await mudarPadrao(banco, z, { tv: tv.id, treino: "" })).erro);
 });
+
+test("AUL-27: relógio grande, um exercício ou bloco inteiro, um de cada vez", async () => {
+  const { id } = await inicia({ contagem: 0 });
+  const vai = async (m) => { const { estado } = await cmd(id, "modo", m, 10); return estado && [estado.umPorVez, estado.grande]; };
+  assert.deepEqual(await vai("grande"), [false, true]);
+  assert.match((await cmd(id, "descansar", null, 11)).erro, /um exercício por vez/);
+  assert.deepEqual(await vai("exercicio"), [true, false]);
+  assert.deepEqual(await vai("grande"), [false, true]);
+  const { estado } = await cmd(id, "bloco", 1, 20);
+  assert.equal(estado.grande, true);
+  assert.deepEqual([await vai(true), await vai(false)], [[true, false], [false, false]], "celular com a tela antiga");
+  for (const ruim of ["outro", null, 1]) assert.ok((await cmd(id, "modo", ruim, 30)).erro);
+});

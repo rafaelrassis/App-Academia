@@ -71,8 +71,8 @@
     var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], quer = c + f.join() + cara().titulo;
     if (quer === pintada) return;
     pintada = quer;
-    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,button.pri{background:" + c + "}"
-      + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
+    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,button.pri{background:" + c + "}"
+      + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,.ct i,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
       + (cara().titulo === "centro" ? ".treino h1{text-align:center}" : "");
   }
   function poeHora() {
@@ -172,6 +172,7 @@
     if (adiantada !== c.envio) { adiantada = c.envio; for (i = 0; i < c.blocos.length; i++) adianta(c.blocos[i].exercicios, "foto"); }
     if (t.falta) return '<div class="aula conta"><p>Prepare-se</p><div class="num" id="falta"></div><h1>' + esc(b.nome) + "</h1></div>";
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
+    if (e.grande) return htmlGrande(c, t, rotulo);
     var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
       + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>" + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "")
       + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + "</small></div></div>";
@@ -189,6 +190,41 @@
       + (t.descanso ? '<div class="desc"><small>' + (t.pausada ? "Descanso pausado" : "Descanso") + '</small><div id="desc"></div></div>' : "")
       + '<div class="nome">' + icone(x.ic) + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div>" + recado() + "</div>";
   }
+  // Relógio grande (AUL-27): o tempo ocupa a largura toda e os exercícios ficam em cartões embaixo.
+  function htmlGrande(c, t, rotulo) {
+    var e = c.estado, b = c.blocos[e.bloco], l = [], n, i, k, h, col;
+    var formato = esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "");
+    h = '<div class="aula grande' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1></div>"
+      + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "") + '<div class="lado2"><small>Bloco ' + (e.bloco + 1) + " de " + c.blocos.length + '</small><span class="selo">' + formato + "</span></div></div>"
+      + '<div id="painel" class="painel' + (t.acabou || t.pausada ? " parado" : "") + '"><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + '</small><div id="rel"></div></div><div id="cabe" data-max="3.4" data-min="1.2">';
+    // "3 ROUNDS" e os exercícios dele ficam no mesmo cartão.
+    for (i = 0; i < b.exercicios.length; i++) {
+      var x = b.exercicios[i], linha = "<span>" + icone(x.ic) + esc(x.nome) + "</span><b>" + esc(x.prescricao) + "</b>";
+      if (ehParte(x)) l.push({ parte: true, h: "<strong>" + esc(x.nome) + "</strong>" });
+      else if (l.length && l[l.length - 1].parte) l[l.length - 1].h += "<div>" + linha + "</div>";
+      else l.push({ h: linha });
+    }
+    n = l.length;
+    col = n < 4 ? n : n === 4 ? 2 : 3;
+    for (i = 0; i < n; i += col) {
+      h += '<div class="ct">';
+      for (k = i; k < i + col; k++) h += l[k] ? "<i" + (l[k].parte ? ' class="parte"' : "") + ">" + l[k].h + "</i>" : "<em></em>";
+      h += "</div>";
+    }
+    return h + "</div>" + recado() + "</div>";
+  }
+  // O relógio só encolhe quando os exercícios não cabem com letra boa de ler.
+  function ajustaGrande(alvo) {
+    var rel = document.getElementById("rel"), relogios = [24, 20, 16, 12];
+    for (var i = 0; i < relogios.length; i++) {
+      rel.style.fontSize = relogios[i] + "vw";
+      var sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.012 - altoRecado();
+      for (var letra = 3.4; letra >= (i < 3 ? 2 : 1.2); letra -= 0.1) {
+        alvo.style.fontSize = letra + "vw";
+        if (alvo.offsetHeight <= sobra) return;
+      }
+    }
+  }
   window.tvSemFigura = function (img) {
     var f = img.parentNode, cabe = document.getElementById("cabe");
     f.parentNode.removeChild(f);
@@ -196,6 +232,7 @@
   };
   function ajustaAula(alvo) {
     escreve(dados.conteudo, tempos(dados.conteudo)); // antes de medir: relógio vazio é mais baixo
+    if (document.getElementById("painel")) return ajustaGrande(alvo);
     var pe = tela.querySelector(".pe"), sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.024 - (pe ? pe.offsetHeight : 0) - altoRecado();
     var figura = tela.querySelector(".figura"), desc = tela.querySelector(".desc"), abaixo = desc ? desc.offsetHeight + window.innerWidth * 0.012 : 0;
     if (figura) { figura.style.top = alvo.offsetTop + abaixo + "px"; figura.style.height = Math.max(0, sobra - abaixo) + "px"; }
@@ -237,6 +274,8 @@
     for (var k in n) { var alvo = document.getElementById(k); if (alvo && alvo.innerHTML !== n[k]) alvo.innerHTML = n[k]; }
     var rel = document.getElementById("rel"), cor = t.inter && t.inter.descanso ? "alivio" : "";
     if (rel && rel.className !== cor) rel.className = cor;
+    var painel = document.getElementById("painel"), classe = "painel" + (t.acabou || t.pausada ? " parado" : cor ? " alivio" : "");
+    if (painel && painel.className !== classe) painel.className = classe;
   }
   setInterval(anda, 200);
 
@@ -248,10 +287,11 @@
     for (var e = 0; e < l.length; e++) h += '<div class="ex">' + icone(l[e].ic) + esc(l[e].nome) + (l[e].prescricao ? " <b>" + esc(l[e].prescricao) + "</b>" : "") + "</div>";
     return h;
   }
+  function ehParte(x) { return !x.prescricao && /^(\d+ (rounds?|rodadas?|voltas?)|tabata \d+)$/i.test(x.nome); }
   function emDuas(l) {
     var meio = Math.ceil(l.length / 2), fim = l[meio - 1];
     // "3 ROUNDS" vai junto com os exercícios dele.
-    if (!fim.prescricao && /^(\d+ (rounds?|rodadas?|voltas?)|tabata \d+)$/i.test(fim.nome)) meio--;
+    if (ehParte(fim)) meio--;
     return '<div class="lado">' + htmlEx(l.slice(0, meio)) + '</div><div class="lado">' + htmlEx(l.slice(meio)) + "</div>";
   }
   function htmlFilas(bs, porFila, duplo) {

@@ -89,6 +89,22 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 #rel { font-size: 11.5vw; line-height: .85; padding-bottom: .8vw; }
 #rel.alivio, .alivio + small { color: #7fd1ff; }
 .parado #rel, .parado small { color: #ffc24b; }
+.lado2 { display: table-cell; width: 34vw; vertical-align: middle; text-align: right; }
+.grande .topo { margin-bottom: 1vw; }
+.grande .lado2 small { display: inline-block; margin-right: 1.2vw; }
+.selo { display: inline-block; padding: .3vw 1.2vw; background: #ff5c1a; color: #0c0d10; border-radius: .6vw; font: 700 2.4vw/1.3 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.painel { padding: 1.4vw 0 1vw; margin-bottom: .4vw; background: #ff5c1a; color: #0c0d10; border-radius: 1vw; text-align: center; }
+.aula .painel small { color: #0c0d10; font-size: 2.2vw; }
+.painel #rel { font-size: 24vw; line-height: .82; padding: 0; }
+.aula .painel.parado { background: #ffc24b; }
+.aula .painel.alivio { background: #7fd1ff; }
+.aula .painel #rel, .aula .painel.parado #rel, .aula .painel small { color: #0c0d10; }
+.ct { display: table; table-layout: fixed; width: 102vw; width: calc(100% + 1.6vw); margin: 0 -.8vw; border-spacing: .8vw 0; padding-top: .8vw; }
+.ct i, .ct em { display: table-cell; font-style: normal; }
+.ct i { padding: .45em .6em; background: #15171c; border-radius: .7vw; vertical-align: middle; line-height: 1.15; word-wrap: break-word; }
+.ct .parte { vertical-align: top; }
+.ct strong { display: block; margin-bottom: .15em; font: 700 1.1em/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: #a3a9b2; }
+.ct b { display: inline-block; margin-left: .4em; }
 .lin { display: table; width: 100%; table-layout: fixed; padding: .28em 0; border-top: 1px solid #2b2e35; line-height: 1.15; page-break-inside: avoid; break-inside: avoid; }
 .lin span, .lin b { display: table-cell; vertical-align: middle; word-wrap: break-word; }
 .lin b { width: 42%; padding-left: .6em; text-align: right; }

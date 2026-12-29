@@ -40,6 +40,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-13** Trocar o modo ou o exercício não para o cronômetro do bloco. Os dois cancelam o descanso.
 - **AUL-14** No último exercício do bloco, o botão de avançar vira "Próximo bloco".
 - **AUL-21** Treino [dividido em duas telas](04-envio-para-a-tv.md) não alterna durante a aula: a TV fica no bloco que está acontecendo. Quando a aula acaba, volta a alternar.
+- **AUL-27** "Relógio grande": o tempo ocupa a largura da TV, na cor da academia, com o formato, "Bloco 3 de 4" e os exercícios em cartões embaixo. Pausado e tempo encerrado mudam a cor, e o descanso do Tabata também. Com muitos exercícios, o relógio encolhe para eles caberem. A escolha vale até o fim da aula.
 
 ### Descanso
 
@@ -69,3 +70,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 28/12/2026, Rafael: EMOM e Tabata seguem com cronômetro simples por agora; intervalos com som (1 min no EMOM, 20/10 s no Tabata) ficam para a segunda etapa.
 - 28/12/2026, Rafael: só quem iniciou a aula ou a gestão pode encerrá-la (AUL-23).
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com os intervalos que estavam para a segunda etapa (AUL-24 a 26).
+- 29/12/2026, Rafael: "olhando os prototipos faça a proxima tela". A que faltava era "Bloco em execução" (AUL-27).
