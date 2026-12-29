@@ -28,20 +28,20 @@
   }
   function botao(acao, texto, classe) { return '<button type="button" data-a="' + acao + '" class="' + (classe || "") + '">' + texto + "</button>"; }
 
-  // Três toques (CON-08).
-  function tocar() {
+  // Três toques (CON-08). Com `nota`, um só, mais longo (AUL-26).
+  function tocar(nota) {
     var Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
       if (!audio) audio = new Audio();
       if (audio.resume) audio.resume();
-      for (var i = 0; i < 3; i++) {
-        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + 0.15 + i * 0.45;
-        o.frequency.value = i === 2 ? 1175 : 880;
+      for (var i = 0; i < (nota ? 1 : 3); i++) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + (nota ? 0.02 : 0.15) + i * 0.45;
+        o.frequency.value = nota || (i === 2 ? 1175 : 880);
         o.connect(g); g.connect(audio.destination);
         g.gain.setValueAtTime(0.5, t);
-        g.gain.linearRampToValueAtTime(0.0001, t + 0.3);
-        o.start(t); o.stop(t + 0.32);
+        g.gain.linearRampToValueAtTime(0.0001, t + (nota ? 0.6 : 0.3));
+        o.start(t); o.stop(t + (nota ? 0.62 : 0.32));
       }
     } catch (e) { audio = null; }
   }
@@ -82,6 +82,12 @@
   }
   setInterval(poeHora, 1000);
   function recado() { return cara().recado ? '<div class="recado">' + esc(cara().recado) + "</div>" : ""; }
+  // Logo da academia (APA-11 e 12). Se não abrir, volta o nome.
+  function casa() {
+    var c = cara();
+    return c.logo ? '<img class="logo' + (c.placa ? " placa" : "") + '" alt="" src="' + daImagem(c.logo) + '" onerror="tvSemLogo(this)">' : esc(dados.academia);
+  }
+  window.tvSemLogo = function (img) { img.parentNode.replaceChild(document.createTextNode(dados.academia), img); };
   function altoRecado() { var r = tela.querySelector(".recado"); return r ? r.offsetHeight : 0; }
   function icone(k) {
     var l = window.tvIcones || {};
@@ -128,7 +134,7 @@
     }
     if (c && c.tipo === "aula") return htmlAula(c, tempos(c)) + semSom();
     if (c && c.tipo === "fechada") return '<div class="fechada"><h1>' + esc(dados.academia) + "</h1><p>" + esc(c.abre) + "</p></div>" + semSom();
-    return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + esc(dados.academia) + "</h1>") + semSom();
+    return (c && c.tipo === "treino" ? htmlTreino(c) : '<h1 class="academia">' + casa() + "</h1>" + (cara().naHora ? recado() : "")) + semSom();
   }
   function semSom() { return som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"); }
 
@@ -139,12 +145,21 @@
     return {
       falta: Math.max(0, Math.ceil((e.comecaEm - agora) / 1000)), pausada: !!e.pausadaEm, acabou: resta === 0,
       tempo: resta === null ? Math.floor(corrido / 1000) : Math.ceil(resta / 1000),
-      descanso: e.descansoAte ? Math.max(0, Math.ceil((e.descansoAte - t) / 1000)) : 0
+      descanso: e.descansoAte ? Math.max(0, Math.ceil((e.descansoAte - t) / 1000)) : 0,
+      inter: resta === 0 ? null : intervalo(c.blocos[e.bloco].formato, minutos, corrido)
     };
+  }
+  // AUL-24 a 26
+  function intervalo(formato, minutos, corrido) {
+    var tabata = formato === "Tabata";
+    if (!tabata && formato !== "EMOM") return null;
+    var volta = tabata ? 30000 : 60000, n = Math.floor(corrido / volta), dentro = corrido - n * volta, pausa = tabata && dentro >= 20000;
+    var fim = tabata && !pausa ? 20000 : volta, de = minutos ? " de " + Math.round(minutos * 60000 / volta) : "";
+    return { passo: tabata ? n * 2 + (pausa ? 1 : 0) : n, resta: Math.ceil((fim - dentro) / 1000), descanso: pausa, texto: (pausa ? "Descanso, série " : tabata ? "Força, série " : "Minuto ") + (n + 1) + de };
   }
   function relogio(s) { return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
   function numeros(c, t) {
-    return { rel: t.acabou ? "0:00" : relogio(t.tempo), desc: relogio(t.descanso), falta: String(t.falta) };
+    return { rel: t.acabou ? "0:00" : relogio(t.inter ? t.inter.resta : t.tempo), rot: t.inter && !t.pausada ? t.inter.texto : "", desc: relogio(t.descanso), falta: String(t.falta) };
   }
   // Os números entram depois, em anda(): assim a tela só é refeita quando algo muda de verdade.
   function htmlAula(c, t) {
@@ -154,7 +169,7 @@
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
     var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
       + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>"
-      + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + rotulo + "</small></div></div>";
+      + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + "</small></div></div>";
     if (!e.umPorVez) {
       h += '<div id="cabe" data-max="5.5" data-min="1.2">';
       for (i = 0; i < b.exercicios.length; i++) h += '<div class="lin"><span>' + icone(b.exercicios[i].ic) + esc(b.exercicios[i].nome) + "</span><b>" + esc(b.exercicios[i].prescricao) + "</b></div>";
@@ -190,14 +205,24 @@
     }
   }
   var descansava = 0; // o fim do descanso só toca se esta TV viu ele correr (AUL-17)
+  var intervia = ""; // bloco e passo do EMOM ou Tabata que esta TV viu por último
   function anda() {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
-    if (!c || c.tipo !== "aula") { descansava = 0; return; }
+    if (!c || c.tipo !== "aula") { descansava = 0; intervia = ""; return; }
     var t = tempos(c), fim = c.estado.descansoAte;
     if (t.descanso) descansava = fim;
     else if (descansava) {
       if (descansava === fim && !previa && som !== "SEM_SOM") tocar();
       descansava = 0;
+    }
+    // Só toca a troca que esta TV viu acontecer, e o fim do bloco.
+    var agora = t.inter && !t.falta ? c.estado.bloco + ":" + t.inter.passo : t.inter ? "" : t.acabou && /^(EMOM|Tabata)$/.test(c.blocos[c.estado.bloco].formato) ? c.estado.bloco + ":fim" : "";
+    if (agora !== intervia) {
+      if (!previa && som !== "SEM_SOM" && intervia && intervia.split(":")[0] === agora.split(":")[0]) {
+        if (agora.split(":")[1] === "fim") tocar();
+        else if (Number(agora.split(":")[1]) === Number(intervia.split(":")[1]) + 1) tocar(t.inter.descanso ? 587 : 1175);
+      }
+      intervia = agora;
     }
     mostra();
     escreve(c, t);
@@ -205,6 +230,8 @@
   function escreve(c, t) {
     var n = numeros(c, t);
     for (var k in n) { var alvo = document.getElementById(k); if (alvo && alvo.innerHTML !== n[k]) alvo.innerHTML = n[k]; }
+    var rel = document.getElementById("rel"), cor = t.inter && t.inter.descanso ? "alivio" : "";
+    if (rel && rel.className !== cor) rel.className = cor;
   }
   setInterval(anda, 200);
 
@@ -227,7 +254,7 @@
     return h;
   }
   function htmlTreino(c) {
-    return '<div class="treino"><div class="casa">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + esc(dados.academia) + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
+    return '<div class="treino"><div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
   }
   // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
   function divide(bs) {

@@ -37,6 +37,8 @@ O protótipo ainda não tem estas telas.
 - **ACE-15** A pessoa confirma o e-mail por um link. Só então o pedido chega à gestão. **[novo]**
 - **ACE-16** A conta nasce aguardando aprovação. Até lá, a pessoa vê só "Seu pedido está com a gestão" e nenhum dado da academia.
 - **ACE-24** Em "Minha conta", a pessoa troca a própria senha informando a atual. Os outros aparelhos saem da conta, este continua. Senha atual errada conta no limite do ACE-05.
+- **ACE-25** A gestão convida por link: vale 7 dias e uma única vez. Quem abre cria a conta já aprovada, como professor, sem confirmar e-mail.
+- **ACE-26** A gestão gera um link de nova senha para outra conta ativa e entrega em mãos: vale 24 horas e uma única vez, e o link novo cancela o anterior. Não vale para a própria conta nem para a conta da equipe do sistema.
 - **ACE-23** Enquanto o envio de e-mail não estiver ligado, o cadastro pula a confirmação (ACE-15) e vai direto para a aprovação da gestão. A gestão deve conferir com a pessoa se o e-mail é dela.
 - **ACE-17** A gestão aprova ou recusa cada pedido, vendo nome, e-mail e data. A conta aprovada entra como professor; só a gestão pode torná-la gestão.
 - **ACE-18** Pedidos esperando aparecem em "Precisa de atenção" no [Início](07-inicio-e-menu.md) da gestão.
@@ -71,3 +73,4 @@ O protótipo ainda não tem estas telas.
 - 26/12/2026, Rafael: o professor se cadastra e a gestão aprova cada pedido (ACE-14 a ACE-17).
 - 28/12/2026, Rafael: pular o e-mail por enquanto (ACE-23). Ao ligar o Resend, a confirmação volta sozinha.
 - 29/12/2026, Rafael: "pode fazer tudo", com a troca de senha pela própria pessoa (ACE-24).
+- 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com convite e nova senha por link (ACE-25 e 26).

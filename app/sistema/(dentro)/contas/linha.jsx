@@ -3,6 +3,7 @@
 import { useActionState, useRef } from "react";
 import { mudarConta } from "../../acoes";
 import { PAPEL } from "../../papeis";
+import MostrarLink from "./link";
 import e from "../../sistema.module.css";
 
 export default function Linha({ c }) {
@@ -24,12 +25,14 @@ export default function Linha({ c }) {
         {pedido && botao("aprovar", "Aprovar", e.pri)}
         {c.situacao === "AGUARDANDO" && botao("recusar", "Recusar")}
         {c.situacao === "ATIVA" && botao(...outro)}
+        {c.situacao === "ATIVA" && !c.eu && !c.equipe && botao("link", "Link de nova senha")}
         {c.situacao === "ATIVA" && (
           <button type="button" className={e.perigo} aria-label={`Desativar: ${c.nome}`} onClick={() => dlg.current.showModal()}>Desativar</button>
         )}
         {c.situacao === "DESATIVADA" && botao("reativar", "Reativar")}
       </form>
       <p className={e.erro} role="alert">{r?.erro}</p>
+      <MostrarLink link={r?.link} titulo={`Nova senha de ${c.nome}`} mensagem="Crie sua nova senha:" texto="Mande só para essa pessoa: quem abrir troca a senha da conta. Vale 24 horas e uma única vez." />
       {c.situacao === "ATIVA" && (
         <dialog ref={dlg} className={e.dlg} aria-labelledby={`d-${c.id}`}>
           <form action={enviar} onSubmit={() => dlg.current.close()}>

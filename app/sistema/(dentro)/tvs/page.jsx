@@ -7,7 +7,9 @@ import { LIMITE_TVS, listarTVs } from "../../../../lib/servidor/tvs.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { voltarTV } from "../../acoes";
 import Atualiza from "../../atualiza";
+import { recadoAgora } from "../../../../lib/servidor/recado.js";
 import Dialogo from "./dialogo";
+import Recado from "./recado";
 import e from "../../sistema.module.css";
 
 const SOM = { FUNCIONANDO: ["ok", "Som funcionando"], SEM_SOM: ["atento", "Sem som"], NAO_ATIVADO: ["atento", "Som não ativado"] };
@@ -20,8 +22,8 @@ export default async function TVs() {
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");
   const gestao = conta.papel === "GESTAO";
-  const { cor, recado, relogio, nome: casa } = conta.academia;
-  const cara = encodeURIComponent(JSON.stringify([casa, cor, recado, relogio])); // a prévia refaz quando a Aparência muda
+  const { cor, recado, relogio, nome: casa, logoId, logoPlaca, recadoHora } = conta.academia;
+  const cara = encodeURIComponent(JSON.stringify([casa, cor, recado, relogio, logoId, logoPlaca, recadoHora])); // a prévia refaz quando a Aparência muda
   const on = tvs.filter((t) => t.conectada).length;
   const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
   return (
@@ -39,6 +41,7 @@ export default async function TVs() {
       </div>
       {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
       {gestao && tvs.length >= LIMITE_TVS && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa as {LIMITE_TVS} TVs do limite. Para trocar uma, desconecte antes.</p>}
+      {tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
       <div className={e.tvs}>
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>

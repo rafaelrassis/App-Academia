@@ -18,6 +18,8 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 - **APA-08** O fundo das TVs é um de cinco, todos escuros: Preto, Grafite, Azul-noite, Verde-escuro ou Vinho.
 - **APA-09** Os blocos do treino ficam no automático, lado a lado ou um embaixo do outro. Se a escolha deixar a letra pequena, a TV usa o automático naquele treino.
 - **APA-10** O nome do treino fica à esquerda ou no centro.
+- **APA-11** A gestão põe o logo da academia. Ele fica no lugar do nome na Tela da academia e no treino. Se não abrir, a TV mostra o nome.
+- **APA-12** Logo escuro pode ganhar um fundo branco, para aparecer na TV.
 
 ## Critérios de aceite
 
@@ -28,3 +30,4 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 
 - 28/12/2026, Rafael: spec aprovada. Logo da academia entra na TV, mas na segunda etapa.
 - 29/12/2026, Rafael: "pode fazer tudo", com o Layout das telas (APA-08 a 10). Fica de fora, por proposta do Claude, arrastar cada peça livremente e imagem de fundo: atrapalham a leitura de longe.
+- 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com o logo (APA-11 e 12).

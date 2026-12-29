@@ -28,6 +28,12 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .treino { position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 2.4vw 2.4vw 0; overflow: hidden; text-align: left; }
 .treino .casa { font: 700 2.2vw/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: #a3a9b2; }
 .treino .casa span { float: right; margin-left: 1em; }
+.treino .casa.com { height: 3.6vw; margin-top: -.6vw; }
+.logo { width: auto; vertical-align: top; }
+.casa .logo { height: 3.6vw; max-width: 40vw; object-fit: contain; object-position: left top; }
+.academia .logo { max-width: 70vw; height: 26vw; object-fit: contain; }
+.logo.placa { background: #fff; border-radius: .6vw; padding: .3vw .8vw; }
+.academia .logo.placa { padding: 2vw 3vw; border-radius: 1.5vw; }
 .treino h1 { margin: .6vw 0 1.2vw; font-size: 4.6vw; line-height: 1; color: #ff5c1a; }
 .fila { display: table; table-layout: fixed; width: 100%; border-spacing: 1vw; margin: 0 -1vw; width: calc(100% + 2vw); }
 .fila + .fila { margin-top: -1vw; }
@@ -70,6 +76,7 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .aula .rel { display: table-cell; width: 30vw; vertical-align: top; text-align: right; }
 #rel, #desc, .num { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; line-height: .95; }
 #rel { font-size: 11.5vw; line-height: .85; padding-bottom: .8vw; }
+#rel.alivio, .alivio + small { color: #7fd1ff; }
 .parado #rel, .parado small { color: #ffc24b; }
 .lin { display: table; width: 100%; table-layout: fixed; padding: .28em 0; border-top: 1px solid #2b2e35; line-height: 1.15; page-break-inside: avoid; break-inside: avoid; }
 .lin span, .lin b { display: table-cell; vertical-align: middle; word-wrap: break-word; }

@@ -26,6 +26,8 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 12 | [Aparência](12-aparencia.md) | APA | Aprovada |
 | 13 | [Imagem do exercício](13-imagem-do-exercicio.md) | IMG | Aprovada |
 | 14 | [Calendário](14-calendario.md) | CAL | Aprovada |
+| 15 | [Relatório de uso](15-relatorio.md) | REL | Aprovada |
+| 16 | [Recado na hora](16-recado-na-hora.md) | REC | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 

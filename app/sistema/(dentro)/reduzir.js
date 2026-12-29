@@ -5,8 +5,8 @@ const abrir = (arquivo) => new Promise((ok, falha) => {
   i.src = URL.createObjectURL(arquivo);
 });
 
-// ADS-11 e IMG-04: JPEG até largura × altura, em base64. Abaixa a qualidade até caber em `bytes`.
-export async function reduzir(arquivo, { largura, altura, bytes }) {
+// ADS-11, IMG-04 e APA-11: até largura × altura, em base64, diminuindo até caber em `bytes`. JPEG, ou PNG para manter a transparência.
+export async function reduzir(arquivo, { largura, altura, bytes, png = false }) {
   let i;
   try { i = await abrir(arquivo); } catch { return { erro: "Este arquivo não abriu como imagem. Use uma foto JPG ou PNG." }; }
   try {
@@ -16,10 +16,9 @@ export async function reduzir(arquivo, { largura, altura, bytes }) {
       c.width = Math.max(1, Math.round(i.naturalWidth * escala));
       c.height = Math.max(1, Math.round(i.naturalHeight * escala));
       const p = c.getContext("2d");
-      p.fillStyle = "#fff"; // PNG transparente
-      p.fillRect(0, 0, c.width, c.height);
+      if (!png) { p.fillStyle = "#fff"; p.fillRect(0, 0, c.width, c.height); } // PNG transparente vira fundo branco
       p.drawImage(i, 0, 0, c.width, c.height);
-      const url = c.toDataURL("image/jpeg", qualidade);
+      const url = c.toDataURL(png ? "image/png" : "image/jpeg", qualidade);
       const dados = url.slice(url.indexOf(",") + 1);
       if (dados.length * 0.75 <= bytes) return { url, dados };
     }

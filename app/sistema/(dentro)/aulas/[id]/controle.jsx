@@ -53,7 +53,7 @@ export default function Controle({ inicial, agora: comeco }) {
 
   const b = blocos[s.bloco];
   const ex = b.exercicios[s.exercicio];
-  const t = tempos(s, b.minutos, agora);
+  const t = tempos(s, b.minutos, agora, b.formato);
   const ultimoEx = !s.umPorVez || s.exercicio === b.exercicios.length - 1; // AUL-14
   const voltaEx = s.umPorVez && s.exercicio > 0;
   const fora = aula.tvs.filter((v) => !v.conectada);
@@ -74,8 +74,8 @@ export default function Controle({ inicial, agora: comeco }) {
       <section className={e.placar}>
         <p className={e.mut}>{t.falta ? "Começa em" : `Bloco ${s.bloco + 1} de ${blocos.length}`}</p>
         <h2>{b.nome}</h2>
-        <strong data-tempo>{t.falta ? t.falta : relogio(t.tempo)}</strong>
-        <p className={t.pausada || t.acabou ? e.alerta : e.mut}>{t.falta ? "Prepare a turma" : t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo livre"}</p>
+        <strong data-tempo>{t.falta ? t.falta : relogio(t.inter ? t.inter.resta : t.tempo)}</strong>
+        <p className={t.pausada || t.acabou ? e.alerta : e.mut}>{t.falta ? "Prepare a turma" : t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : t.inter ? t.inter.texto : b.minutos ? "Tempo restante" : "Tempo livre"}</p>
         {s.umPorVez && <p style={{ marginTop: 10 }}><b>{ex.nome}</b><br /><span className={e.mut}>{s.exercicio + 1} de {b.exercicios.length}{ex.prescricao ? `, ${ex.prescricao}` : ""}</span></p>}
         {t.descanso > 0 && <div className={e.descanso}>Descanso<b data-descanso>{relogio(t.descanso)}</b></div>}
       </section>

@@ -19,6 +19,7 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-02** "Novo treino" começa em branco, copiando um treino ou [importando um PDF](10-importar-pdf.md).
 - **TRE-03** Em branco e em cópia, o nome é obrigatório. Modalidade vazia vira "Geral".
 - **TRE-22** Ao digitar a modalidade, o app sugere as já usadas na academia e aceita uma nova. Maiúsculas, acentos e espaços não criam modalidade repetida.
+- **TRE-24** Ao digitar o exercício, o app sugere os nomes que a academia já usa e uma lista pronta de exercícios comuns. **[novo]**
 - **TRE-23** A lista de treinos pode ser filtrada por modalidade e buscada por nome. **[novo]**
 - **TRE-04** Em branco, o treino começa com o bloco Aquecimento, Tempo livre, 10 min.
 - **TRE-05** A cópia é independente do original e nasce como Rascunho.
@@ -72,3 +73,4 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - 26/12/2026, Rafael: edição ao mesmo tempo avisa e pede para recarregar (TRE-18).
 - 26/12/2026, Rafael: treino que não usa mais é arquivado, nunca apagado (TRE-06).
 - 26/12/2026, Rafael: modalidade digitada, com sugestões (TRE-22).
+- 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com sugestões de exercício (TRE-24).

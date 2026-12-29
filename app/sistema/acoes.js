@@ -62,6 +62,12 @@ export async function trocarSenha(_, form) {
   return acesso.trocarSenha(obterBanco(), { codigo: form.get("codigo"), senha: form.get("senha") });
 }
 
+export async function aceitarConvite(_, form) {
+  const dados = { codigo: form.get("codigo"), nome: form.get("nome"), email: form.get("email"), senha: form.get("senha") };
+  const r = await contas.aceitarConvite(obterBanco(), dados);
+  return r.ok ? r : { ...r, nome: String(dados.nome ?? ""), email: String(dados.email ?? "") };
+}
+
 export async function mudarMinhaSenha(_, form) {
   const ator = await exigirConta();
   if (form.get("nova") !== form.get("repete")) return { erro: "As duas senhas novas estão diferentes." };
@@ -79,6 +85,8 @@ export async function mudarConta(_, form) {
     gestao: () => contas.mudarPapel(banco, ator, { id, papel: "GESTAO" }),
     desativar: () => contas.desativar(banco, ator, { id }),
     reativar: () => contas.reativar(banco, ator, { id }),
+    link: () => contas.linkDeSenha(banco, ator, { id }),
+    convidar: () => contas.convidar(banco, ator),
   };
   const nome = form.get("acao");
   const r = Object.hasOwn(acoes, nome) ? await acoes[nome]() : { erro: "Ação desconhecida." };

@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ARRANJOS, CORES, FUNDOS, fundoDe, hexDa, LIMITE_CASA, TITULOS } from "../../../../lib/aparencia.js";
 import { textoStatus, useAutoSalvar } from "../autosalvar";
+import Logo from "./logo";
 import { salvar } from "./acoes";
 import e from "../../sistema.module.css";
 
-export default function Painel({ inicial }) {
+export default function Painel({ inicial, logoInicial }) {
+  const [logo, setLogo] = useState(logoInicial);
   const { valor: v, mudar, status } = useAutoSalvar(inicial, salvar);
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
   const quadro = useRef(null);
-  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio, fundo: fundoDe(v.fundo), arranjo: v.arranjo, titulo: v.titulo } }, location.origin);
+  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio, fundo: fundoDe(v.fundo), arranjo: v.arranjo, titulo: v.titulo, logo, placa: v.logoPlaca } }, location.origin);
   useEffect(() => setPronto(true), []);
   useEffect(mandar);
   return (
@@ -22,6 +24,7 @@ export default function Painel({ inicial }) {
       </div>
       <section className={`${e.cx} ${e.pilha}`}>
         <label className={e.campo}>Nome da academia<input className={e.fld} maxLength={LIMITE_CASA.nome} autoComplete="off" value={v.nome} onChange={(ev) => mudar({ nome: ev.target.value }, 1000)} /></label>
+        <Logo logo={logo} mudou={setLogo} placa={v.logoPlaca} mudarPlaca={(logoPlaca) => mudar({ logoPlaca })} />
         <label className={e.campo}>Recado no rodapé (opcional)<input className={e.fld} maxLength={LIMITE_CASA.recado} autoComplete="off" placeholder="Guarde as anilhas depois da série" value={v.recado} onChange={(ev) => mudar({ recado: ev.target.value }, 1000)} /></label>
         <fieldset className={e.cores}>
           <legend>Cor de destaque</legend>

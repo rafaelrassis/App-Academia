@@ -32,6 +32,13 @@ model Academia {
   fundo         String       @default("preto")
   arranjo       String       @default("auto")
   titulo        String       @default("esquerda")
+  /// Logo nas TVs (APA-11): id em Logo. `logoPlaca` põe um fundo branco atrás dele.
+  logoId        String?
+  logoPlaca     Boolean      @default(false)
+  /// Recado na hora (spec 16): vale até recadoAte, no lugar do fixo.
+  recadoHora    String       @default("")
+  recadoAte     DateTime?
+  recadoPor     String       @default("")
   /// Segundos de treino entre um anúncio e outro (ADS-13).
   treinoNaTela  Int          @default(40)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
@@ -48,6 +55,8 @@ model Academia {
   importacoes   Importacao[]
   documentos    DocumentoNovo[]
   feriados      Feriado[]
+  logos         Logo[]
+  convites      Convite[]
 }
 
 model Conta {
@@ -96,6 +105,17 @@ model Cadastro {
   expiraEm   DateTime
 
   @@index([email, criadoEm])
+}
+
+/// Convite por link (ACE-25). Quem apaga é quem usa.
+model Convite {
+  hash       String   @id
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  criadoEm   DateTime @default(now())
+  expiraEm   DateTime
+
+  @@index([academiaId])
 }
 
 model NovaSenha {
@@ -183,6 +203,7 @@ model Aula {
   tvs         TV[]
 
   @@index([academiaId, encerradaEm])
+  @@index([academiaId, comecaEm])
   @@index([treinoId])
 }
 
@@ -253,6 +274,15 @@ model Treino {
 }
 
 /// "Neste dia, este treino" (PDF-17). Não depende de TV.
+model Logo {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  tipo       String
+  dados      Bytes
+
+  @@index([academiaId])
+}
 /// Dia sem treino (CAL-09). `mudancas`: [{ treino, de, para }], para poder trazer de volta (CAL-11).
 model Feriado {
   academiaId String

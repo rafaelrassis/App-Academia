@@ -19,7 +19,7 @@ import e from "../../../sistema.module.css";
 const trocar = (l, n, d) => { const c = [...l]; c.splice(n + d, 0, ...c.splice(n, 1)); return c; };
 const mudarEm = (l, id, dados) => l.map((x) => (x.id === id ? { ...x, ...dados } : x));
 
-export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, pdf, validar, fotosIniciais }) {
+export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, exercicios, pdf, validar, fotosIniciais }) {
   const [fotos, setFotos] = useState(fotosIniciais); // chave do nome → id da imagem (spec 13)
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
@@ -178,6 +178,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
             onBlur={() => { if (mod !== null && mod !== doc.modalidade) { const modalidade = mod.trim() || "Geral"; mudar((d) => ({ ...d, modalidade })); } setMod(null); }}
           />
         </label>
+        <datalist id="exs">{exercicios.map((x) => <option key={x} value={x} />)}</datalist>
         <datalist id="mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>
       </section>
 
@@ -222,7 +223,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
                     <button type="button" id={`eq-${x.id}`} className={e.ico} aria-label={`Imagem e ícone do exercício ${k + 1}: ${nomeEquip(equipamento(x))}${fotoDe(x) ? ", com imagem" : ""}`} onClick={() => setIcone({ b: b.id, x: x.id })}>{fotoDe(x) ? <img className={e.mini2} src={`/sistema/tv/imagem/${fotoDe(x)}`} alt="" loading="lazy" /> : <IconeEquip k={equipamento(x)} />}</button>
-                    <input id={`nome-${x.id}`} className={e.fld} aria-label="Exercício" placeholder="Exercício" maxLength={LIMITE.exercicio} autoComplete="off" value={x.nome} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { nome: ev.target.value }))} />
+                    <input id={`nome-${x.id}`} className={e.fld} list="exs" aria-label="Exercício" placeholder="Exercício" maxLength={LIMITE.exercicio} autoComplete="off" value={x.nome} onChange={(ev) => mudarExs(b.id, (l) => mudarEm(l, x.id, { nome: ev.target.value }))} />
                     <input id={`presc-${x.id}`} className={e.fld} aria-label="Séries, repetições e carga" placeholder="4 × 10 · 90s" maxLength={LIMITE.prescricao} autoComplete="off" value={x.prescricao} onChange={(ev) => mudarExs(b.id, (l) => l.map((y) => (y.id === x.id ? { ...semMarca(y), prescricao: ev.target.value } : y)))} />
                     <div className={e.setas}>
                       {setas(x.id, k, b.exercicios.length, x.nome || `exercício ${k + 1}`, (fn) => mudarExs(b.id, fn))}

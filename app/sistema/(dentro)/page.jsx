@@ -9,6 +9,7 @@ import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
+import { recadoAgora } from "../../../lib/servidor/recado.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
@@ -16,6 +17,7 @@ import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
 import Quadro from "../quadro";
+import Recado from "./tvs/recado";
 import e from "../sistema.module.css";
 
 const FUSO = { timeZone: "America/Sao_Paulo" };
@@ -84,6 +86,7 @@ export default async function Inicio({ searchParams }) {
           </div>
           {previa && <Quadro src={previa} titulo={seu ? `Prévia de ${seu.nome}` : naAula || !prox ? `Agora na TV ${(naAula || tvs[0]).nome}` : `Prévia de ${prox.nome}`} />}
         </section>
+        {tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
         {hoje.length + outras.length > 0 && (
           <section className={e.cx}>
             <h2>Hoje nas TVs</h2>
@@ -160,6 +163,7 @@ export default async function Inicio({ searchParams }) {
               <Link className={e.btn} href="/sistema/aparencia">Aparência</Link>
               <Link className={e.btn} href="/sistema/equipamentos">Equipamentos</Link>
               <Link className={e.btn} href="/sistema/funcionamento">Horário de funcionamento</Link>
+              <Link className={e.btn} href="/sistema/relatorio">Relatório de uso</Link>
               <Link className={e.btn} href="/sistema/contas">Contas</Link>
               <Link className={e.btn} href="/sistema/tvs">TVs</Link>
             </div>

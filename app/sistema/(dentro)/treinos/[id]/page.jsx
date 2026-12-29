@@ -6,7 +6,8 @@ import { ondeEsta } from "../../../../../lib/servidor/envios.js";
 import { limparBlocos } from "../../../../../lib/treino.js";
 import { quandoMudou } from "../quando";
 import { conferir, recuperar } from "../acoes";
-import { lerFotos } from "../../../../../lib/servidor/fotos.js";
+import { sugestoes } from "../../../../../lib/exercicios.js";
+import { listarExercicios, lerFotos } from "../../../../../lib/servidor/fotos.js";
 import Editor from "./editor";
 import e from "../../../sistema.module.css";
 
@@ -43,6 +44,7 @@ export default async function EditarTreino({ params, searchParams }) {
       mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}
       enviado={t.envioAtual && { nome: t.envioAtual.nome, modalidade: t.envioAtual.modalidade, blocos: limparBlocos(t.envioAtual.blocos) }}
       tvs={((await ondeEsta(banco, conta)).get(t.id) ?? []).filter((v) => !v.aula).map((v) => v.nome)}
+      exercicios={sugestoes((await listarExercicios(banco, conta)).sort((a, b) => b.treinos - a.treinos).map((x) => x.nome))}
       modalidades={await listarModalidades(banco, conta)}
     />
   );

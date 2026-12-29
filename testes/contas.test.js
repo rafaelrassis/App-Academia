@@ -1,8 +1,8 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, limpar, caixa, SENHA } from "./apoio.js";
-import { entrar, lerSessao } from "../lib/servidor/acesso.js";
-import { instalar, listarContas, contarPedidos, responderPedido, mudarPapel, desativar, reativar } from "../lib/servidor/contas.js";
+import { entrar, lerSessao, trocarSenha } from "../lib/servidor/acesso.js";
+import { aceitarConvite, convidar, instalar, lerConvite, linkDeSenha, listarContas, contarPedidos, responderPedido, mudarPapel, desativar, reativar } from "../lib/servidor/contas.js";
 import { gerarHash } from "../lib/servidor/senha.js";
 
 let gestao, correio, hash;
@@ -112,4 +112,36 @@ test("ACE-21 a instalação cria a primeira gestão uma vez só", async () => {
   await assert.rejects(instalar(banco, { ...dados, senha: "curta" }), /8 caracteres/);
   assert.equal(await banco.academia.count(), 0);
   assert.equal((await instalar(banco, dados)).papel, "GESTAO");
+});
+
+const doLink = (r) => new URL(r.link).searchParams.get("codigo");
+test("ACE-25 convite: uma pessoa, uma vez, já aprovada como professor", async () => {
+  const lucas = await conta("lucas");
+  assert.ok((await convidar(banco, lucas)).erro);
+  const codigo = doLink(await convidar(banco, gestao));
+  assert.deepEqual(await lerConvite(banco, codigo), { academia: "Academia Um" });
+  const dados = { codigo, nome: "Marina Alves", email: "marina@um.com", senha: SENHA };
+  assert.ok((await aceitarConvite(banco, { ...dados, senha: "123" })).erro);
+  assert.match((await aceitarConvite(banco, { ...dados, email: "lucas@um.com" })).erro, /não pode ser usado/);
+  const l = await Promise.all([1, 2].map((n) => aceitarConvite(banco, { ...dados, email: `m${n}@um.com` })));
+  assert.equal(l.filter((r) => r.ok).length, 1, "dois ao mesmo tempo: só um");
+  const nova = await banco.conta.findFirst({ where: { nome: "Marina Alves" } });
+  assert.deepEqual([nova.papel, nova.situacao, nova.academiaId], ["PROFESSOR", "ATIVA", gestao.academiaId]);
+  assert.ok((await entrar(banco, { email: nova.email, senha: SENHA })).codigo);
+  assert.equal(await lerConvite(banco, codigo), null);
+  const velho = doLink(await convidar(banco, gestao));
+  const agora = new Date(Date.now() + 8 * 24 * 3600_000);
+  assert.ok((await aceitarConvite(banco, { ...dados, codigo: velho }, { agora })).erro);
+});
+
+test("ACE-26 link de nova senha: só gestão, o último vale, equipe e outra academia ficam de fora", async () => {
+  const lucas = await conta("lucas"), equipe = await conta("eq", { equipe: true });
+  const outra = await banco.academia.create({ data: { nome: "Outra" } });
+  const fora = await conta("fora", { academiaId: outra.id });
+  assert.ok((await linkDeSenha(banco, lucas, { id: gestao.id })).erro);
+  for (const id of [gestao.id, equipe.id, fora.id, (await conta("d", { situacao: "DESATIVADA" })).id]) assert.ok((await linkDeSenha(banco, gestao, { id })).erro);
+  const primeiro = doLink(await linkDeSenha(banco, gestao, { id: lucas.id })), segundo = doLink(await linkDeSenha(banco, gestao, { id: lucas.id }));
+  assert.ok((await trocarSenha(banco, { codigo: primeiro, senha: "outra-senha-9" })).erro);
+  assert.ok((await trocarSenha(banco, { codigo: segundo, senha: "outra-senha-9" })).ok);
+  assert.ok((await entrar(banco, { email: "lucas@um.com", senha: "outra-senha-9" })).codigo);
 });

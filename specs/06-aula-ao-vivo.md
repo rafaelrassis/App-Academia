@@ -29,6 +29,9 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-08** Pausar congela o tempo do bloco e do descanso; Retomar continua de onde parou.
 - **AUL-09** Trocar de bloco zera o tempo, tira a pausa, cancela o descanso e volta ao primeiro exercício.
 - **AUL-10** Celular e TVs mostram o mesmo tempo, com diferença máxima de 1 segundo. **[novo]**
+- **AUL-24** No EMOM, o relógio grande conta cada minuto e mostra "Minuto 3 de 12".
+- **AUL-25** No Tabata, conta 20 segundos de força e 10 de descanso e mostra "Força, série 3 de 8". O descanso aparece em outra cor.
+- **AUL-26** Só a TV toca: um toque agudo em cada minuto ou força, um grave no descanso do Tabata e três no fim do bloco. O exercício não troca sozinho.
 
 ### O que a TV mostra
 
@@ -65,3 +68,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 28/12/2026, Rafael: aula esquecida avisa o professor após 30 minutos sem toque e encerra sozinha em 3 horas (AUL-22).
 - 28/12/2026, Rafael: EMOM e Tabata seguem com cronômetro simples por agora; intervalos com som (1 min no EMOM, 20/10 s no Tabata) ficam para a segunda etapa.
 - 28/12/2026, Rafael: só quem iniciou a aula ou a gestão pode encerrá-la (AUL-23).
+- 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com os intervalos que estavam para a segunda etapa (AUL-24 a 26).
