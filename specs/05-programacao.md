@@ -1,6 +1,6 @@
 # 5. Programação
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -34,6 +34,7 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - **PRO-10** A gestão define o conteúdo padrão de cada TV.
 - **PRO-11** A programação segue o fuso da academia, não o do relógio da TV. **[novo]**
 - **PRO-12** Mudança na grade vale na hora e não interrompe aula nem envio manual em andamento.
+- **PRO-13** Feriado ou data especial usa a troca "só esta data" do [envio](04-envio-para-a-tv.md), sem grade própria. **[novo]**
 
 ## Critérios de aceite
 
@@ -41,7 +42,7 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 2. Dado um horário das 09:00 às 12:00, quando a gestão cria outro das 11:00 às 13:00 na mesma TV, então é recusado.
 3. Dada uma aula que passa do fim do horário, quando o horário acaba, então a TV continua na aula.
 
-## Em aberto
+## Decisões
 
-- Feriado ou evento em uma data específica? Recomendo entrar junto com "só esta data" do [envio](04-envio-para-a-tv.md).
-- Alguma academia funciona depois da meia-noite? Se não, mantemos o limite.
+- 28/12/2026, Rafael: spec aprovada. Feriado ou data especial usa a trava "só esta data" do envio, sem grade própria (PRO-13).
+- 28/12/2026, Rafael: a academia não funciona depois da meia-noite; mantém o limite (PRO-06).

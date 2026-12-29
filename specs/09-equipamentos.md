@@ -1,6 +1,6 @@
 # 9. Equipamentos
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -37,6 +37,6 @@ Reconhecer o exercício de longe e separar o material antes da aula.
 3. Dado cadastro de 8 kettlebells e necessidade de 12, então avisa que faltam 4 e deixa enviar.
 4. Dado o cadastro vazio, então nenhum aviso de falta aparece.
 
-## Em aberto
+## Decisões
 
-- Contar carga (2 kettlebells de 16 kg)? Recomendo não no começo: a prescrição é texto livre e a conta erraria.
+- 28/12/2026, Rafael: spec aprovada. Não conta carga (2 kettlebells de 16 kg) por enquanto: a prescrição é texto livre e a conta erraria.

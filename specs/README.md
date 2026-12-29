@@ -16,14 +16,14 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 2 | [Conexão da TV](02-conexao-da-tv.md) | CON | Em construção |
 | 3 | [Treinos](03-treinos.md) | TRE | Em construção |
 | 4 | [Envio para a TV](04-envio-para-a-tv.md) | ENV | Em construção |
-| 5 | [Programação](05-programacao.md) | PRO | Rascunho |
-| 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Rascunho |
-| 7 | [Início e menu](07-inicio-e-menu.md) | INI | Rascunho |
-| 8 | [Blocos salvos e travas](08-blocos-salvos-e-travas.md) | BLO | Rascunho |
-| 9 | [Equipamentos](09-equipamentos.md) | EQP | Rascunho |
-| 10 | [Importar PDF](10-importar-pdf.md) | PDF | Rascunho |
-| 11 | [Propaganda](11-propaganda.md) | ADS | Rascunho |
-| 12 | [Aparência](12-aparencia.md) | APA | Rascunho |
+| 5 | [Programação](05-programacao.md) | PRO | Aprovada |
+| 6 | [Aula ao vivo](06-aula-ao-vivo.md) | AUL | Aprovada |
+| 7 | [Início e menu](07-inicio-e-menu.md) | INI | Aprovada |
+| 8 | [Blocos salvos e travas](08-blocos-salvos-e-travas.md) | BLO | Aprovada |
+| 9 | [Equipamentos](09-equipamentos.md) | EQP | Aprovada |
+| 10 | [Importar PDF](10-importar-pdf.md) | PDF | Aprovada |
+| 11 | [Propaganda](11-propaganda.md) | ADS | Aprovada |
+| 12 | [Aparência](12-aparencia.md) | APA | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
@@ -59,13 +59,6 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 - **GER-05** As telas de operação funcionam bem em celular de 360 px, com teclado e com leitor de tela.
 - **GER-06** A tela da TV funciona no navegador da smart TV e em um aparelho ligado a ela, como um TV box. O modelo mínimo está em aberto na [spec 2](02-conexao-da-tv.md).
 - **GER-07** Os dados de uma academia nunca aparecem para outra. O lançamento atende uma só.
-
-## Decisões em aberto mais importantes
-
-| Decisão | Recomendação | Spec |
-| --- | --- | --- |
-| Mais de uma aula ao mesmo tempo? | Sim, uma por TV | [6](06-aula-ao-vivo.md) |
-| Aula esquecida aberta prende a TV? | Encerrar sozinha, com aviso | [6](06-aula-ao-vivo.md) |
 
 ## Fora do escopo por enquanto
 

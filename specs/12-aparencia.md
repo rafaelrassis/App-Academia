@@ -1,6 +1,6 @@
 # 12. Aparência
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -21,6 +21,6 @@ As TVs têm a cara da academia, sem ninguém precisar desenhar tela.
 1. Dada uma aula em andamento, quando a gestão troca a cor, então a TV muda a cor sem reiniciar o cronômetro.
 2. Dado o recado apagado, então o rodapé some das TVs.
 
-## Em aberto
+## Decisões
 
-- Logo da academia na TV? Recomendo sim, na segunda etapa: é o que mais dá identidade.
+- 28/12/2026, Rafael: spec aprovada. Logo da academia entra na TV, mas na segunda etapa.

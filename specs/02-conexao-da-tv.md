@@ -55,7 +55,4 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 
 - 28/12/2026, Rafael: spec aprovada. A tela da TV é uma página leve, fora do React, para abrir em navegador antigo.
 - 26/12/2026, opções recomendadas, confirmadas na aprovação: navegador da TV e aparelho ligado a ela (CON-18); a aula segue sem internet, com aviso pequeno (CON-14, CON-20).
-
-## Em aberto
-
-- Qual a TV mais antiga que precisamos atender? Preciso das marcas e modelos da academia.
+- 28/12/2026, Rafael: as TVs da academia são recentes; não precisa de suporte extra além do aviso de incompatibilidade (CON-19).

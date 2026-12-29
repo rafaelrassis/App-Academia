@@ -1,6 +1,6 @@
 # 8. Blocos salvos e travas
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -22,6 +22,7 @@ Reaproveitar blocos prontos na academia toda, com a gestão decidindo o que o pr
 - **BLO-05** Salvar com um nome que já existe pede confirmação para substituir. Maiúsculas não diferenciam nomes.
 - **BLO-06** Só quem salvou ou a gestão substitui ou remove. Bloco travado, só a gestão.
 - **BLO-07** Remover da lista permite desfazer enquanto ela estiver aberta.
+- **BLO-17** A lista de blocos salvos mostra quem mudou cada um e quando. **[novo]**
 
 ### Travas
 
@@ -51,7 +52,7 @@ Reaproveitar blocos prontos na academia toda, com a gestão decidindo o que o pr
 2. Dado um bloco salvo pela Marina, quando o Lucas (professor) salva outro com o mesmo nome, então é recusado e o sistema pede outro nome.
 3. Dado um bloco salvo usado em 3 treinos, quando é substituído, então os 3 treinos não mudam.
 
-## Em aberto
+## Decisões
 
-- Bloco padrão que muda não chega aos treinos (BLO-03). Recomendo manter e, depois, oferecer à gestão "atualizar nos treinos que usam".
-- A gestão deve saber quem mudou e quando? Recomendo registrar os dois.
+- 28/12/2026, Rafael: spec aprovada. Bloco salvo que muda não atualiza os treinos que já o usam (BLO-03); fica para depois oferecer à gestão "atualizar nos treinos que usam".
+- 28/12/2026, Rafael: a gestão vê quem mudou um bloco salvo e quando (BLO-17).

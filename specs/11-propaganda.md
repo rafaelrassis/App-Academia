@@ -1,6 +1,6 @@
 # 11. Propaganda
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -16,13 +16,14 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-06** Propaganda é um conteúdo: aparece quando escolhida em um horário, como conteúdo padrão ou em uma troca manual. Nunca interrompe uma aula.
 - **ADS-07** Sem anúncio ativo, a TV mostra a Tela da academia.
 - **ADS-08** O fundo usa a cor de destaque da [Aparência](12-aparencia.md).
+- **ADS-09** O anúncio pode ter data de validade; vencido, para de aparecer sozinho, sem precisar desativar à mão. **[novo]**
 
 ## Critérios de aceite
 
 1. Dados anúncios de 10 s e 8 s ativos, então a TV mostra cada um pelo seu tempo e recomeça.
 2. Dado o último anúncio ativo desativado, então a TV mostra o nome da academia, e não uma tela vazia.
 
-## Em aberto
+## Decisões
 
-- Data de validade para promoções? Recomendo: evita anúncio vencido na TV e custa pouco.
-- Imagem no anúncio? Recomendo deixar para a segunda etapa.
+- 28/12/2026, Rafael: spec aprovada. Anúncio tem data de validade, para evitar promoção vencida na TV (ADS-09).
+- 28/12/2026, Rafael: imagem no anúncio fica para a segunda etapa.

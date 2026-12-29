@@ -1,6 +1,6 @@
 # 6. Aula ao vivo
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -49,6 +49,8 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-18** Fora da tela da aula, uma faixa fixa mostra tempo e bloco e leva ao controle.
 - **AUL-19** Encerrar pede confirmação e devolve as TVs à [ordem normal](05-programacao.md).
 - **AUL-20** Fechar o app ou perder a internet no celular não para a aula. Outro aparelho logado pode assumir o controle. **[novo]**
+- **AUL-22** Aula sem nenhum toque por 30 minutos avisa o professor; sem resposta, encerra sozinha em 3 horas. **[novo]**
+- **AUL-23** Só quem iniciou a aula ou a gestão pode encerrá-la. **[novo]**
 
 ## Critérios de aceite
 
@@ -57,9 +59,9 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 3. Dado um descanso de 90 s, quando acaba, então a TV toca três toques e o celular não toca.
 4. Dada uma aula na TV Funcional, quando outro professor inicia aula na TV Musculação, então as duas seguem independentes.
 
-## Em aberto
+## Decisões
 
-- Mais de uma aula ao mesmo tempo? Recomendo sim, uma por TV (AUL-06). Muda bastante o plano técnico.
-- Aula esquecida aberta prende a TV. Recomendo avisar o professor após 30 minutos sem toque e encerrar em 3 horas.
-- EMOM e Tabata usam hoje um cronômetro simples. Recomendo intervalos com som (1 min no EMOM, 20/10 s no Tabata) como segunda etapa.
-- Outro professor pode encerrar a aula alheia? Recomendo só quem iniciou ou a gestão.
+- 28/12/2026, Rafael: spec aprovada. Mais de uma aula ao mesmo tempo, uma por TV, cada uma independente (AUL-06). Muda o plano técnico das specs 1-5.
+- 28/12/2026, Rafael: aula esquecida avisa o professor após 30 minutos sem toque e encerra sozinha em 3 horas (AUL-22).
+- 28/12/2026, Rafael: EMOM e Tabata seguem com cronômetro simples por agora; intervalos com som (1 min no EMOM, 20/10 s no Tabata) ficam para a segunda etapa.
+- 28/12/2026, Rafael: só quem iniciou a aula ou a gestão pode encerrá-la (AUL-23).

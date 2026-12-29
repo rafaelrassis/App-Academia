@@ -1,6 +1,6 @@
 # 10. Importar PDF
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -25,7 +25,7 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 2. Dada a linha "Agachamento com barra 4 x 8 90s", então cria o exercício "Agachamento com barra" com a prescrição "4 x 8 90s".
 3. Dado um PDF escaneado, então explica que não há texto e nenhum treino é criado.
 
-## Em aberto
+## Decisões
 
-- PDF escaneado e foto de quadro exigem leitura por imagem. Recomendo deixar para depois e medir quantos PDFs reais falham. Me mande 5 PDFs de exemplo.
-- O aviso de conferência deve impedir o envio? Recomendo que não.
+- 28/12/2026, Rafael: spec aprovada. PDF escaneado ou foto de quadro fica sem leitura por imagem por agora; Rafael vai mandar 5 PDFs de exemplo para medir quantos falham antes de reconsiderar.
+- 28/12/2026, Rafael: o aviso de conferência não impede o envio (já coberto por PDF-07).

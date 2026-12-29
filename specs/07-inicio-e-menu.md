@@ -1,6 +1,6 @@
 # 7. Início e menu
 
-**Status:** Rascunho
+**Status:** Aprovada (28/12/2026)
 
 ## Objetivo
 
@@ -19,13 +19,15 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - **INI-05** Sem pendências, mostra "Tudo em ordem."
 - **INI-06** O botão Menu abre uma gaveta com três grupos: Dia a dia (Início, Treinos, TVs), Gestão (Programação, Propaganda, Aparência, Equipamentos) e a conta. O professor não vê o grupo Gestão.
 - **INI-07** O logo e o item Treinos usam o ícone de kettlebell.
+- **INI-09** Com mais de uma aula ao mesmo tempo, o destaque mostra a de quem abriu; as outras aparecem em "Hoje nas TVs". **[novo]**
+- **INI-10** "Precisa de atenção" mostra rascunho antigo só da própria pessoa. **[novo]**
 
 ## Critérios de aceite
 
 1. Dado um treino programado para agora, quando o professor abre o app, então inicia a aula com Iniciar aula e Iniciar.
 2. Dadas mudanças do professor em bloco travado, quando a gestão abre o Início, então vê quantas há e chega ao treino com um toque.
 
-## Em aberto
+## Decisões
 
-- Com várias aulas ao mesmo tempo, o destaque mostra a aula de quem abriu. As outras aparecem em "Hoje nas TVs".
-- Rascunho antigo em "Precisa de atenção" vira ruído. Recomendo mostrar só os da própria pessoa.
+- 28/12/2026, Rafael: spec aprovada. Com várias aulas ao mesmo tempo, o destaque mostra a de quem abriu (INI-09).
+- 28/12/2026, Rafael: "Precisa de atenção" mostra rascunho antigo só da própria pessoa, para não virar ruído (INI-10).
