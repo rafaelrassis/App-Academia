@@ -29,7 +29,7 @@ export async function GET(req) {
   const conta = await exigirConta();
   const banco = obterBanco();
   const agora = new Date();
-  const base = { estado: "conectada", ...caraDa(conta.academia, agora) };
+  const base = { estado: "conectada", ...caraDa(conta.academia, agora, { publico: "exemplo" }) };
   let dados = null;
   if (q.has("treino")) {
     const t = await lerTreino(banco, conta, q.get("treino"));
@@ -43,7 +43,7 @@ export async function GET(req) {
     dados = { ...base, conteudo: anuncios.length ? { tipo: "propaganda", envio: "previa", anuncios: anuncios.slice(0, 1) } : { tipo: "academia" } };
   } else {
     const tv = await verTV(banco, conta, q.get("tv"));
-    if (tv) dados = { ...base, conteudo: await conteudoParaTela(banco, tv, agora) };
+    if (tv) dados = { ...base, ...caraDa(conta.academia, agora, tv), conteudo: await conteudoParaTela(banco, tv, agora) };
   }
   if (!dados) return new Response("Não encontramos essa tela.", { status: 404 });
   dados.agora = Date.now(); // para o cronômetro da aula

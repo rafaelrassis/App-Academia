@@ -28,6 +28,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 14 | [Calendário](14-calendario.md) | CAL | Aprovada |
 | 15 | [Relatório de uso](15-relatorio.md) | REL | Aprovada |
 | 16 | [Recado na hora](16-recado-na-hora.md) | REC | Aprovada |
+| 17 | [Treino no celular do aluno](17-treino-no-celular.md) | ALU | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 

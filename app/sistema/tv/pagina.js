@@ -49,6 +49,12 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ic { width: 1em; height: 1em; margin-right: .35em; vertical-align: -.13em; color: #ff5c1a; }
 .recado { position: absolute; left: 0; right: 0; bottom: 0; height: 4.2vw; padding: 0 2.8vw; overflow: hidden; background: #15171c; color: #f5f6f7; font: 700 2.2vw/4.2vw "Barlow Condensed", "Arial Narrow", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .comrec .pe { bottom: 4.2vw; padding-bottom: 1.2vw; }
+.qrt { width: 8.6vw; padding: .6vw .6vw .4vw; background: #fff; border-radius: .6vw; text-align: center; }
+.qrt svg { display: block; width: 100%; height: 7.4vw; }
+.qrt span { display: block; margin-top: .2vw; font: 600 .82vw/1.2 Inter, Arial, sans-serif; color: #0c0d10; white-space: nowrap; }
+.treino > .qrt { position: absolute; top: 1.2vw; right: 2.4vw; }
+.comqrt .casa, .comqrt h1 { padding-right: 10.4vw; }
+.lqr { display: table-cell; width: 10vw; vertical-align: top; }
 /* Propaganda */
 .ad { display: table; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ff5c1a; color: #0c0d10; text-align: center; }
 .ad.foto { background: #000; }

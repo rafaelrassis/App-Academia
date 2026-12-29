@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
-import { sinal, conectarTV, listarTVs, mudarUso } from "../lib/servidor/tvs.js";
+import { sinal, conectarTV, listarTVs, mudarUso, treinoNoCelular } from "../lib/servidor/tvs.js";
 import { mudarAparencia, mudarEquipamentos, mudarTempoDoTreino } from "../lib/servidor/casa.js";
 import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
@@ -328,4 +328,32 @@ test("ADS-19 cada anúncio nas TVs escolhidas", async () => {
   assert.deepEqual((await banco.anuncio.findUnique({ where: { id: so1.id } })).menosTvs, [tv2.id], "sem o campo, nada muda");
   await ativarAnuncio(banco, g, { id: todas.id, ativo: false });
   assert.match((await listarTVs(banco, g, { agora: T0 }))[1].motivo, /Nenhum anúncio ativo para esta TV/);
+});
+
+test("ALU-01 a 04: o aluno vê o treino da TV sem conta, só com o QR code ligado", async () => {
+  const cria = async (nome) => {
+    const { id } = await criarTreino(banco, prof, { nome, modalidade: "" });
+    const t = await lerTreino(banco, prof, id);
+    await salvarTreino(banco, prof, { ...t, blocos: [{ id: "b", nome: "Força", formato: "Séries", minutos: 5, exercicios: [{ id: "e", nome: "Supino com barra", prescricao: "4 × 10" }] }] });
+    assert.ok((await enviarTreino(banco, prof, { id, versao: 2, tvs: [tv.id] }, { agora: T0 })).ok);
+    return id;
+  };
+  const [a, b] = [await cria("A"), await cria("B")];
+  const ve = (cod = tv.publico) => treinoNoCelular(banco, cod, { agora: T0 });
+  assert.match(tv.publico, /^[0-9a-f]{16}$/);
+  assert.deepEqual([await ve(), (await naTV()).cara.qr], [null, undefined], "desligado");
+  assert.ok((await mudarAparencia(banco, g, { ...VISUAL, qrTreino: true })).ok);
+  assert.ok((await naTV()).cara.qr.n > 20);
+  for (const ruim of ["", "exemplo", null, tv.id]) assert.equal(await ve(ruim), null);
+  await trocarConteudo(banco, prof, { tv: tv.id, treino: `${a}+${b}` }, { agora: T0 });
+  const r = await ve();
+  assert.deepEqual([r.academia, r.treinos.map((t) => t.nome), r.treinos[0].blocos[0].exercicios[0].ic], ["Academia Dois", ["A", "B"], "barra"]);
+  assert.doesNotMatch(JSON.stringify(r), /Lucas|Helena|@/);
+  await iniciarAula(banco, prof, { treino: b, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 });
+  const n = await ve();
+  assert.deepEqual(n.treinos.map((t) => t.nome), ["B"]);
+  assert.doesNotMatch(JSON.stringify(n), /Lucas/);
+  await banco.aula.updateMany({ data: { encerradaEm: T0 } });
+  await voltarProgramacao(banco, prof, { tv: tv.id });
+  assert.deepEqual((await ve()).treinos, []);
 });

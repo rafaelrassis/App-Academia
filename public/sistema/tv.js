@@ -88,6 +88,11 @@
     return c.logo ? '<img class="logo' + (c.placa ? " placa" : "") + '" alt="" src="' + daImagem(c.logo) + '" onerror="tvSemLogo(this)">' : esc(dados.academia);
   }
   window.tvSemLogo = function (img) { img.parentNode.replaceChild(document.createTextNode(dados.academia), img); };
+  // ALU-01
+  function qrTreino() {
+    var q = cara().qr;
+    return q ? '<div class="qrt"><svg viewBox="0 0 ' + Number(q.n) + " " + Number(q.n) + '" shape-rendering="crispEdges"><path d="' + esc(q.d) + '"/></svg><span>Treino no celular</span></div>' : "";
+  }
   function altoRecado() { var r = tela.querySelector(".recado"); return r ? r.offsetHeight : 0; }
   function icone(k) {
     var l = window.tvIcones || {};
@@ -168,7 +173,7 @@
     if (t.falta) return '<div class="aula conta"><p>Prepare-se</p><div class="num" id="falta"></div><h1>' + esc(b.nome) + "</h1></div>";
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
     var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
-      + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>"
+      + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>" + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "")
       + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + "</small></div></div>";
     if (!e.umPorVez) {
       h += '<div id="cabe" data-max="5.5" data-min="1.2">';
@@ -263,7 +268,7 @@
   }
   setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
-    return '<div class="treino"><div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
+    return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="blocos"></div>' + recado() + "</div>";
   }
   // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
   function divide(bs) {

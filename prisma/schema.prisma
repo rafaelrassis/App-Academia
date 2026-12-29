@@ -35,6 +35,8 @@ model Academia {
   /// Logo nas TVs (APA-11): id em Logo. `logoPlaca` põe um fundo branco atrás dele.
   logoId        String?
   logoPlaca     Boolean      @default(false)
+  /// QR code do treino nas TVs (ALU-01).
+  qrTreino      Boolean      @default(false)
   /// Recado na hora (spec 16): vale até recadoAte, no lugar do fixo.
   recadoHora    String       @default("")
   recadoAte     DateTime?
@@ -152,6 +154,8 @@ model TV {
   academia   Academia  @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   nome       String
   chaveHash  String    @unique
+  /// Parte do endereço aberto ao aluno (ALU-02). Sorteado, para ninguém adivinhar.
+  publico    String    @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 16)"))
   som        Som       @default(NAO_ATIVADO)
   vistaEm    DateTime
   /// Última vez que o sistema perguntou se ela está aí (CON-13).

@@ -7,12 +7,12 @@ import Logo from "./logo";
 import { salvar } from "./acoes";
 import e from "../../sistema.module.css";
 
-export default function Painel({ inicial, logoInicial }) {
+export default function Painel({ inicial, logoInicial, qr }) {
   const [logo, setLogo] = useState(logoInicial);
   const { valor: v, mudar, status } = useAutoSalvar(inicial, salvar);
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
   const quadro = useRef(null);
-  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio, fundo: fundoDe(v.fundo), arranjo: v.arranjo, titulo: v.titulo, logo, placa: v.logoPlaca } }, location.origin);
+  const mandar = () => quadro.current?.contentWindow?.postMessage({ academia: v.nome.trim(), tvCara: { cor: hexDa(v.cor), recado: v.recado.trim(), relogio: v.relogio, fundo: fundoDe(v.fundo), arranjo: v.arranjo, titulo: v.titulo, logo, placa: v.logoPlaca, ...(v.qrTreino && { qr }) } }, location.origin);
   useEffect(() => setPronto(true), []);
   useEffect(mandar);
   return (
@@ -41,6 +41,7 @@ export default function Painel({ inicial, logoInicial }) {
         <label className={e.campo}>Blocos do treino<select className={e.fld} value={v.arranjo} onChange={(ev) => mudar({ arranjo: ev.target.value })}>{ARRANJOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>{v.arranjo !== "auto" && <span className={e.peq}>Se a letra ficar pequena, a TV usa o automático nesse treino.</span>}</label>
         <label className={e.campo}>Nome do treino<select className={e.fld} value={v.titulo} onChange={(ev) => mudar({ titulo: ev.target.value })}>{TITULOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
         <label className={e.op}><input type="checkbox" checked={v.relogio} onChange={(ev) => mudar({ relogio: ev.target.checked })} />Mostrar relógio</label>
+        <label className={e.op}><input type="checkbox" checked={v.qrTreino} onChange={(ev) => mudar({ qrTreino: ev.target.checked })} /><span className={e.quem} style={{ flexBasis: 0 }}><b>QR code do treino</b><span className={`${e.mut} ${e.peq}`}>O aluno abre no celular o treino que está na TV. Quem tiver o link vê sem conta</span></span></label>
         <p role="status" className={status.tipo === "erro" ? e.erro : `${e.mut} ${e.peq}`}>{textoStatus(status)}</p>
       </section>
     </div>
