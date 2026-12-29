@@ -29,6 +29,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
   const [nasTVs, setNasTVs] = useState([]);
   const [[ini, fim], setHoras] = useState(horario);
   const [antigos, setAntigos] = useState(false); // PDF-32
+  const [umBloco, setUmBloco] = useState(false); // ENV-22
   const [indo, setIndo] = useState(false);
   const [feito, setFeito] = useState(null);
   const vez = useRef(0);
@@ -65,7 +66,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
     setIndo(true); setErro("");
     let r;
     try {
-      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale, semDia: l.passou, era: l.era, conferido: l.conferido })) });
+      r = await importar({ arquivo: lido.arquivo, modalidade: mod, tvs: nasTVs, umBloco, ini, fim, itens: vao.map((l) => ({ nome: l.nome, texto: l.texto, blocos: l.blocos, datas: l.vale, semDia: l.passou, era: l.era, conferido: l.conferido })) });
     } catch { r = { erro: "Sem resposta do servidor. Antes de tentar de novo, veja em Importações feitas se ela já entrou." }; }
     setIndo(false);
     if (r.erro) return setErro(r.erro);
@@ -151,6 +152,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
                     <label className={e.campo}>Das<input type="time" required className={e.fld} value={ini} onChange={(ev) => { const v = ev.target.value; setHoras(([, f]) => [v, f]); }} /></label>
                     <label className={e.campo}>Às<input type="time" required className={e.fld} value={fim} onChange={(ev) => { const v = ev.target.value; setHoras(([i]) => [i, v]); }} /></label>
                   </div>
+                  <label className={e.op}><input type="checkbox" checked={umBloco} onChange={(ev) => setUmBloco(ev.target.checked)} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Um bloco por vez</b><span className={`${e.mut} ${e.peq}`}>Letra maior na TV, trocando sozinho</span></span></label>
                   <p className={`${e.mut} ${e.peq}`}>Nesse período, o treino do dia vale no lugar da programação da semana, inclusive da Propaganda.</p>
                 </>
               )}

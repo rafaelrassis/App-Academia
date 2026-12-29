@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ARRANJOS, CORES, FUNDOS, fundoDe, hexDa, LIMITE_CASA, TITULOS } from "../../../../lib/aparencia.js";
+import { ARRANJOS, CORES, FUNDOS, fundoDe, hexDa, LIMITE_CASA, POR_BLOCO, TITULOS } from "../../../../lib/aparencia.js";
 import { textoStatus, useAutoSalvar } from "../autosalvar";
 import Logo from "./logo";
 import { salvar } from "./acoes";
@@ -39,6 +39,7 @@ export default function Painel({ inicial, logoInicial, qr }) {
           ))}
         </fieldset>
         <label className={e.campo}>Blocos do treino<select className={e.fld} value={v.arranjo} onChange={(ev) => mudar({ arranjo: ev.target.value })}>{ARRANJOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>{v.arranjo !== "auto" && <span className={e.peq}>Se a letra ficar pequena, a TV usa o automático nesse treino.</span>}</label>
+        <label className={e.campo}>Um bloco por vez, trocar a cada<select className={e.fld} value={v.porBloco} onChange={(ev) => mudar({ porBloco: Number(ev.target.value) })}>{POR_BLOCO.map((n) => <option key={n} value={n}>{n} segundos</option>)}</select><span className={e.peq}>Vale para os treinos enviados com essa opção.</span></label>
         <label className={e.campo}>Nome do treino<select className={e.fld} value={v.titulo} onChange={(ev) => mudar({ titulo: ev.target.value })}>{TITULOS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
         <label className={e.op}><input type="checkbox" checked={v.relogio} onChange={(ev) => mudar({ relogio: ev.target.checked })} />Mostrar relógio</label>
         <label className={e.op}><input type="checkbox" checked={v.qrTreino} onChange={(ev) => mudar({ qrTreino: ev.target.checked })} /><span className={e.quem} style={{ flexBasis: 0 }}><b>QR code do treino</b><span className={`${e.mut} ${e.peq}`}>O aluno abre no celular o treino que está na TV. Quem tiver o link vê sem conta</span></span></label>

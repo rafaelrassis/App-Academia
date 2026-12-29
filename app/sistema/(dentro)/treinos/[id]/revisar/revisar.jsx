@@ -21,7 +21,7 @@ const PEQUENA = 1.5; // % da largura da tela; abaixo disso é difícil ler de lo
 const prazo = (tvs) => (new Set(tvs.map((t) => t.ate)).size === 1 ? tvs[0].ate : "até a próxima troca da programação");
 
 // ENV-04 a 09, 12, 14 e 19
-export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercicios, tem, divididoInicial, mudou, hoje, gestao, endereco }) {
+export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercicios, tem, telasInicial, porBloco, mudou, hoje, gestao, endereco }) {
   const [marcadas, setMarcadas] = useState(() => {
     const mostram = tvs.filter((t) => t.mostra);
     if (mostram.some((t) => t.reveza)) return []; // já está no rodízio: enviar só atualiza (PRO-20)
@@ -33,7 +33,7 @@ export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercic
   const [feito, setFeito] = useState(null);
   const [pronto, setPronto] = useState(false); // o quadro só carrega com o ouvinte já ligado
   const [letra, setLetra] = useState(null); // 0 quando nem tudo cabe
-  const [dividido, setDividido] = useState(divididoInicial);
+  const [escolha, setTelas] = useState(telasInicial); // ENV-19 e 22
   const [ads, setAds] = useState(() => tvs.some((t) => t.mostra && t.comAds)); // ADS-13
   const [mais, setMais] = useState([]); // PRO-20
   const [depois, setDepois] = useState(false); // ENV-08
@@ -46,7 +46,7 @@ export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercic
   const [ajustes, setAjustes] = useState({});
   const lista = separar(exercicios, { alunos, ajustes, tem });
   const separe = resumoSepare(lista.itens, alunos);
-  const podeDividir = blocos > 1;
+  const podeDividir = blocos > 1, telas = podeDividir ? escolha : "";
   const quadro = useRef(null);
   const titulo = useRef(null);
 
@@ -63,7 +63,7 @@ export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercic
   const livre = (t) => depois || (t.conectada && !t.aula); // ENV-06
   const escolhidas = tvs.filter((t) => livre(t) && marcadas.includes(t.id));
   const tambem = depois
-    ? tvs.filter((t) => t.mostra && (mudou || (podeDividir && dividido) !== divididoInicial))
+    ? tvs.filter((t) => t.mostra && (mudou || telas !== telasInicial))
     : tvs.filter((t) => t.mostra && !escolhidas.includes(t)); // ENV-02
   const posAula = depois ? [] : tvs.filter((t) => t.depoisDaAula); // ENV-03
   const pode = escolhidas.length > 0 || (!depois && tambem.length + posAula.length > 0);
@@ -72,7 +72,7 @@ export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercic
     setEnviando(true);
     setErro("");
     let r;
-    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: podeDividir && dividido, ads, mais };
+    const dados = { id, versao, tvs: escolhidas.map((t) => t.id), duasTelas: telas === "duas", umBloco: telas === "um", ads, mais };
     try { r = await (depois ? agendar({ ...dados, ...hora }) : enviar(dados)); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
     setEnviando(false);
     if (r.erro) setErro(r.erro); else setFeito({ ...r, prazo: escolhidas.length ? ` ${prazo(escolhidas)}` : "" });
@@ -112,18 +112,20 @@ export default function Revisar({ id, nome, versao, tvs, outros, blocos, exercic
       <Passos em={1} />
       <div className={e.revisar}>
         <div className={e.pilha} style={{ gap: 10 }}>
-          <div className={e.quadro}>{pronto && <iframe ref={quadro} key={`${versao}-${dividido}`} title="Prévia da TV" src={`/sistema/tv/previa?treino=${id}&v=${versao}${dividido ? "&duas=1" : ""}`} />}</div>
+          <div className={e.quadro}>{pronto && <iframe ref={quadro} key={`${versao}-${telas}`} title="Prévia da TV" src={`/sistema/tv/previa?treino=${id}&v=${versao}${telas ? `&${telas}=1` : ""}`} />}</div>
           {letra !== null && letra < PEQUENA && (
             <p className={letra ? e.alerta : e.erro} role="alert">
               {letra ? "A letra ficou pequena e pode ser difícil ler de longe." : "Tem conteúdo demais: uma parte não aparece na TV."}
-              {podeDividir && !dividido ? " Experimente dividir em duas telas." : " Volte para a edição e tire blocos ou exercícios."}
+              {podeDividir && telas !== "um" ? " Experimente um bloco por vez." : " Volte para a edição e tire blocos ou exercícios."}
             </p>
           )}
-          {podeDividir && (dividido || (letra !== null && letra < PEQUENA)) && (
-            <label className={e.op}>
-              <input type="checkbox" checked={dividido} onChange={(ev) => { setLetra(null); setDividido(ev.target.checked); }} />
-              <span className={e.quem} style={{ flexBasis: 0 }}><b>Dividir em duas telas</b><span className={`${e.mut} ${e.peq}`}>Na TV, elas se alternam a cada 20 segundos</span></span>
-            </label>
+          {podeDividir && (
+            <fieldset className={e.quando} style={{ gridTemplateColumns: "1fr" }}>
+              <legend>Como mostrar</legend>
+              {[["", "Tudo junto", "O treino inteiro em uma tela"], ["um", "Um bloco por vez", `Letra maior, troca a cada ${porBloco} segundos`], ["duas", "Duas telas", "Metade em cada, troca a cada 20 segundos"]].map(([v, t, d]) => (
+                <label key={v} className={e.op}><input type="radio" name="telas" checked={telas === v} onChange={() => { setLetra(null); setTelas(v); }} /><span className={e.quem} style={{ flexBasis: 0 }}><b>{t}</b><span className={`${e.mut} ${e.peq}`}>{d}</span></span></label>
+              ))}
+            </fieldset>
           )}
           <div className={e.soLargo}>{caixaSepare}</div>
         </div>

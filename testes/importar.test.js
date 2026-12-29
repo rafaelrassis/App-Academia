@@ -20,6 +20,11 @@ beforeEach(async () => {
   prof = await banco.conta.create({ data: { academiaId: g.academiaId, nome: "Lucas", email: "l@um.com", senhaHash: "x", situacao: "ATIVA" } });
   tv = await banco.tV.create({ data: { academiaId: g.academiaId, nome: "Sala 1", chaveHash: "k", vistaEm: T0 } });
 });
+test("ENV-22: importar meses já com um bloco por vez, só em treino com mais de um bloco", async () => {
+  const a = item("A", "2027-01-04"), itens = [{ ...a, blocos: [...a.blocos, { ...a.blocos[0], id: "c", nome: "Final" }] }, ITENS[1]];
+  assert.ok((await importarMeses(banco, g, { ...base, itens, tvs: [tv.id], umBloco: true, ini: "06:00", fim: "22:00" }, { agora: T0 })).ok);
+  assert.deepEqual((await banco.envio.findMany({ orderBy: { nome: "asc" } })).map((e) => [e.nome, e.umBloco]), [["A", true], ["B", false]]);
+});
 after(async () => { await limpar(); await banco.$disconnect(); });
 
 test("PDF-17: o professor importa e cada treino aparece no seu dia, sem depender de TV", async () => {

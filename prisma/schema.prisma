@@ -46,6 +46,8 @@ model Academia {
   treinoNaTela  Int          @default(40)
   /// Segundos de cada treino quando vários revezam (PRO-21).
   rodizio       Int          @default(30)
+  /// Segundos de cada bloco quando o treino mostra um por vez (ENV-23).
+  porBloco      Int          @default(20)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
@@ -376,6 +378,8 @@ model Envio {
   modalidade String
   blocos     Json
   duasTelas  Boolean  @default(false)
+  /// Um bloco por vez (ENV-22). Nunca junto com duasTelas.
+  umBloco    Boolean  @default(false)
   em         DateTime
   porId      String
   por        Conta    @relation(fields: [porId], references: [id], onDelete: Restrict)

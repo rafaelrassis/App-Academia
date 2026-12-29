@@ -71,7 +71,7 @@
     var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], quer = c + f.join() + cara().titulo;
     if (quer === pintada) return;
     pintada = quer;
-    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,button.pri{background:" + c + "}"
+    folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,#fina .vez,button.pri{background:" + c + "}"
       + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,.ct i,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
       + (cara().titulo === "centro" ? ".treino h1{text-align:center}" : "");
   }
@@ -317,7 +317,7 @@
   function roda(c) {
     if (!c || !c.vezes) return;
     vez = vezDe(c);
-    c.nome = c.vezes[vez].nome; c.blocos = c.vezes[vez].blocos; c.duasTelas = c.vezes[vez].duasTelas;
+    c.nome = c.vezes[vez].nome; c.blocos = c.vezes[vez].blocos; c.duasTelas = c.vezes[vez].duasTelas; c.umBloco = c.vezes[vez].umBloco;
   }
   setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
@@ -333,9 +333,9 @@
     for (var i = 0; i < bs.length; i++) r[soTitulo(bs[i]) ? "finos" : "cheios"].push(bs[i]);
     return r.cheios.length ? r : { finos: [], cheios: bs };
   }
-  function htmlFina(bs) {
+  function htmlFina(bs, atual) {
     var h = "";
-    for (var i = 0; i < bs.length; i++) h += "<span>" + esc(bs[i].nome) + (bs[i].minutos ? " <b>" + bs[i].minutos + " min</b>" : "") + "</span>";
+    for (var i = 0; i < bs.length; i++) h += (bs[i] === atual ? '<span class="vez">' : "<span>") + esc(bs[i].nome) + (bs[i].minutos ? " <b>" + bs[i].minutos + " min</b>" : "") + "</span>";
     return h;
   }
   // Corta entre blocos, no ponto em que as duas telas ficam mais parecidas (ENV-20).
@@ -349,25 +349,26 @@
     return [bs.slice(0, corte), bs.slice(corte)];
   }
   // O arranjo da gestão vale enquanto a letra continuar boa de ler de longe (APA-09).
-  function mede(alvo, bs) {
+  function mede(alvo, bs, teto) {
+    if (teto) return tenta(alvo, bs, "", teto);
     var a = cara().arranjo, m = a === "colunas" || a === "faixas" ? tenta(alvo, bs, a) : null;
     return m && m.letra >= 1.5 ? m : tenta(alvo, bs, "");
   }
   // A maior letra que cabe, em vw; 0 se nem a menor cabe.
-  function tenta(alvo, bs, arranjo) {
+  function tenta(alvo, bs, arranjo, teto) {
     var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
     var melhor = { letra: 0, porFila: Math.min(6, bs.length), classe: "junto", duplo: false }, longo = false;
     for (var n = 0; n < bs.length; n++) longo = longo || (arranjo !== "faixas" && comprido(bs[n]));
     var primeira = arranjo === "faixas" ? bs.length : 1, ultima = arranjo === "colunas" ? 1 : arranjo ? bs.length : Math.min(4, bs.length);
-    // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício.
-    for (var junto = 0; junto < 2 && melhor.letra < 1.5; junto++) {
+    // Se a letra ficar pequena, tenta de novo com a carga na mesma linha do exercício. Bloco sozinho já começa assim.
+    for (var junto = teto ? 1 : 0; junto < 2 && melhor.letra < 1.5; junto++) {
       alvo.className = (junto ? "junto " : "") + arranjo;
       for (var filas = primeira; filas <= ultima; filas++) {
         var porFila = Math.ceil(bs.length / filas);
         if (porFila > 6) continue;
         for (var duplo = 0; duplo <= (longo ? 1 : 0); duplo++) {
           alvo.innerHTML = htmlFilas(bs, porFila, !!duplo);
-          for (var letra = 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
+          for (var letra = teto || 3; letra > melhor.letra && letra >= 1; letra = Math.round((letra - 0.1) * 10) / 10) {
             alvo.style.fontSize = letra + "vw";
             if (alvo.offsetHeight <= sobra) { melhor = { letra: letra, porFila: porFila, classe: alvo.className, duplo: !!duplo }; break; }
           }
@@ -379,31 +380,39 @@
   // Pelo relógio, para as TVs trocarem juntas. Na prévia é mais rápido.
   function qualLado() {
     var c = dados && dados.conteudo;
-    // No rodízio, cada tela do treino fica com metade da vez dele.
-    if (c && c.vezes) return Math.floor((Date.now() + ajuste) / (c.segundos * 500)) % 2;
-    return Math.floor(Date.now() / (previa && !previa.viva ? 4000 : 20000)) % 2;
+    // No rodízio, as telas do treino dividem a vez dele.
+    var cada = c && c.vezes ? c.segundos * 1000 / telas : previa && !previa.viva ? 4000 : c && c.umBloco ? (cara().porBloco || 20) * 1000 : 20000;
+    return Math.floor((Date.now() + ajuste) / cada) % telas;
   }
-  var lado = 0;
+  var lado = 0, telas = 1;
   function ajusta() {
     var cabe = document.getElementById("cabe");
     if (cabe) return ajustaAula(cabe);
     var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
     if (!bs) return;
-    var sep = separa(bs);
+    var c = dados.conteudo, todos = bs, sep = separa(bs), i;
     bs = sep.cheios;
-    document.getElementById("fina").innerHTML = htmlFina(sep.finos); // antes de medir
-    var partes = dados.conteudo.duasTelas && bs.length > 1 ? divide(bs) : [bs];
+    // Um bloco por vez (ENV-22), se no rodízio cada um tiver pelo menos 8 segundos.
+    var um = c.umBloco && bs.length > 1 && !(c.vezes && c.segundos / bs.length < 8), partes = [bs];
+    if (um) for (partes = [], i = 0; i < bs.length; i++) partes.push([bs[i]]);
+    else if (c.duasTelas && bs.length > 1) partes = divide(bs);
+    telas = partes.length;
     lado = qualLado();
-    var n = lado % partes.length, medidas = [], letra = 3;
-    for (var i = 0; i < partes.length; i++) { medidas[i] = mede(alvo, partes[i]); letra = Math.min(letra, medidas[i].letra); }
+    var n = lado, medidas = [], letra = um ? 6 : 3;
+    document.getElementById("fina").innerHTML = um ? htmlFina(todos, partes[n][0]) : htmlFina(sep.finos); // antes de medir
+    for (i = 0; i < partes.length; i++) {
+      if (um && !previa && i !== n) continue; // cada bloco tem a sua letra; a prévia mede todos para avisar
+      medidas[i] = mede(alvo, partes[i], um && 6);
+      letra = Math.min(letra, medidas[i].letra);
+    }
     alvo.className = medidas[n].classe;
     alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila, medidas[n].duplo);
-    alvo.style.fontSize = (letra || 1) + "vw"; // a mesma nas duas telas
-    document.getElementById("qual").innerHTML = (dados.conteudo.vezes ? "Treino " + (vez + 1) + " de " + dados.conteudo.vezes.length : "") + (partes.length > 1 ? (dados.conteudo.vezes ? ", tela " : "") + (n + 1) + " de 2" : "");
+    alvo.style.fontSize = ((um ? medidas[n].letra : letra) || 1) + "vw"; // a mesma nas duas telas
+    document.getElementById("qual").innerHTML = (dados.conteudo.vezes ? "Treino " + (vez + 1) + " de " + dados.conteudo.vezes.length : "") + (partes.length > 1 ? (c.vezes ? ", " + (um ? "bloco " : "tela ") : um ? "Bloco " : "") + (n + 1) + " de " + partes.length : "");
     if (previa && window.parent !== window) window.parent.postMessage({ tvLetra: letra }, location.origin);
   }
   setInterval(function () {
-    if (dados && dados.conteudo && dados.conteudo.duasTelas && qualLado() !== lado) ajusta();
+    if (dados && dados.conteudo && telas > 1 && document.getElementById("blocos") && qualLado() !== lado) ajusta();
   }, 500);
 
   function mostra() {

@@ -22,9 +22,11 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 
 ### Letra pequena
 
-- **ENV-19** Se a letra ficar pequena demais para ler de longe, Revisar avisa e oferece "Dividir em duas telas".
+- **ENV-19** Se a letra ficar pequena demais para ler de longe, Revisar avisa e sugere "Um bloco por vez" (ENV-22). "Duas telas" também fica disponível.
 - **ENV-20** Dividido, o treino vira duas telas que se alternam a cada 20 segundos, com "1 de 2" e "2 de 2" no alto. Os blocos seguem na ordem e nunca são cortados ao meio.
 - **ENV-21** A divisão faz parte do envio: o envio direto mantém a escolha e Desfazer também volta a divisão.
+- **ENV-22** Em Revisar, "Um bloco por vez" mostra cada bloco sozinho, com letra maior, e troca sem ninguém tocar. No alto ficam os nomes de todos os blocos, com o atual em destaque, e "Bloco 2 de 3". Bloco que só tem título ([APA-13](12-aparencia.md)) aparece só nessa faixa. A escolha faz parte do envio, como em ENV-21, e pode ser feita ao importar meses. No [rodízio](05-programacao.md), os blocos dividem a vez do treino; se der menos de 8 segundos para cada um, o treino aparece inteiro.
+- **ENV-23** A gestão escolhe em Aparência de quantos em quantos segundos o bloco troca: 10, 15, 20 (padrão), 30, 45 ou 60.
 
 ### Primeiro envio: Montar, Revisar, Enviar
 
@@ -62,3 +64,4 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 - 28/12/2026, Rafael: spec aprovada. Enviar muda todas as TVs que mostram o treino, com aviso antes (ENV-02). Ao agendar, a gestão escolhe só a data ou toda semana (ENV-08).
 - 28/12/2026, Rafael: letra pequena ganha aviso e a opção de duas telas (ENV-19 a 21). "Pequena" é menos de 1,5% da largura da tela, valor a conferir em uma TV real.
 - 28/12/2026: o agendamento (ENV-08) entra no código junto com a [programação](05-programacao.md), de que depende.
+- 29/12/2026, Rafael: "sim", sobre um bloco por vez, como no protótipo (ENV-22). O tempo ajustável é proposta do Claude (ENV-23).

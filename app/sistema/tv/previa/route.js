@@ -21,7 +21,7 @@ const MODELO = { nome: "Academia Modelo", cor: "laranja", recado: "Devolva as an
 
 // ?modelo é fixa e não lê nada do banco: aparece para quem ainda não entrou.
 // ?exemplo e ?anuncio servem à Aparência e à Propaganda.
-// ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas, ou com &enviado=1 a versão que foi para a TV; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
+// ?treino= mostra o texto em edição (ENV-04), com &duas=1 dividido em duas telas, com &um=1 um bloco por vez, ou com &enviado=1 a versão que foi para a TV; ?tv= mostra o que a TV exibe agora (CON-12 e CON-16).
 // Com &viva=1 a página se atualiza, pedindo &json=1.
 export async function GET(req) {
   const q = new URL(req.url).searchParams;
@@ -34,8 +34,8 @@ export async function GET(req) {
   if (q.has("treino")) {
     const t = await lerTreino(banco, conta, q.get("treino"));
     const enviado = q.has("enviado") && t?.envioAtual;
-    if (enviado) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: enviado.nome, blocos: comIcones(limparBlocos(enviado.blocos)), duasTelas: enviado.duasTelas } };
-    else if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: comIcones(limparBlocos(t.blocos)), duasTelas: q.has("duas") } };
+    if (enviado) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: enviado.nome, blocos: comIcones(limparBlocos(enviado.blocos)), duasTelas: enviado.duasTelas, umBloco: enviado.umBloco } };
+    else if (t) dados = { ...base, conteudo: { tipo: "treino", envio: "previa", nome: t.nome, blocos: comIcones(limparBlocos(t.blocos)), duasTelas: q.has("duas"), umBloco: q.has("um") } };
   } else if (q.has("exemplo")) {
     dados = { ...base, conteudo: EXEMPLO };
   } else if (q.has("anuncio")) {

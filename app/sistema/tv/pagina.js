@@ -40,6 +40,8 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 #fina { overflow: hidden; }
 #fina span { display: inline-block; margin: 1vw 1vw 0 0; padding: .45vw 1.2vw; background: #15171c; border-radius: .9vw; font: 700 2vw/1.25 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
 #fina b { margin-left: .3em; color: #a3a9b2; }
+#fina .vez { background: #ff5c1a; color: #0c0d10; }
+#fina .vez b { color: #0c0d10; }
 .bl { display: table-cell; padding: 1.2vw 1.4vw; background: #15171c; border-radius: .9vw; vertical-align: top; }
 .bl.nada { background: none; }
 .bl h2 { margin: 0; font: 700 1.35em/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }

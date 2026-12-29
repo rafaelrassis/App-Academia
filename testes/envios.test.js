@@ -204,3 +204,14 @@ test("ENV-21 a divisão em duas telas vai no envio, fica no envio direto e volta
   assert.ok((await desfazerEnvio(banco, prof, { id, envio: c.envio, anterior: c.anterior })).ok);
   assert.equal((await naTela(tv1)).duasTelas, true);
 });
+
+test("ENV-22 um bloco por vez vai no envio, exclui as duas telas e fica no envio direto", async () => {
+  const id = await treino();
+  const { versao } = await lerTreino(banco, prof, id);
+  await envia(id, [tv1.id]);
+  const manda = async (mais) => { assert.ok((await enviarTreino(banco, prof, { id, versao, tvs: [], ...mais }, { agora: T0 })).envio); const t = await naTela(tv1); return [t.duasTelas, t.umBloco ?? false]; };
+  assert.deepEqual(await manda({ duasTelas: false, umBloco: true }), [false, true]);
+  assert.deepEqual(await manda({}), [false, true]);
+  assert.deepEqual(await manda({ duasTelas: true, umBloco: false }), [true, false]);
+  assert.deepEqual(await manda({ duasTelas: false, umBloco: false }), [false, false]);
+});

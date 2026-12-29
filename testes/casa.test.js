@@ -42,6 +42,9 @@ test("APA-01, 02, 03 e 07: a gestão muda, com limites, e a TV recebe", async ()
 });
 
 test("APA-08 a 10: fundo, blocos e nome do treino, só com as opções da lista", async () => {
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, porBloco: 7 })).erro, /tempos/); // ENV-23
+  assert.ok((await mudarAparencia(banco, g, { ...VISUAL, porBloco: 30 })).ok);
+  assert.equal((await naTV()).cara.porBloco, 30);
   for (const mau of [{ fundo: "branco" }, { arranjo: "livre" }, { titulo: "direita" }]) assert.match((await mudarAparencia(banco, g, { ...VISUAL, ...mau })).erro, /layout/);
   assert.ok((await mudarAparencia(banco, g, { ...VISUAL, fundo: "azul", arranjo: "faixas", titulo: "centro" })).ok);
   assert.ok((await mudarAparencia(banco, g, VISUAL)).ok); // o que não vem fica
