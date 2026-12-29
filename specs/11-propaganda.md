@@ -24,8 +24,9 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-15** O anúncio pode ter um QR code, a partir de um link ou de um número de WhatsApp com DDD. Ele aparece ao lado do texto, ou no canto da imagem, sempre preto no branco. **[novo]**
 - **ADS-14** Sem anúncio ativo, fica só o treino. Durante a aula não passa anúncio (ADS-06). **[novo]**
 - **ADS-16** A gestão escolhe o que cada TV passa: Treino e propaganda (padrão), Só treino ou Só propaganda. A escolha fica em TVs, Programação e Propaganda, e vale na hora.
-- **ADS-17** A TV só de propaganda passa os anúncios enquanto a academia está aberta e ignora a programação, que fica guardada. Ela não recebe envio, troca, agendamento nem aula. Se havia uma aula, ela segue até o fim.
-- **ADS-18** A TV só de treino não mostra anúncio. Onde houver "Alternar com a propaganda", fica o treino; onde houver só Propaganda, a Tela da academia.
+- **ADS-17** A TV só de propaganda passa os anúncios enquanto a academia está aberta, no lugar da programação, que fica guardada. Nenhuma TV fica travada: envio, troca à mão e aula funcionam nela, e depois os anúncios voltam. Se a gestão agendar um treino nela, ela volta a seguir a programação, com a propaganda como conteúdo padrão, e a tela avisa antes.
+- **ADS-18** A TV só de treino segue a programação sem anúncio: onde houver "Alternar com a propaganda", fica o treino; onde houver só Propaganda, a Tela da academia. Anúncio escolhido à mão, em um envio ou uma troca, aparece.
+- **ADS-19** A gestão escolhe em quais TVs cada anúncio passa. O padrão é todas, e uma TV nova já entra. A lista mostra quando ele não passa em todas.
 
 ## Critérios de aceite
 
@@ -41,3 +42,4 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - 29/12/2026, Rafael: treino e propaganda podem dividir o mesmo horário (ADS-13 e 14). O tempo de treino entre os anúncios é ajustável.
 - 29/12/2026, Rafael: avançar antes do teste na academia; entra o QR code no anúncio (ADS-15).
 - 29/12/2026, Rafael: "o gestor da academia escolhe em qual tv passa o treino e em qual passam as propagandas" (ADS-16 a 18).
+- 29/12/2026, Rafael: "não deixa tarvado para uma unica tv passar o treino, o usuario pode escolher o que quer pssar nas duas tvs". A TV só de propaganda passou a aceitar treino e aula (ADS-17), e entrou a escolha de anúncios por TV (ADS-19).

@@ -6,9 +6,9 @@ import { escolherUso } from "./acoes";
 import e from "../../sistema.module.css";
 
 const AJUDA = {
-  tudo: "Segue a programação e o que for enviado.",
-  treino: "Nenhum anúncio aparece nela.",
-  propaganda: "Passa os anúncios o tempo todo. Não recebe treino nem aula.",
+  tudo: "Segue a programação.",
+  treino: "Segue a programação, sem anúncios.",
+  propaganda: "Passa os anúncios. Se alguém enviar um treino ou iniciar uma aula, ela mostra e depois volta aos anúncios.",
 };
 
 // ADS-16

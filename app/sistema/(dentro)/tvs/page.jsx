@@ -56,13 +56,13 @@ export default async function TVs() {
             </div>
             <div className={e.lin}>
               <span className={t.conectada ? e.ok : e.ruim}>{t.conectada ? "Conectada" : "Sem conexão"}</span>
-              {t.conectada && !soAds(t) && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
+              {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
             </div>
-            {gestao ? <Uso id={t.id} nome={t.nome} uso={t.uso} /> : t.uso !== "tudo" && <p className={`${e.mut} ${e.peq}`}>{soAds(t) ? "Passa só propaganda." : "Passa só treino."} A gestão escolhe.</p>}
+            {gestao ? <Uso id={t.id} nome={t.nome} uso={t.uso} /> : t.uso !== "tudo" && <p className={`${e.mut} ${e.peq}`}>{soAds(t) ? "Passa propaganda quando ninguém envia um treino ou inicia uma aula." : "Passa só treino."}</p>}
             <div className={e.lin}>
               {t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
-              {!t.aula && !soAds(t) && <Dialogo
-                acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados} semAds={t.uso === "treino"}
+              {!t.aula && <Dialogo
+                acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
                 texto={`Vale ${t.ate}.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
               />}
               {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}

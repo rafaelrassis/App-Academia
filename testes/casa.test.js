@@ -9,7 +9,7 @@ import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor
 import { criarTreino, lerTreino, salvarTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { fotoDoExercicio, lerFotos, listarExercicios, salvarFoto } from "../lib/servidor/fotos.js";
 import { lerLink } from "../lib/anuncio.js";
-import { iniciarAula } from "../lib/servidor/aulas.js";
+import { comandarAula, iniciarAula } from "../lib/servidor/aulas.js";
 import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
 import { aplicarTravas, ICONES, limparBlocos, mesmoConteudo, mudouEstrutura } from "../lib/treino.js";
 
@@ -205,7 +205,7 @@ test("ADS-04, 06, 07, 09 e critérios: troca à mão, horário, padrão, validad
   for (const a of l) await ativarAnuncio(banco, g, { id: a.id, ativo: false });
   const v = await naTV();
   assert.deepEqual([v.conteudo, v.academia], [{ tipo: "academia" }, "Academia Um"]);
-  assert.match((await listarTVs(banco, g, { agora: T0 }))[0].motivo, /sem anúncio ativo/);
+  assert.match((await listarTVs(banco, g, { agora: T0 }))[0].motivo, /Nenhum anúncio ativo/);
   await ativarAnuncio(banco, g, { id: l[0].id, ativo: true });
   await mudarPadrao(banco, g, { tv: tv.id, treino: "" });
   await adicionarHorario(banco, g, { tv: tv.id, dia: 0 });
@@ -276,8 +276,18 @@ test("ADS-16 a 18: a gestão escolhe o que cada TV passa", async () => {
   assert.ok((await usa("propaganda")).ok);
   assert.equal((await naTV()).conteudo.tipo, "propaganda");
   assert.equal((await listarTVs(banco, g, { agora: T0 }))[0].motivo, "Esta TV passa só propaganda");
-  const nao = [envia(), trocarConteudo(banco, prof, { tv: tv.id, treino: id }, { agora: T0 }), iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 }), agendarTreino(banco, g, { id, versao: 2, tvs: [tv.id], quando: "semana", dia: 2, ini: "09:00", fim: "10:00" }, { agora: T0 })];
-  for (const r of await Promise.all(nao)) assert.match(r.erro, /só propaganda/);
+  // Nada fica travado: envio, troca e aula passam, e depois os anúncios voltam.
+  assert.ok((await envia()).ok);
+  assert.equal((await naTV()).conteudo.nome, "Peito");
+  await voltarProgramacao(banco, prof, { tv: tv.id });
+  assert.equal((await naTV()).conteudo.tipo, "propaganda");
+  assert.ok((await trocarConteudo(banco, prof, { tv: tv.id, treino: id }, { agora: T0 })).ok);
+  assert.equal((await naTV()).conteudo.anuncios, undefined);
+  await voltarProgramacao(banco, prof, { tv: tv.id });
+  const aula = await iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 });
+  assert.equal((await naTV()).conteudo.tipo, "aula");
+  await comandarAula(banco, prof, { id: aula.id, acao: "encerrar" }, { agora: T0 });
+  assert.equal((await naTV()).conteudo.tipo, "propaganda");
   const semana = Array(7).fill(null); // segunda fechada
   semana[1] = { ini: 360, fim: 1320 };
   await banco.academia.update({ where: { id: g.academiaId }, data: { funcionamento: semana } });
@@ -288,12 +298,34 @@ test("ADS-16 a 18: a gestão escolhe o que cada TV passa", async () => {
   assert.ok((await usa("treino")).ok);
   const c = (await naTV()).conteudo;
   assert.deepEqual([c.tipo, c.nome, c.anuncios], ["treino", "Peito", undefined], "o padrão guardado voltou");
-  await envia();
-  assert.equal((await naTV()).conteudo.anuncios, undefined);
+  await mudarPadrao(banco, g, { tv: tv.id, treino: `ads:${id}` });
+  assert.equal((await naTV()).conteudo.anuncios, undefined, "programação sem anúncio");
   await trocarConteudo(banco, prof, { tv: tv.id, treino: "propaganda" }, { agora: T0 });
-  assert.equal((await naTV()).conteudo.tipo, "academia");
+  assert.equal((await naTV()).conteudo.tipo, "propaganda", "à mão vale");
+  await usa("propaganda");
+  const ag = await agendarTreino(banco, g, { id, versao: 2, tvs: [tv.id], quando: "semana", dia: 0, ini: "10:00", fim: "11:00" }, { agora: T0 });
+  assert.deepEqual(ag.voltam, ["Sala 1"]);
+  assert.deepEqual([(await naTV()).conteudo.tipo, (await naTV(mais(60))).conteudo.tipo, (await naTV(mais(120))).conteudo.tipo], ["propaganda", "treino", "propaganda"]);
 
   assert.ok((await iniciarAula(banco, prof, { treino: id, versao: 2, tvs: [tv.id], contagem: 0 }, { agora: T0 })).ok);
   await usa("propaganda");
   assert.equal((await naTV()).conteudo.tipo, "aula", "a aula em andamento segue");
+});
+
+test("ADS-19 cada anúncio nas TVs escolhidas", async () => {
+  const c = await sinal(banco, {}, { agora: T0 });
+  await conectarTV(banco, g, { nome: "Sala 2", codigo: c.codigo }, { agora: T0 });
+  const tv2 = await banco.tV.findFirst({ where: { nome: "Sala 2" } });
+  for (const id of [tv.id, tv2.id]) await mudarUso(banco, g, { id, uso: "propaganda" });
+  await poe({ titulo: "Todas" });
+  assert.match((await poe({ titulo: "X", menosTvs: [tv.id, tv2.id] })).erro, /pelo menos uma TV/);
+  assert.ok((await poe({ titulo: "Só 1", menosTvs: [tv2.id, "de-outra"] })).ok);
+  const na = async (ch) => ((await sinal(banco, { chave: ch }, { agora: T0 })).conteudo.anuncios ?? []).map((a) => a.titulo);
+  assert.deepEqual([await na(chave), await na(c.chave)], [["Todas", "Só 1"], ["Todas"]]);
+  const [todas, so1] = await listarAnuncios(banco, g);
+  assert.deepEqual(so1.menosTvs, [tv2.id]);
+  await poe({ id: so1.id, titulo: "Só 1 editado" });
+  assert.deepEqual((await banco.anuncio.findUnique({ where: { id: so1.id } })).menosTvs, [tv2.id], "sem o campo, nada muda");
+  await ativarAnuncio(banco, g, { id: todas.id, ativo: false });
+  assert.match((await listarTVs(banco, g, { agora: T0 }))[1].motivo, /Nenhum anúncio ativo para esta TV/);
 });

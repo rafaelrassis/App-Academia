@@ -2,16 +2,22 @@
 
 import { useRef, useState, useTransition } from "react";
 import { LIMITE_ANUNCIO as L } from "../../../../lib/anuncio.js";
+import { juntar } from "../../../../lib/treino.js";
 import Icone from "../treinos/icone";
 import { mudar } from "./acoes";
 import { reduzir } from "../reduzir";
 import e from "../../sistema.module.css";
 
-const NOVO = { titulo: "", texto: "", link: "", segundos: L.padrao, validade: "", foto: null };
+const NOVO = { titulo: "", texto: "", link: "", segundos: L.padrao, validade: "", foto: null, menosTvs: [] };
 const daImagem = (id) => (id ? `/sistema/tv/imagem/${id}` : null);
 
 // ADS-01 a 03, 05 e 09 a 11. No formulário, `foto` é o que aparece e `imagem` é o que muda.
-export default function Anuncios({ lista, hoje }) {
+export default function Anuncios({ lista, hoje, tvs }) {
+  // ADS-19
+  const onde = (a) => {
+    const l = tvs.filter((t) => !a.menosTvs.includes(t.id));
+    return l.length === tvs.length ? null : l.length ? `Só em ${juntar(l.map((t) => t.nome))}` : "Em nenhuma TV";
+  };
   const [erro, setErro] = useState("");
   const [indo, comecar] = useTransition();
   const [form, setForm] = useState(NOVO);
@@ -49,11 +55,11 @@ export default function Anuncios({ lista, hoje }) {
           {a.imagem && <img className={e.mini} src={daImagem(a.imagem)} alt="" loading="lazy" />}
           <div className={e.quem}>
             <b>{a.titulo}</b>
-            <span className={`${e.mut} ${e.peq}`}>{a.texto && <>{a.texto}<br /></>}{a.segundos} segundos{a.link && ", com QR code"}{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
+            <span className={`${e.mut} ${e.peq}`}>{a.texto && <>{a.texto}<br /></>}{a.segundos} segundos{a.link && ", com QR code"}{onde(a) && <>. {onde(a)}</>}{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
           </div>
           <label className={e.marcar}><input type="checkbox" checked={a.ativo} disabled={indo} aria-label={`Ativo: ${a.titulo}`} onChange={(ev) => fazer("ativar", { id: a.id, ativo: ev.target.checked })} />Ativo</label>
           <div className={e.lin} style={{ gap: 2 }}>
-            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, segundos: a.segundos, validade: a.validade, foto: daImagem(a.imagem) })}>Editar</button>
+            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, segundos: a.segundos, validade: a.validade, menosTvs: a.menosTvs, foto: daImagem(a.imagem) })}>Editar</button>
             <button type="button" className={e.ico} aria-label={`Subir ${a.titulo}`} disabled={indo || n === 0} onClick={() => fazer("mover", { id: a.id, para: -1 })}><Icone nome="cima" /></button>
             <button type="button" className={e.ico} aria-label={`Descer ${a.titulo}`} disabled={indo || n === lista.length - 1} onClick={() => fazer("mover", { id: a.id, para: 1 })}><Icone nome="baixo" /></button>
             <button type="button" className={e.ico} aria-label={`Remover ${a.titulo}`} disabled={indo} onClick={() => { setErro(""); setTirando(a); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>
@@ -81,6 +87,12 @@ export default function Anuncios({ lista, hoje }) {
             <label className={e.campo}>Segundos na tela<input {...campo("segundos")} type="number" inputMode="numeric" min={L.min} max={L.max} /></label>
             <label className={e.campo}>Vale até (opcional)<input {...campo("validade")} type="date" min={form.id ? undefined : hoje} /></label>
           </div>
+          {(tvs.length > 1 || (tvs.length > 0 && onde(form))) && (
+            <fieldset className={e.quando}>
+              <legend>Em quais TVs?</legend>
+              {tvs.map((t) => <label key={t.id} className={e.op}><input type="checkbox" checked={!form.menosTvs.includes(t.id)} onChange={(ev) => { const sim = ev.target.checked; setErro(""); setForm((f) => ({ ...f, menosTvs: sim ? f.menosTvs.filter((x) => x !== t.id) : [...f.menosTvs, t.id] })); }} />{t.nome}</label>)}
+            </fieldset>
+          )}
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlgForm.current.close()}>Cancelar</button><button className={e.pri} disabled={indo || lendo}>{indo ? "Salvando…" : "Salvar"}</button></div>
         </form>

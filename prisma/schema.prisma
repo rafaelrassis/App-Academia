@@ -393,6 +393,8 @@ model Anuncio {
   segundos   Int      @default(8)
   ativo      Boolean  @default(true)
   ordem      Int
+  /// TVs em que ele não passa (ADS-19). Vazio: passa em todas, e uma TV nova já entra.
+  menosTvs   String[] @default([])
   /// Último dia em que aparece, como "2026-12-31".
   validade   String?
   criadoEm   DateTime @default(now())

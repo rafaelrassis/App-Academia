@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { soAds } from "../../../../../../lib/anuncio.js";
-import { frase } from "../../../../../../lib/treino.js";
+import { frase, juntar } from "../../../../../../lib/treino.js";
 import { resumoSepare, separar } from "../../../../../../lib/equipamento.js";
 import { DIAS, texto } from "../../../../../../lib/horario.js";
 import { agendar, enviar } from "../../acoes";
@@ -58,7 +58,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
   }, []);
   useEffect(() => { if (feito) titulo.current?.focus(); }, [feito]);
 
-  const livre = (t) => !soAds(t) && (depois || (t.conectada && !t.aula)); // ENV-06
+  const livre = (t) => depois || (t.conectada && !t.aula); // ENV-06
   const escolhidas = tvs.filter((t) => livre(t) && marcadas.includes(t.id));
   const tambem = depois
     ? tvs.filter((t) => t.mostra && (mudou || (podeDividir && dividido) !== divididoInicial))
@@ -141,7 +141,7 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
                   <b>{t.nome}</b>
                   <span className={`${e.mut} ${e.peq}`}>{t.mostra ? "Já mostra este treino" : `Agora: ${t.conteudo}`}</span>
                 </span>
-                {soAds(t) ? <span className={e.selo}>Só propaganda</span> : !t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
+                {!t.conectada ? <span className={e.ruim}>Sem conexão</span> : t.aula ? <span className={e.atento}>Em aula</span> : SOM[t.som] && <span className={e.atento}>{SOM[t.som]}</span>}
               </label>
             ))}
           </div>
@@ -166,10 +166,11 @@ export default function Revisar({ id, nome, versao, tvs, blocos, exercicios, tem
               <label className={e.campo}>Fim<input type="time" className={e.fld} value={hora.fim} onChange={muda("fim")} /></label>
             </div>
           )}
-          {escolhidas.some((t) => t.uso !== "treino") && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
+          {escolhidas.length > 0 && <Alternar checked={ads} onChange={(ev) => setAds(ev.target.checked)} />}
           {tvs.length > 0 && !(depois && pode) && (
             <p className={`${e.mut} ${e.peq}`}>{!pode ? `Escolha uma TV para ${depois ? "agendar" : "enviar"}.` : escolhidas.length ? `O treino fica na TV ${prazo(escolhidas)}.` : "A TV recebe a versão nova e continua na mesma programação."}</p>
           )}
+          {depois && escolhidas.some(soAds) && <p className={e.peq}>{juntar(escolhidas.filter(soAds).map((t) => t.nome))}: passa a seguir a programação, e os anúncios ficam no resto do tempo.</p>}
           <p className={e.erro} role="alert">{erro}</p>
           {tvs.length > 0 && <button type="button" className={e.pri} disabled={enviando || !pode} onClick={mandar}>
             {enviando ? "Aguarde…" : depois ? "Agendar" : "Enviar para a TV"}

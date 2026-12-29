@@ -6,7 +6,7 @@ import { Campo } from "../../(fora)/formulario";
 import Escolha from "../escolha";
 import e from "../../sistema.module.css";
 
-export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto, campos = [], treinos, semAds, ok }) {
+export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto, campos = [], treinos, ok }) {
   const [r, enviar, enviando] = useActionState(acao === "trocar" ? trocarTV : mudarTV, null);
   const dlg = useRef(null);
   const [treino, setTreino] = useState("");
@@ -23,7 +23,7 @@ export default function Dialogo({ acao, id, abrir, classe = "btn", titulo, texto
           {id && <input type="hidden" name="id" value={id} />}
           {campos.map((c) => <Campo key={c.name} autoComplete="off" {...c} defaultValue={r?.[c.name] ?? c.defaultValue ?? ""} />)}
           {treinos && (
-            <><input type="hidden" name="treino" value={treino} /><Escolha rotulo="Mostrar" semAds={semAds} treinos={treinos} valor={treino} mudar={setTreino} /></>
+            <><input type="hidden" name="treino" value={treino} /><Escolha rotulo="Mostrar" treinos={treinos} valor={treino} mudar={setTreino} /></>
           )}
           <p className={e.erro} role="alert">{r?.erro}</p>
           <div className={e.lin}>
