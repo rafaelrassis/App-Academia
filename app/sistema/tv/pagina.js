@@ -113,6 +113,10 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .aula .vez, .aula .vez b, .aula .vez .ic { color: #0c0d10; }
 .aula .vez { background: #ff5c1a; }
 .ct div.vez { border-radius: .4vw; }
+#prox { position: absolute; top: 1.6vw; left: 1.8vw; overflow: hidden; background: #f5f6f7; border-radius: .9vw; }
+#prox div { padding: .7vw 1vw .8vw; font-size: 5vw; }
+#prox small { color: #3b4048; font-size: 1.9vw; }
+#prox b { display: block; color: #0c0d10; font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 #cabe { column-gap: 3vw; }
 .nome { font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 .carga { margin-top: .25em; font-size: .52em; font-weight: 600; line-height: 1.15; word-wrap: break-word; }

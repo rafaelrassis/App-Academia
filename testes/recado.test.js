@@ -6,7 +6,7 @@ import { LIMITE_LOGO } from "../lib/aparencia.js";
 import { logoPorId, salvarLogo } from "../lib/servidor/casa.js";
 import { mandarRecado, recadoAgora, tirarRecado } from "../lib/servidor/recado.js";
 import { conectarTV, sinal } from "../lib/servidor/tvs.js";
-import { intervalo, minutosDe, noMinuto } from "../lib/aula.js";
+import { intervalo, minutosDe, aSeguir, noMinuto } from "../lib/aula.js";
 import { sugestoes } from "../lib/exercicios.js";
 
 let g, prof, chave;
@@ -68,6 +68,15 @@ test("AUL-28: o exercício do minuto no EMOM, só quando o bloco numera; a TV fa
   assert.deepEqual(noMinuto("EMOM", l, null), [false, false, false, false]);
   const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function minutosDe"), daTV = Function(`${fonte.slice(i, fonte.indexOf("function relogio", i))}; return minutosDe;`)();
   for (const lista of [l, xs("MIN 1 a 3 - A", "MIN 4 - B"), xs("A", "MIN 2 - B")]) assert.deepEqual(daTV(lista), minutosDe(lista));
+});
+
+test("AUL-29: nos 10 segundos finais, o próximo exercício; a TV faz a mesma conta", () => {
+  const l = [["MIN 1 - Corda", "50"], ["MIN 2: Prancha", ""], ["Abdominal", "10"], ["Minuto 3", ""]].map(([nome, prescricao]) => ({ nome, prescricao }));
+  const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function minutosDe"), daTV = Function(`${fonte.slice(i, fonte.indexOf("function relogio", i))}; return aSeguir;`)();
+  const em = (s, min = 4, f = "EMOM", x = l) => { const a = [f, x, intervalo(f, min, s * 1000), min]; assert.equal(daTV(...a), aSeguir(...a)); return aSeguir(...a); };
+  assert.deepEqual([0, 49.9, 50, 59.9, 60, 110, 170, 230].map((s) => em(s)), ["", "", "Prancha + Abdominal 10", "Prancha + Abdominal 10", "", "Minuto 3", "Corda 50", ""]);
+  assert.equal(em(230, null), "Prancha + Abdominal 10"); // bloco livre não tem último minuto
+  assert.deepEqual([em(50, 4, "Tabata"), em(50, 4, "EMOM", l.slice(2, 3)), aSeguir("EMOM", l, null, 4)], ["", "", ""]);
 });
 
 test("TRE-24 sugestões: os da academia primeiro, sem repetir", () => {

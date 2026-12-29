@@ -176,6 +176,14 @@
     }
     return total > 1 ? { minutos: l, total: total } : null;
   }
+  // AUL-29: a mesma conta de aSeguir() em lib/aula.js.
+  function aSeguir(formato, xs, inter, minutos) {
+    var m = formato === "EMOM" && inter && inter.resta <= 10 && !(minutos && inter.passo + 1 >= minutos) ? minutosDe(xs) : null, l = [];
+    for (var i = 0; m && i < xs.length; i++) {
+      if (m.minutos[i] === (inter.passo + 1) % m.total + 1) l.push((xs[i].nome.replace(/^min(?:uto)?\.?\s*\d+[\s\-–:.)]*/i, "") || xs[i].nome) + (xs[i].prescricao ? " " + xs[i].prescricao : ""));
+    }
+    return l.join(" + ");
+  }
   function relogio(s) { return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
   function numeros(c, t) {
     return { rel: t.acabou ? "0:00" : relogio(t.inter ? t.inter.resta : t.tempo), rot: t.inter && !t.pausada ? t.inter.texto : "", desc: relogio(t.descanso), falta: String(t.falta) };
@@ -283,6 +291,22 @@
     mostra();
     escreve(c, t);
   }
+  // Cobre só o título, com a letra que couber: o relógio e os exercícios não se mexem.
+  function avisaProximo(texto) {
+    var aviso = document.getElementById("prox"), aula = tela.querySelector(".aula"), tit = tela.querySelector(".tit");
+    if (!texto || !tit) { if (aviso) aviso.parentNode.removeChild(aviso); return; }
+    if (aviso && aviso.getAttribute("data-t") === texto) return;
+    if (!aviso) { aviso = document.createElement("div"); aviso.id = "prox"; aula.appendChild(aviso); }
+    aviso.setAttribute("data-t", texto);
+    aviso.innerHTML = "<div><small>A seguir</small><b>" + esc(texto) + "</b></div>";
+    var r = tit.getBoundingClientRect(), dentro = aviso.firstChild, vw = window.innerWidth / 100;
+    aviso.style.width = r.width + vw + "px"; // cabe a margem da esquerda
+    aviso.style.height = Math.max(r.height, 9 * vw) + "px";
+    for (var letra = 8; letra > 1.6; letra -= 0.2) {
+      dentro.style.fontSize = letra + "vw";
+      if (dentro.offsetHeight <= aviso.clientHeight && dentro.scrollWidth <= aviso.clientWidth) break;
+    }
+  }
   function escreve(c, t) {
     var n = numeros(c, t);
     for (var k in n) { var alvo = document.getElementById(k); if (alvo && alvo.innerHTML !== n[k]) alvo.innerHTML = n[k]; }
@@ -291,7 +315,9 @@
     var painel = document.getElementById("painel"), classe = "painel" + (t.acabou || t.pausada ? " parado" : cor ? " alivio" : "");
     if (painel && painel.className !== classe) painel.className = classe;
     // O exercício do minuto (AUL-28). Só muda a cor, então a tela não se mexe.
-    var b = c.blocos[c.estado.bloco], m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
+    var b = c.blocos[c.estado.bloco];
+    avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter, b.minutos));
+    var m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
     for (var i = 0; i < itens.length; i++) {
       var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.passo % m.total + 1 ? (base ? base + " " : "") + "vez" : base;
       if (itens[i].className !== quer) itens[i].className = quer;
