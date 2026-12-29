@@ -5,6 +5,8 @@ import { LIMITE } from "../../../../lib/treino.js";
 import { useRouter } from "next/navigation";
 import { lerLinhas, lerMeses, lerPaginas } from "../../../../lib/pdf.js";
 import { passagem } from "./passagem";
+import { TIPOS_DOC } from "../../../../lib/documento.js";
+import FormatoNovo from "./formato-novo";
 import AjudaPdf from "./ajuda-pdf";
 import { criar } from "./acoes";
 import e from "../../sistema.module.css";
@@ -23,7 +25,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
       if (muitos > 1 && form.get("so") !== arquivo.name) { passagem.arquivo = arquivo; return { muitos, arquivo: arquivo.name }; }
       form.delete("so");
       const lido = paginas.erro ? paginas : lerLinhas(paginas.linhas);
-      if (lido.erro) return lido;
+      if (lido.erro) return lido.novo ? { ...lido, doc: arquivo } : lido;
       form.delete("arquivo"); // o arquivo não sai do aparelho (PDF-02)
       if (!form.get("nome").trim()) form.set("nome", lido.nome);
       form.set("pdf", JSON.stringify({ arquivo: arquivo.name, blocos: lido.blocos, texto: lido.texto }));
@@ -60,9 +62,10 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
             </label>
           )}
           {base === "pdf" && (
-            <label className={e.campo}>Arquivo PDF<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept="application/pdf,.pdf" /><span className={e.peq}>O PDF é lido só neste aparelho.</span></label>
+            <label className={e.campo}>Arquivo PDF<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept={TIPOS_DOC.join()} /><span className={e.peq}>O PDF é lido só neste aparelho.</span></label>
           )}
           {base === "pdf" && <AjudaPdf />}
+          {base === "pdf" && r?.doc && <FormatoNovo key={`${r.doc.name}-${r.doc.lastModified}`} arquivo={r.doc} />}
           <label className={e.campo}>{base === "pdf" ? "Nome (se vazio, vale o título do PDF)" : "Nome"}<input className={e.fld} name="nome" required={base !== "pdf"} maxLength={LIMITE.nome} autoComplete="off" placeholder="Treino A · Peito e tríceps" value={nome} onChange={(ev) => setNome(ev.target.value)} /></label>
           <label className={e.campo}>Modalidade<input className={e.fld} name="modalidade" list="novo-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
           <datalist id="novo-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>

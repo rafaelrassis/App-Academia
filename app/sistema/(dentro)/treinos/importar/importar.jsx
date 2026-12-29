@@ -7,6 +7,8 @@ import { lerMeses, lerPaginas } from "../../../../../lib/pdf.js";
 import { dataCurta, DIAS, diaDaData } from "../../../../../lib/horario.js";
 import { LIMITE, resumoBloco } from "../../../../../lib/treino.js";
 import { importar } from "../acoes";
+import { TIPOS_DOC } from "../../../../../lib/documento.js";
+import FormatoNovo from "../formato-novo";
 import AjudaPdf from "../ajuda-pdf";
 import { passagem } from "../passagem";
 import e from "../../../sistema.module.css";
@@ -19,6 +21,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   const [lido, setLido] = useState(null);
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState("");
+  const [doc, setDoc] = useState(null); // o arquivo lido, para enviar se o formato for novo
   const [op, setOp] = useState({ inicio: "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
   const [trocas, setTrocas] = useState({}); // data escolhida à mão, por posição
   const [marcas, setMarcas] = useState({}); // marcado ou não à mão, por posição
@@ -32,12 +35,13 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
   const ler = async (arquivo) => {
     if (!arquivo) return;
     const minha = ++vez.current;
-    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setLendo(true);
+    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setLendo(true); setDoc(null);
     const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje);
     if (minha !== vez.current) return;
     const r = p.erro ? p : lerMeses(p.linhas, hoje);
     setLendo(false);
-    if (r.erro) return setErro(r.erro);
+    if (r.erro) { setErro(r.erro); if (r.novo) setDoc(arquivo); return; }
+    setDoc(arquivo);
     setOp((o) => ({ ...o, inicio: r.mes > hoje ? proximaSegunda(r.mes) : proximaSegunda(hoje), ate: "" }));
     setLido({ ...r, arquivo: arquivo.name });
   };
@@ -78,10 +82,11 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
         </section>
       )}
       <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
-        <label className={e.campo}>{lido || feito ? "Ler outro PDF" : "Arquivo PDF"}<input className={e.fld} style={{ padding: 10 }} type="file" accept="application/pdf,.pdf" onChange={(ev) => ler(ev.target.files[0])} /></label>
+        <label className={e.campo}>{lido || feito ? "Ler outro PDF" : "Arquivo PDF"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
         <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O PDF é lido só neste aparelho.</p>
         {lendo && <p role="status">Lendo o PDF…</p>}
         {!lido && <p className={e.erro} role="alert">{erro}</p>}
+        {!lido && !feito && doc && <FormatoNovo key={`${doc.name}-${doc.lastModified}`} arquivo={doc} />}
         <AjudaPdf />
       </section>
       {lido && (
@@ -144,6 +149,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario }) 
             {vao.length > LIMITE_MESES.treinos && <p className={e.alerta}>Importe até {LIMITE_MESES.treinos} treinos por vez. Desmarque alguns.</p>}
             <p className={e.erro} role="alert">{erro}</p>
             <button className={e.pri} disabled={indo || !vao.length}>{indo ? "Criando…" : vao.length ? `Criar ${plural(vao.length, "treino", "treinos")}` : "Nenhum treino marcado"}</button>
+            {doc && <FormatoNovo key={`${doc.name}-${doc.lastModified}`} arquivo={doc} errado />}
           </section>
         </form>
       )}

@@ -8,6 +8,7 @@ import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
+import { contarDocumentos } from "../../../lib/servidor/documentos.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
@@ -28,7 +29,7 @@ export default async function Inicio({ searchParams }) {
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
   // PDF-17
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
-  const [doDia, proximo] = await Promise.all([treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
+  const [novos, doDia, proximo] = await Promise.all([contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -45,6 +46,7 @@ export default async function Inicio({ searchParams }) {
     .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
+    ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
     // INI-04
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
     ...doDia.filter((t) => t.pdfResumo).map((t) => ({ chave: `p-${t.id}`, titulo: t.nome, texto: "Treino de hoje, lido do PDF. Confira antes da aula", href: `/sistema/treinos/${t.id}` })),

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { diasOcupados, listarImportacoes } from "../../../../../lib/servidor/meses.js";
+import { listarDocumentos } from "../../../../../lib/servidor/documentos.js";
 import { casaDa } from "../../../../../lib/servidor/noar.js";
 import { listarModalidades } from "../../../../../lib/servidor/treinos.js";
 import { noFuso, texto } from "../../../../../lib/horario.js";
@@ -15,8 +16,8 @@ export default async function Pagina() {
   const banco = obterBanco();
   const casa = await casaDa(banco, conta.academiaId);
   const hoje = noFuso(new Date(), casa.fuso).data;
-  const [ocupados, feitas, modalidades, tvs] = await Promise.all([
-    diasOcupados(banco, conta, hoje), listarImportacoes(banco, conta), listarModalidades(banco, conta),
+  const [docs, ocupados, feitas, modalidades, tvs] = await Promise.all([
+    listarDocumentos(banco, conta), diasOcupados(banco, conta, hoje), listarImportacoes(banco, conta), listarModalidades(banco, conta),
     conta.papel === "GESTAO" ? banco.tV.findMany({ where: { academiaId: conta.academiaId }, select: { id: true, nome: true }, orderBy: { nome: "asc" } }) : [],
   ]);
   const abertos = (casa.funcionamento ?? []).filter(Boolean);
@@ -27,6 +28,17 @@ export default async function Pagina() {
       <div className={e.cab}><h1>Importar meses</h1><p>Um PDF com vários dias vira um treino para cada dia</p></div>
       <div className={e.pilha}>
         <Importar hoje={hoje} ocupados={ocupados} tvs={tvs} modalidades={modalidades} horario={horario} />
+        {docs.length > 0 && (
+          <section className={e.cx}>
+            <h2>Documentos enviados</h2>
+            {docs.map((d) => (
+              <div key={d.id} className={e.linha}>
+                <div className={e.quem}><b>{d.arquivo}</b><span className={`${e.mut} ${e.peq}`}>{d.liberadoEm ? "Formato liberado. Escolha o arquivo de novo para importar" : `A equipe vai liberar em breve. Enviado por ${d.por.nome} ${quando(d.em)}`}</span></div>
+                <span className={d.liberadoEm ? e.ok : e.atento}>{d.liberadoEm ? "Liberado" : "Em análise"}</span>
+              </div>
+            ))}
+          </section>
+        )}
         {feitas.length > 0 && (
           <section className={e.cx}>
             <h2>Importações feitas</h2>

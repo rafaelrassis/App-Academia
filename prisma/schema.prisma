@@ -42,6 +42,7 @@ model Academia {
   aulas         Aula[]
   blocosSalvos  BlocoSalvo[]
   importacoes   Importacao[]
+  documentos    DocumentoNovo[]
 }
 
 model Conta {
@@ -62,6 +63,9 @@ model Conta {
   salvos        BlocoSalvo[] @relation("salvou")
   salvosMudados BlocoSalvo[] @relation("mudou")
   importacoes   Importacao[]
+  documentos    DocumentoNovo[]
+  /// Equipe do Treino na TV: vê os documentos de todas as academias (PDF-23). Só se liga pelo banco.
+  equipe        Boolean      @default(false)
 
   @@index([academiaId, situacao])
 }
@@ -267,6 +271,26 @@ model Importacao {
   treinos    Treino[]
 
   @@index([academiaId, em])
+}
+
+/// Documento que o leitor não entendeu, enviado para a equipe (PDF-22).
+model DocumentoNovo {
+  id          String    @id @default(uuid())
+  academiaId  String
+  academia    Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  porId       String
+  por         Conta     @relation(fields: [porId], references: [id], onDelete: Cascade)
+  arquivo     String
+  tamanho     Int
+  /// sha256 do arquivo, para o mesmo não entrar duas vezes.
+  hash        String
+  /// Some quando a equipe libera.
+  dados       Bytes?
+  em          DateTime
+  liberadoEm  DateTime?
+
+  @@unique([academiaId, hash])
+  @@index([liberadoEm, em])
 }
 
 /// Uma versão enviada do treino. Nunca muda depois de criada.

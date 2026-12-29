@@ -10,6 +10,8 @@ import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
 import { agendarTreino } from "../../../../lib/servidor/programacao.js";
 import { salvarFoto } from "../../../../lib/servidor/fotos.js";
+import { enviarDocumento } from "../../../../lib/servidor/documentos.js";
+import { LIMITE_DOC } from "../../../../lib/documento.js";
 import * as meses from "../../../../lib/servidor/meses.js";
 import * as blocos from "../../../../lib/servidor/blocos.js";
 import { quando, quandoMudou } from "./quando";
@@ -120,3 +122,13 @@ async function mudarMeses(fazer, dados) {
 }
 export async function importar(dados) { return mudarMeses(meses.importarMeses, dados); }
 export async function desfazerMeses(dados) { return mudarMeses(meses.desfazerImportacao, dados); }
+
+// PDF-22
+export async function mandarDocumento(form) {
+  const ator = await exigirConta();
+  const arquivo = form.get("arquivo");
+  if (!(arquivo instanceof File) || arquivo.size > LIMITE_DOC.bytes) return { erro: "Não deu para enviar este arquivo. Escolha outro." };
+  const r = await enviarDocumento(obterBanco(), ator, { nome: arquivo.name, dados: await arquivo.arrayBuffer() });
+  if (r.ok) revalidatePath("/sistema/treinos/importar");
+  return r;
+}
