@@ -46,9 +46,15 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ad { display: table; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ff5c1a; color: #0c0d10; text-align: center; }
 .ad.foto { background: #000; }
 .foto > div { visibility: hidden; }
+.foto > .qr { visibility: visible; }
 .foto img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
 .ad > div { display: table-cell; vertical-align: middle; padding: 3vw 6vw; }
 .ad h1 { margin: 0; font-size: 8.6vw; line-height: 1; word-wrap: break-word; }
+.ad > .qr { display: block; position: absolute; right: 4vw; top: 50%; width: 24vw; height: 24vw; margin-top: -13.5vw; padding: 1.5vw; background: #fff; border-radius: 1vw; }
+.ad.foto > .qr { top: auto; bottom: 2.5vw; right: 2.5vw; width: 15vw; height: 15vw; padding: 1.2vw; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.ad.comqr > div:not(.qr) { padding-right: 35vw; }
+.comqr h1 { font-size: 6.6vw; }
 .ad p { max-width: none; margin: 2vw 0 0; font-size: 3.4vw; font-weight: 600; line-height: 1.25; color: #0c0d10; word-wrap: break-word; }
 /* Fechada: quase apagada, para não marcar a tela durante a noite. */
 .fechada h1 { margin: 0; font-size: 3em; color: #4a4e57; }

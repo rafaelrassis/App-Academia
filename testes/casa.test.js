@@ -7,6 +7,7 @@ import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAn
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
+import { lerLink } from "../lib/anuncio.js";
 import { iniciarAula } from "../lib/servidor/aulas.js";
 import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
 import { aplicarTravas, ICONES, limparBlocos, mesmoConteudo, mudouEstrutura } from "../lib/treino.js";
@@ -92,6 +93,17 @@ test("ADS-10 e 11: imagem no anúncio, com troca, retirada e recusa", async () =
   await poe({ id: a.id, titulo: "Arte 2", imagem: jpg(600) });
   await removerAnuncio(banco, g, { id: a.id });
   assert.equal(await banco.imagemAnuncio.count(), 0);
+});
+
+test("ADS-15: QR code de link ou WhatsApp", async () => {
+  for (const [v, r] of [["", ""], ["academia.com.br/planos", "https://academia.com.br/planos"], ["(11) 98765-4321", "https://wa.me/5511987654321"], ["+55 11 3456-7890", "https://wa.me/551134567890"], ["http://a.com", "http://a.com/"],
+    ["javascript:alert(1)", null], ["123", null], ["oi", null], ["https://x@y.com", null], ["a.com/" + "x".repeat(300), null]]) assert.equal(lerLink(v), r, v);
+  assert.match((await poe({ titulo: "A", link: "javascript:alert(1)" })).erro, /QR code/);
+  assert.ok((await poe({ titulo: "A", link: "11987654321" })).ok);
+  await mudarPadrao(banco, g, { tv: tv.id, treino: "propaganda" });
+  const { qr } = (await naTV()).conteudo.anuncios[0];
+  assert.match(qr.d, /^(M\d+ \d+h\d+v1h-\d+z)+$/);
+  assert.ok(qr.n >= 21);
 });
 
 test("ADS-13 e 14: treino e propaganda se alternam, e na aula não", async () => {

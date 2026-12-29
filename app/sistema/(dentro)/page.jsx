@@ -42,6 +42,8 @@ export default async function Inicio({ searchParams }) {
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
     // TV desligada com a academia fechada é o normal.
     ...tvs.filter((t) => !t.conectada && funcionando).map((t) => ({ chave: t.id, titulo: `TV ${t.nome}`, texto: "Sem conexão", href: "/sistema/tvs" })),
+    // INI-12. "Sem som" foi escolha de alguém na TV: não avisa.
+    ...tvs.filter((t) => t.conectada && t.som === "NAO_ATIVADO").map((t) => ({ chave: `s-${t.id}`, titulo: `TV ${t.nome}`, texto: "Som não ativado: o fim do descanso não apita. Na TV, toque em Ativar o som", href: "/sistema/tvs" })),
     ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV", (t) => !t.conferir),
     ...deTreino("Rascunho", "Rascunho seu, ainda não enviado", (t) => t.meu),
   ];

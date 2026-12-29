@@ -7,7 +7,7 @@ import { mudar } from "./acoes";
 import { reduzir } from "./reduzir";
 import e from "../../sistema.module.css";
 
-const NOVO = { titulo: "", texto: "", segundos: L.padrao, validade: "", foto: null };
+const NOVO = { titulo: "", texto: "", link: "", segundos: L.padrao, validade: "", foto: null };
 const daImagem = (id) => (id ? `/sistema/tv/imagem/${id}` : null);
 
 // ADS-01 a 03, 05 e 09 a 11. No formulário, `foto` é o que aparece e `imagem` é o que muda.
@@ -49,11 +49,11 @@ export default function Anuncios({ lista, hoje }) {
           {a.imagem && <img className={e.mini} src={daImagem(a.imagem)} alt="" loading="lazy" />}
           <div className={e.quem}>
             <b>{a.titulo}</b>
-            <span className={`${e.mut} ${e.peq}`}>{a.texto && <>{a.texto}<br /></>}{a.segundos} segundos{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
+            <span className={`${e.mut} ${e.peq}`}>{a.texto && <>{a.texto}<br /></>}{a.segundos} segundos{a.link && ", com QR code"}{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
           </div>
           <label className={e.marcar}><input type="checkbox" checked={a.ativo} disabled={indo} aria-label={`Ativo: ${a.titulo}`} onChange={(ev) => fazer("ativar", { id: a.id, ativo: ev.target.checked })} />Ativo</label>
           <div className={e.lin} style={{ gap: 2 }}>
-            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, segundos: a.segundos, validade: a.validade, foto: daImagem(a.imagem) })}>Editar</button>
+            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, segundos: a.segundos, validade: a.validade, foto: daImagem(a.imagem) })}>Editar</button>
             <button type="button" className={e.ico} aria-label={`Subir ${a.titulo}`} disabled={indo || n === 0} onClick={() => fazer("mover", { id: a.id, para: -1 })}><Icone nome="cima" /></button>
             <button type="button" className={e.ico} aria-label={`Descer ${a.titulo}`} disabled={indo || n === lista.length - 1} onClick={() => fazer("mover", { id: a.id, para: 1 })}><Icone nome="baixo" /></button>
             <button type="button" className={e.ico} aria-label={`Remover ${a.titulo}`} disabled={indo} onClick={() => { setErro(""); setTirando(a); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>
@@ -74,8 +74,9 @@ export default function Anuncios({ lista, hoje }) {
               <label className={e.btn}><input type="file" accept="image/*" disabled={lendo} onChange={escolher} />{lendo ? "Preparando…" : form.foto ? "Trocar imagem" : "Escolher imagem"}</label>
               {form.foto && <button type="button" className={e.btn} onClick={() => setForm((f) => ({ ...f, foto: null, imagem: null }))}>Tirar imagem</button>}
             </div>
-            <span className={e.peq}>{form.foto ? "Na TV aparece só a imagem, inteira. O título fica na sua lista." : "Deitada, em 1920 × 1080, ocupa a TV toda."}</span>
+            <span className={e.peq}>{form.foto ? "Na TV aparece a imagem inteira, sem o título e o texto." : "Deitada, em 1920 × 1080, ocupa a TV toda."}</span>
           </div>
+          <label className={e.campo}>QR code (opcional)<input {...campo("link")} maxLength={L.link} inputMode="url" autoCapitalize="none" placeholder="Link ou WhatsApp com DDD" /></label>
           <div className={e.agendar}>
             <label className={e.campo}>Segundos na tela<input {...campo("segundos")} type="number" inputMode="numeric" min={L.min} max={L.max} /></label>
             <label className={e.campo}>Vale até (opcional)<input {...campo("validade")} type="date" min={form.id ? undefined : hoje} /></label>

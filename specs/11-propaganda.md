@@ -21,6 +21,7 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-11** A imagem é reduzida no aparelho antes de enviar, para até 1920 × 1080. Arquivo que não é imagem é recusado com o motivo. **[novo]**
 - **ADS-12** A TV guarda as imagens e segue mostrando sem internet. **[novo]**
 - **ADS-13** Ao escolher um treino em um horário, no conteúdo padrão, em uma troca ou em um envio, dá para marcar "Alternar com a propaganda". A TV mostra o treino pelo tempo que a gestão definir em Propaganda (10 a 600 segundos, padrão 40), um anúncio pelo tempo dele, o treino de novo, e segue com o próximo anúncio. **[novo]**
+- **ADS-15** O anúncio pode ter um QR code, a partir de um link ou de um número de WhatsApp com DDD. Ele aparece ao lado do texto, ou no canto da imagem, sempre preto no branco. **[novo]**
 - **ADS-14** Sem anúncio ativo, fica só o treino. Durante a aula não passa anúncio (ADS-06). **[novo]**
 
 ## Critérios de aceite
@@ -35,3 +36,4 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - 28/12/2026, Rafael: imagem no anúncio fica para a segunda etapa.
 - 29/12/2026, Rafael: imagem no anúncio entra agora (ADS-10 a 12).
 - 29/12/2026, Rafael: treino e propaganda podem dividir o mesmo horário (ADS-13 e 14). O tempo de treino entre os anúncios é ajustável.
+- 29/12/2026, Rafael: avançar antes do teste na academia; entra o QR code no anúncio (ADS-15).

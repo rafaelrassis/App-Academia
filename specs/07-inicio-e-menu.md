@@ -20,6 +20,7 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - **INI-06** O botão Menu abre uma gaveta com três grupos: Dia a dia (Início, Treinos, TVs), Gestão (Programação, Propaganda, Aparência, Equipamentos) e a conta. O professor não vê o grupo Gestão.
 - **INI-07** O logo e o item Treinos usam o ícone de kettlebell.
 - **INI-09** Com mais de uma aula ao mesmo tempo, o destaque mostra a de quem abriu; as outras aparecem em "Hoje nas TVs". **[novo]**
+- **INI-12** "Precisa de atenção" avisa também da TV conectada com o som não ativado. Quem escolheu "Continuar sem som" não recebe o aviso. (Rafael, 29/12/2026)
 - **INI-10** "Precisa de atenção" mostra rascunho antigo só da própria pessoa. **[novo]**
 
 - **INI-11** O Início lista os 5 treinos mudados por último, com "Abrir" e "Enviar para a TV", e "Novo treino", para professor e gestão. Mostra também o papel da pessoa.

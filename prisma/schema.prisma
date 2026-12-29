@@ -283,6 +283,8 @@ model Anuncio {
   academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   titulo     String
   texto      String   @default("")
+  /// Endereço do QR code (ADS-15). Vazio: sem QR code.
+  link       String   @default("")
   segundos   Int      @default(8)
   ativo      Boolean  @default(true)
   ordem      Int

@@ -105,8 +105,8 @@
   function htmlAnuncio(c) {
     var a = c.anuncios[anuncio];
     // Se a imagem não abrir, ficam o título e o texto.
-    var foto = a.imagem ? '<img alt="" src="' + daImagem(a.imagem) + '" onerror="this.parentNode.className=\'ad\';this.parentNode.removeChild(this)">' : "";
-    return '<div class="ad' + (foto ? " foto" : "") + '">' + foto + "<div><h1>" + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div></div>";
+    var foto = a.imagem ? '<img alt="" src="' + daImagem(a.imagem) + '" onerror="this.parentNode.className=this.parentNode.className.replace(\' foto\',\'\');this.parentNode.removeChild(this)">' : "";
+    return '<div class="ad' + (foto ? " foto" : "") + (a.qr ? " comqr" : "") + '">' + foto + "<div><h1>" + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div>" + (a.qr ? '<div class="qr"><svg viewBox="0 0 ' + Number(a.qr.n) + " " + Number(a.qr.n) + '" shape-rendering="crispEdges"><path d="' + esc(a.qr.d) + '"/></svg></div>' : "") + "</div>";
   }
   setInterval(function () {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
