@@ -1,9 +1,9 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
-import { desfazerImportacao, diasOcupados, importarMeses, lerParaRepetir, listarImportacoes, proximoDia, treinosDoDia } from "../lib/servidor/meses.js";
+import { desfazerImportacao, diasOcupados, filaDeConferir, importarMeses, lerParaRepetir, listarImportacoes, proximoDia, treinosDoDia } from "../lib/servidor/meses.js";
 import { hojeNasTVs } from "../lib/servidor/programacao.js";
-import { arquivarTreino, listarTreinos } from "../lib/servidor/treinos.js";
+import { arquivarTreino, conferirPdf, listarTreinos } from "../lib/servidor/treinos.js";
 import { mostrandoNaAcademia } from "../lib/servidor/noar.js";
 import { estadoTreino } from "../lib/treino.js";
 import { repetirEm } from "../lib/meses.js";
@@ -101,4 +101,14 @@ test("PDF-33: usar de novo leva cada treino ao mesmo dia da semana", async () =>
   assert.equal(await lerParaRepetir(banco, { ...prof, academiaId: "outra" }, id), null);
   await desfazerImportacao(banco, prof, { id }, { agora: T0 });
   assert.equal(await lerParaRepetir(banco, prof, id), null);
+});
+
+test("PDF-34: a fila começa no dia mais próximo e perde quem foi conferido", async () => {
+  await importarMeses(banco, prof, { ...base, itens: [item("Depois", "2027-01-08"), item("Antes", "2027-01-04"), { ...item("Solto"), semDia: true }, { ...item("Visto", "2027-01-05"), conferido: true }] }, { agora: T0 });
+  const fila = async (hoje) => (await filaDeConferir(banco, prof, hoje)).map((t) => [t.nome, t.data]);
+  assert.deepEqual(await fila("2027-01-02"), [["Antes", "2027-01-04"], ["Depois", "2027-01-08"], ["Solto", null]]);
+  assert.deepEqual(await fila("2027-01-05"), [["Depois", "2027-01-08"], ["Antes", null], ["Solto", null]], "o que passou vai para o fim");
+  await conferirPdf(banco, prof, { id: (await filaDeConferir(banco, prof, "2027-01-02"))[0].id });
+  assert.deepEqual((await fila("2027-01-02")).map(([n]) => n), ["Depois", "Solto"]);
+  assert.deepEqual(await filaDeConferir(banco, { ...prof, academiaId: "outra" }, "2027-01-02"), []);
 });

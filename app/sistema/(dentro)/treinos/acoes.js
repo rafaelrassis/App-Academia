@@ -133,3 +133,10 @@ export async function mandarDocumento(form) {
   if (r.ok) revalidatePath("/sistema/treinos/importar");
   return r;
 }
+
+// PDF-34: o conferido sai da fila, então o próximo fica na mesma posição.
+export async function conferirEProximo(form) {
+  await treinos.conferirPdf(obterBanco(), await exigirConta(), { id: form.get("id") });
+  atualizar();
+  redirect(`/sistema/treinos/conferir?n=${Number.parseInt(form.get("n"), 10) || 0}`);
+}

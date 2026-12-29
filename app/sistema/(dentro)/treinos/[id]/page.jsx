@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
@@ -33,6 +34,7 @@ export default async function EditarTreino({ params, searchParams }) {
             <div className={e.quem}><h2>Confira antes de enviar</h2><p className={`${e.mut} ${e.peq}`}>{t.pdfResumo}</p></div>
             <form action={conferir}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Já conferi</button></form>
           </div>
+          <p><Link className={e.lk} href="/sistema/treinos/conferir">Conferir em sequência</Link></p>
           <details><summary>Ver o texto do arquivo</summary><pre className={e.texto}>{t.pdfTexto}</pre></details>
         </section>
       )}

@@ -81,7 +81,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
           <h2>{feito.treinos === 1 ? "1 treino pronto" : `${feito.treinos} treinos prontos`}</h2>
           {feito.de ? <p>De {dataCurta(feito.de)} a {dataCurta(feito.ate)}. No dia, o treino aparece no Início{feito.nomes.length ? " e sozinho nas TVs" : ""}.</p> : <p>Eles estão em Treinos, sem dia marcado. Marque o dia no Calendário ou envie direto para a TV.</p>}
           {feito.ocupados.length > 0 && <p>Ficou o que já estava programado em: {feito.ocupados.map((o) => `${o.tv}, ${dataCurta(o.data)}`).join("; ")}.</p>}
-          <div className={e.lin}><Link className={e.pri} href="/sistema/treinos">Ver os treinos</Link></div>
+          <div className={e.lin}><Link className={e.pri} href="/sistema/treinos/conferir">Conferir em sequência</Link><Link className={e.btn} href="/sistema/treinos">Ver os treinos</Link></div>
         </section>
       )}
       {reuso ? <p><Link className={e.lk} href="/sistema/treinos/importar">Importar um arquivo</Link></p> : <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
