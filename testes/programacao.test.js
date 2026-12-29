@@ -5,7 +5,7 @@ import { ehData, minutos, noFuso } from "../lib/horario.js";
 import { criarTreino, salvarTreino, lerTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { enviarTreino, ondeEsta, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
-import { adicionarHorario, agendarTreino, copiarDia, hojeNasTVs, lerGrade, mudarHorario, mudarPadrao, removerHorario } from "../lib/servidor/programacao.js";
+import { adicionarHorario, agendarTreino, copiarDia, copiarParaTV, hojeNasTVs, lerGrade, mudarHorario, mudarPadrao, removerHorario } from "../lib/servidor/programacao.js";
 
 let g, prof, tv, tv2, A, B;
 before(migrar);
@@ -216,4 +216,24 @@ test("INI-02 Hoje nas TVs lista os treinos programados que não terminaram", asy
   assert.deepEqual(await l(as(7)), [["Sala 1", "A", 360, true], ["Sala 2", "B", 540, false]]);
   assert.deepEqual(await l(as(8)), [["Sala 2", "B", 540, false]]);
   assert.deepEqual(await l(as(10)), []);
+});
+
+test("PRO-19 copia a semana para outra TV, e as datas de lá ficam", async () => {
+  const copia = (dados = {}, ator = g) => copiarParaTV(banco, ator, { tv: tv.id, para: tv2.id, ...dados });
+  assert.match((await copia()).erro, /não tem horários/);
+  await poe(0, "07:00", "08:00", A);
+  await poe(6, "10:00", "11:00", B);
+  await mudarPadrao(banco, g, { tv: tv.id, treino: `ads:${B}` });
+  await poe(3, "05:00", "05:30", "", tv2);
+  await banco.horario.create({ data: { tvId: tv2.id, data: "2026-12-31", ini: 60, fim: 120 } });
+  assert.match((await copia({}, prof)).erro, /gestão/);
+  const outra = await banco.academia.create({ data: { nome: "Outra" } });
+  const alheia = await banco.tV.create({ data: { academiaId: outra.id, nome: "X", chaveHash: "x", vistaEm: T0 } });
+  for (const para of [tv.id, alheia.id, null]) assert.ok((await copia({ para })).erro);
+  assert.ok((await copia()).ok);
+  const { semana, datas, tv: t } = await lerGrade(banco, g, tv2.id, { agora: T0 });
+  assert.deepEqual(semana.map((h) => [h.dia, h.ini, h.fim, h.treinoId]).sort((a, b) => a[0] - b[0]), [[0, 420, 480, A], [6, 600, 660, B]]);
+  assert.deepEqual([datas.length, t.padraoTreinoId, t.padraoPropaganda], [1, B, true]);
+  assert.equal(await na(as(7), tv2), "A");
+  assert.equal((await lerGrade(banco, g, tv.id, { agora: T0 })).semana.length, 2, "a de origem não muda");
 });

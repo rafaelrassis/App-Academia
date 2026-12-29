@@ -30,6 +30,7 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - **PRO-06** O fim é depois do início e não passa da meia-noite. Horários da mesma TV não se sobrepõem. Mudança inválida é recusada com o motivo e o valor anterior volta.
 - **PRO-07** "Adicionar horário" sugere 1 hora depois do último, ou 06:00 em um dia vazio, com Tela da academia.
 - **PRO-08** "Copiar para segunda a sexta" substitui esses dias, com confirmação.
+- **PRO-19** A gestão copia a semana de uma TV para outra, com confirmação. Os horários da semana, o conteúdo padrão e [o que a TV passa](11-propaganda.md) são substituídos; os de uma data só ficam. A cópia é de uma vez: mudar uma TV depois não muda a outra.
 - **PRO-09** Uma linha do tempo mostra o dia e destaca o horário atual.
 - **PRO-10** A gestão define o conteúdo padrão de cada TV.
 - **PRO-11** A programação segue o fuso da academia, não o do relógio da TV. **[novo]**
@@ -56,3 +57,4 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - 28/12/2026, Rafael: a academia não funciona depois da meia-noite; mantém o limite (PRO-06).
 - 28/12/2026, Rafael: a gestão define o horário de funcionamento por dia da semana (PRO-15). O efeito na TV (PRO-16 a 18) é proposta do Claude, a confirmar.
 - 28/12/2026, leitura do Claude ao codificar, a confirmar: para o feriado funcionar (PRO-13), o horário de uma data vence o da semana em vez de ser recusado (PRO-14, ENV-08).
+- 29/12/2026, Rafael: "pode fazer", sobre copiar a programação de uma TV para a outra (PRO-19).

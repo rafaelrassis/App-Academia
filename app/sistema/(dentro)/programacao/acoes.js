@@ -7,7 +7,7 @@ import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as prog from "../../../../lib/servidor/programacao.js";
 
-const ACOES = { mudar: prog.mudarHorario, adicionar: prog.adicionarHorario, remover: prog.removerHorario, copiar: prog.copiarDia, padrao: prog.mudarPadrao };
+const ACOES = { mudar: prog.mudarHorario, adicionar: prog.adicionarHorario, remover: prog.removerHorario, copiar: prog.copiarDia, copiarTV: prog.copiarParaTV, padrao: prog.mudarPadrao };
 
 export async function mudar(acao, dados) {
   const ator = await exigirGestao(); // ACE-08

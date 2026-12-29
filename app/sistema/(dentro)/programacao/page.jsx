@@ -8,7 +8,7 @@ import { dataCurta, DIAS, doDia, faixa } from "../../../../lib/horario.js";
 import { soAds } from "../../../../lib/anuncio.js";
 import Uso from "../tvs/uso";
 import Atualiza from "../../atualiza";
-import { Acoes, Horario, Padrao, Remover } from "./partes";
+import { Acoes, CopiarTV, Horario, Padrao, Remover } from "./partes";
 import e from "../../sistema.module.css";
 
 const parte = (min) => `${(min / 1440) * 100}%`;
@@ -75,6 +75,13 @@ export default async function Programacao({ searchParams }) {
           <h2>Conteúdo padrão</h2>
           <Padrao key={`${tv.id}-${padrao}`} tv={tv.id} atual={padrao} treinos={treinos} semAds={tv.uso === "treino"} />
         </section>
+        {tvs.length > 1 && g.semana.length > 0 && (
+          <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
+            <h2>Usar em outra TV</h2>
+            <p className={`${e.mut} ${e.peq}`}>Copia a semana inteira e o conteúdo padrão de {tv.nome}.</p>
+            <CopiarTV key={tv.id} tv={tv.id} nome={tv.nome} outras={tvs.filter((t) => t.id !== tv.id).map((t) => ({ id: t.id, nome: t.nome }))} />
+          </section>
+        )}
         </>}
       </div>
     </>

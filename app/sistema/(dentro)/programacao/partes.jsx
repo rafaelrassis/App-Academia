@@ -71,6 +71,32 @@ export function Acoes({ tv, dia, nomeDia, copiavel }) {
   );
 }
 
+// PRO-19
+export function CopiarTV({ tv, nome, outras }) {
+  const { erro, setErro, indo, fazer } = useMudar();
+  const [para, setPara] = useState(null);
+  const [feito, setFeito] = useState("");
+  const dlg = useRef(null);
+  const abrir = (o) => { setErro(""); setFeito(""); setPara(o); dlg.current.showModal(); };
+  return (
+    <>
+      <div className={e.lin}>{outras.map((o) => <button key={o.id} type="button" className={e.btn} disabled={indo} onClick={() => abrir(o)}>Copiar para {o.nome}</button>)}</div>
+      {feito && <p role="status" className={e.peq}>{feito}</p>}
+      <dialog ref={dlg} className={e.dlg} aria-labelledby="copiar-tv-t">
+        <div className={e.pilha}>
+          <h2 id="copiar-tv-t">Copiar a semana de {nome} para {para?.nome}?</h2>
+          <p className={e.mut}>Os horários da semana e o conteúdo padrão de {para?.nome} são substituídos, e não dá para desfazer. Os horários de uma data só continuam como estão.</p>
+          <p className={e.erro} role="alert">{erro}</p>
+          <div className={e.lin}>
+            <button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button>
+            <button type="button" className={e.pri} disabled={indo} onClick={() => fazer("copiarTV", { tv, para: para.id }, (r) => { if (r.ok) { setFeito(`Pronto: ${para.nome} tem a mesma semana.`); dlg.current?.close(); } })}>{indo ? "Copiando…" : "Copiar"}</button>
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export function Padrao({ tv, atual, treinos, semAds }) {
   const [v, setV] = useState(atual);
   const { erro, indo, fazer } = useMudar();
