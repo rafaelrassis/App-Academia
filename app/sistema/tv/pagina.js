@@ -104,6 +104,7 @@ button:focus { outline: 4px solid #f5f6f7; outline-offset: 4px; }
 })();
 </script>
 ${previa ? `<script>window.tvPrevia = ${JSON.stringify(previa).replace(/</g, "\\u003c")};</script>` : ""}
+<script>window.tvVersao = "${process.env.TV_VERSAO ?? ""}";</script>
 <script>window.tvIcones = ${icones};</script>
 <script src="/sistema/tv.js"></script>
 </body>

@@ -319,6 +319,16 @@
     var texto = r.estado === "conectada" ? JSON.stringify({ estado: r.estado, nome: r.nome, academia: r.academia, cara: r.cara, conteudo: r.conteudo }) : "";
     if (texto !== le("ultimo")) guarda("ultimo", texto);
   }
+  // Saiu versão nova da tela: recarrega sozinha, fora da aula e do teste de som (CON-25).
+  // Sem armazenamento não recarrega: perderia a conexão. E tenta cada versão uma vez por hora, para nunca ficar em volta.
+  function renova(v) {
+    if (!v || !window.tvVersao || v === window.tvVersao) return;
+    if (dados.estado === "conectada" && (dados.conteudo.tipo === "aula" || !le("som"))) return;
+    if (le("renovou") === v && Date.now() - Number(le("renovouEm")) < 3600000) return;
+    guarda("renovou", v); guarda("renovouEm", String(Date.now()));
+    try { if (localStorage.getItem(pre + "renovou") !== v) return; } catch (e) { return; }
+    location.reload();
+  }
   // Aviso (CON-24): a TV fica ouvindo e só busca quando alguém muda algo. Sem o aviso, consulta como antes.
   var linha = null, ouvindo = false, tentativas = 0, vigia = 0, religa = 0;
   function ouvir(e) {
@@ -374,6 +384,7 @@
       mostra();
       buscando = false;
       if (!ok) return agenda(1500);
+      renova(dados.versao);
       ouvir(dados.escuta);
       var acorda = dados.acorda || 1800000;
       agenda(denovo ? 0 : ouvindo ? acorda : Math.min(acorda, dados.espera || 1500));
@@ -426,6 +437,12 @@
   window.addEventListener("offline", mostra);
   try { dados = JSON.parse(le("ultimo")); } catch (e) { dados = null; }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sistema/tv-guarda.js", { scope: "/sistema/tv" })["catch"](function () { /* sem ele, só não abre sem internet */ });
+  // Há navegador que libera o som sem outro toque, se já houve um antes.
+  if (le("som") === "ok" && (window.AudioContext || window.webkitAudioContext)) try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.resume) audio.resume();
+    setTimeout(function () { if (som !== "FUNCIONANDO" && audioLiberado()) { som = "FUNCIONANDO"; mostra(); sinal(); } }, 1500);
+  } catch (e) { audio = null; }
   mostra();
   sinal();
 })();

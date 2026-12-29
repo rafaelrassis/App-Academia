@@ -28,6 +28,8 @@ model Academia {
   cor           String       @default("laranja")
   recado        String       @default("")
   relogio       Boolean      @default(true)
+  /// Segundos de treino entre um anúncio e outro (ADS-13).
+  treinoNaTela  Int          @default(40)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]

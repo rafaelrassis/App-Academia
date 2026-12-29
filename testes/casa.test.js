@@ -2,7 +2,7 @@ import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
 import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
-import { mudarAparencia, mudarEquipamentos } from "../lib/servidor/casa.js";
+import { mudarAparencia, mudarEquipamentos, mudarTempoDoTreino } from "../lib/servidor/casa.js";
 import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
@@ -108,6 +108,11 @@ test("ADS-13 e 14: treino e propaganda se alternam, e na aula não", async () =>
   assert.deepEqual(Object.keys((await naTV(T0, c.envio)).conteudo).sort(), ["envio", "tipo"]);
   const [lista] = await listarTVs(banco, g, { agora: T0 });
   assert.deepEqual([lista.conteudo, lista.treinoId, lista.comAds], ["Peito, com propaganda", id, true]);
+  for (const ruim of ["", "9", 601, "abc", 12.5, null]) assert.match((await mudarTempoDoTreino(banco, g, ruim)).erro, /10 a 600/);
+  assert.match((await mudarTempoDoTreino(banco, prof, 60)).erro, /gestão/);
+  assert.ok((await mudarTempoDoTreino(banco, g, "90")).ok);
+  assert.equal((await naTV(T0, c.envio)).conteudo.base, 90, "a TV recebe o tempo novo");
+  assert.ok((await mudarTempoDoTreino(banco, g, 40)).ok);
   // troca à mão, padrão e horário
   assert.ok((await trocarConteudo(banco, prof, { tv: tv.id, treino: id }, { agora: T0 })).ok);
   assert.equal((await naTV()).conteudo.anuncios, undefined);

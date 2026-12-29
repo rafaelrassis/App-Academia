@@ -1,8 +1,8 @@
-import { lerEscolha, escolha, PROPAGANDA, TREINO_NA_TELA } from "../../../lib/anuncio.js";
+import { lerEscolha, escolha, PROPAGANDA } from "../../../lib/anuncio.js";
 import e from "../sistema.module.css";
 
 export const Alternar = ({ classe = "", ...p }) => (
-  <label className={`${e.op} ${classe}`}><input type="checkbox" {...p} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Alternar com a propaganda</b><span className={`${e.mut} ${e.peq}`}>{TREINO_NA_TELA} segundos de treino, um anúncio, e assim por diante</span></span></label>
+  <label className={`${e.op} ${classe}`}><input type="checkbox" {...p} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Alternar com a propaganda</b><span className={`${e.mut} ${e.peq}`}>O treino, um anúncio, o treino de novo. A gestão ajusta os tempos em Propaganda</span></span></label>
 );
 
 // O que a TV mostra: a lista e, com um treino escolhido, a opção de alternar (ADS-13).
