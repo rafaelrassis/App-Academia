@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { lerTreino } from "../../../../../lib/servidor/treinos.js";
+import { chamarTVs } from "../../../../../lib/servidor/aviso.js";
 import { listarTVs } from "../../../../../lib/servidor/tvs.js";
 import { tvsParaAula } from "../../../../../lib/servidor/aulas.js";
 import { limparBlocos, mesmoConteudo, problema, resumoBloco } from "../../../../../lib/treino.js";
@@ -19,6 +20,7 @@ export default async function NovaAula({ searchParams }) {
   if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
   const blocos = limparBlocos(t.blocos);
   if (problema({ nome: t.nome, blocos })) redirect(`/sistema/treinos/${t.id}?falta=1`);
+  await chamarTVs(banco, conta);
   const lista = await listarTVs(banco, conta);
   const mudou = !t.envioAtual || !mesmoConteudo(t, t.envioAtual);
   return (

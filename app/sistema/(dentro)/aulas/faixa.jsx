@@ -13,7 +13,7 @@ export default function Faixa({ inicial, agora: comeco }) {
   const [agora, acertar] = useHora(comeco);
   const aqui = usePathname();
   useEffect(() => setAulas(inicial), [inicial]);
-  useConsulta("/sistema/aulas/agora", 15, (r, saiu) => { if (r) { acertar(r.agora, saiu); setAulas(r.aulas); } });
+  useConsulta(aulas.length ? "/sistema/aulas/agora" : null, 30, (r, saiu) => { if (r) { acertar(r.agora, saiu); setAulas(r.aulas); } });
   const a = aulas[0];
   if (!a || aulas.some((x) => aqui === `/sistema/aulas/${x.id}`)) return null;
   const t = tempos(a.estado, a.minutos, agora);

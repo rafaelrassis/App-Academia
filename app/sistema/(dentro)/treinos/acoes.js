@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
@@ -36,20 +38,28 @@ export async function salvar(dados) {
   return r.versao ? { ...r, mudou: quandoMudou(ator.nome, new Date()) } : r;
 }
 
+const avisar = (ator) => after(() => avisarTVs(obterBanco(), ator.academiaId));
+
 export async function enviar(dados) {
-  const r = await envios.enviarTreino(obterBanco(), await exigirConta(), dados);
+  const ator = await exigirConta();
+  const r = await envios.enviarTreino(obterBanco(), ator, dados);
+  if (r.ok) avisar(ator);
   atualizar();
   return r;
 }
 
 export async function agendar(dados) {
-  const r = await agendarTreino(obterBanco(), await exigirGestao(), dados);
+  const ator = await exigirGestao();
+  const r = await agendarTreino(obterBanco(), ator, dados);
+  if (r.ok) avisar(ator);
   atualizar();
   return r;
 }
 
 export async function desfazer(dados) {
-  const r = await envios.desfazerEnvio(obterBanco(), await exigirConta(), dados);
+  const ator = await exigirConta();
+  const r = await envios.desfazerEnvio(obterBanco(), ator, dados);
+  if (r.ok) avisar(ator);
   atualizar();
   return r;
 }

@@ -40,7 +40,7 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 ### Horário de funcionamento
 
 - **PRO-15** A gestão define, para cada dia da semana, se a academia abre e de que horas a que horas. Sem horário definido, a academia conta como sempre aberta. O fechamento não passa da meia-noite.
-- **PRO-16** Fora do horário, a TV mostra a tela "Academia fechada", escura, com a próxima abertura, no lugar do conteúdo padrão. Aula, envio manual e horário da programação continuam valendo. Nessa tela a TV leva até 30 segundos para reagir.
+- **PRO-16** Fora do horário, a TV mostra a tela "Academia fechada", escura, com a próxima abertura, no lugar do conteúdo padrão. Aula, envio manual e horário da programação continuam valendo. Sem o aviso às TVs (CON-24), nessa tela a TV leva até 30 segundos para reagir.
 - **PRO-17** Envio ou troca manual acaba quando a academia fecha, se não houver troca da programação antes.
 - **PRO-18** Com a academia fechada, TV sem conexão não aparece em "Precisa de atenção".
 

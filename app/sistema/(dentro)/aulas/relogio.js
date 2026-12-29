@@ -28,6 +28,7 @@ export function useConsulta(endereco, segundos, receber) {
   const fn = useRef(receber);
   useEffect(() => { fn.current = receber; });
   useEffect(() => {
+    if (!endereco) return;
     let vivo = true, t;
     const pedir = async () => {
       clearTimeout(t);

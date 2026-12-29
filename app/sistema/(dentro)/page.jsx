@@ -3,6 +3,7 @@ import { exigirConta } from "../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../lib/servidor/banco.js";
 import { contarPedidos, SO_GESTAO } from "../../../lib/servidor/contas.js";
 import { listarTreinos } from "../../../lib/servidor/treinos.js";
+import { chamarTVs } from "../../../lib/servidor/aviso.js";
 import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
@@ -20,6 +21,7 @@ export default async function Inicio({ searchParams }) {
   const conta = await exigirConta();
   const { aviso } = await searchParams;
   const banco = obterBanco();
+  await chamarTVs(banco, conta);
   const gestao = conta.papel === "GESTAO";
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));

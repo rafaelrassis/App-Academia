@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { chamarTVs } from "../../../../lib/servidor/aviso.js";
 import { LIMITE_TVS, listarTVs } from "../../../../lib/servidor/tvs.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { voltarTV } from "../../acoes";
@@ -14,6 +15,7 @@ const SOM = { FUNCIONANDO: ["ok", "Som funcionando"], SEM_SOM: ["atento", "Sem s
 export default async function TVs() {
   const conta = await exigirConta();
   const banco = obterBanco();
+  await chamarTVs(banco, conta);
   const [tvs, todos] = await Promise.all([listarTVs(banco, conta), listarTreinos(banco, conta)]);
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");

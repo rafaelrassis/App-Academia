@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { exigirConta } from "../../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../../lib/servidor/banco.js";
 import { lerTreino } from "../../../../../../lib/servidor/treinos.js";
+import { chamarTVs } from "../../../../../../lib/servidor/aviso.js";
 import { listarTVs } from "../../../../../../lib/servidor/tvs.js";
 import { fusoDa } from "../../../../../../lib/servidor/noar.js";
 import { noFuso } from "../../../../../../lib/horario.js";
@@ -17,6 +18,7 @@ export default async function RevisarTreino({ params }) {
   if (!t) notFound();
   if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
   if (problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}?falta=1`);
+  await chamarTVs(banco, conta);
   const tvs = (await listarTVs(banco, conta)).map((v) => ({
     id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: !v.aula && v.treinoId === t.id, aula: !!v.aula, depoisDaAula: !!v.aula && v.depois === t.id, ate: v.ate,
   }));

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../lib/servidor/banco.js";
 import * as acesso from "../../lib/servidor/acesso.js";
 import * as contas from "../../lib/servidor/contas.js";
+import { avisar, avisarTVs, chavesDasTVs } from "../../lib/servidor/aviso.js";
 import * as tvs from "../../lib/servidor/tvs.js";
 import { trocarConteudo, voltarProgramacao } from "../../lib/servidor/envios.js";
 import { enviarEmail, temEmail } from "../../lib/servidor/correio.js";
@@ -82,13 +83,17 @@ export async function mudarConta(_, form) {
 // ENV-15 e ENV-16: qualquer papel.
 export async function trocarTV(_, form) {
   const dados = { tv: form.get("id"), treino: form.get("treino") };
-  const r = await trocarConteudo(obterBanco(), await exigirConta(), dados);
+  const ator = await exigirConta();
+  const r = await trocarConteudo(obterBanco(), ator, dados);
+  if (r.ok) after(() => avisarTVs(obterBanco(), ator.academiaId));
   revalidatePath("/sistema/tvs");
   return r;
 }
 
 export async function voltarTV(form) {
-  await voltarProgramacao(obterBanco(), await exigirConta(), { tv: form.get("id") });
+  const ator = await exigirConta();
+  await voltarProgramacao(obterBanco(), ator, { tv: form.get("id") });
+  after(() => avisarTVs(obterBanco(), ator.academiaId));
   revalidatePath("/sistema/tvs");
 }
 
@@ -98,7 +103,9 @@ export async function mudarTV(_, form) {
   const dados = { id: form.get("id"), nome: form.get("nome"), codigo: form.get("codigo") };
   const acoes = { conectar: tvs.conectarTV, renomear: tvs.renomearTV, desconectar: tvs.desconectarTV };
   const nome = form.get("acao");
+  const antes = await chavesDasTVs(banco, ator.academiaId); // a desconectada também precisa saber
   const r = Object.hasOwn(acoes, nome) ? await acoes[nome](banco, ator, dados) : { erro: "Ação desconhecida." };
+  if (r.ok) after(async () => avisar([...new Set([...antes, ...(await chavesDasTVs(banco, ator.academiaId))])]));
   revalidatePath("/sistema/tvs");
   // Em erro, devolve o que a pessoa digitou.
   return r.ok ? r : { ...r, nome: String(dados.nome ?? ""), codigo: String(dados.codigo ?? "") };

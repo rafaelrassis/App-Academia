@@ -101,14 +101,16 @@ enum Som {
 }
 
 model TV {
-  id         String   @id @default(uuid())
+  id         String    @id @default(uuid())
   academiaId String
-  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  academia   Academia  @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   nome       String
-  chaveHash  String   @unique
-  som        Som      @default(NAO_ATIVADO)
+  chaveHash  String    @unique
+  som        Som       @default(NAO_ATIVADO)
   vistaEm    DateTime
-  criadaEm   DateTime @default(now())
+  /// Última vez que o sistema perguntou se ela está aí (CON-13).
+  chamadaEm  DateTime?
+  criadaEm   DateTime  @default(now())
 
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
   manualAte      DateTime?

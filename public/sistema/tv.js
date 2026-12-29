@@ -235,7 +235,7 @@
   };
   document.addEventListener("click", function (ev) {
     var a = ev.target.getAttribute && ev.target.getAttribute("data-a");
-    if (a && acoes[a]) { acoes[a](); mostra(); }
+    if (a && acoes[a]) { acoes[a](); mostra(); setTimeout(sinal, 700); } // conta logo como ficou o som
   });
 
   // A resposta mais rápida é a que melhor diz a hora do servidor.
@@ -259,10 +259,55 @@
     delete r.agora; // muda sempre: não pode ir para a memória
     dados = r;
     // Para ligar sem internet já com o último conteúdo (CON-14).
-    var texto = r.estado === "conectada" ? JSON.stringify(r) : "";
+    var texto = r.estado === "conectada" ? JSON.stringify({ estado: r.estado, nome: r.nome, academia: r.academia, conteudo: r.conteudo }) : "";
     if (texto !== le("ultimo")) guarda("ultimo", texto);
   }
+  // Aviso (CON-24): a TV fica ouvindo e só busca quando alguém muda algo. Sem o aviso, consulta como antes.
+  var linha = null, ouvindo = false, tentativas = 0, vigia = 0, religa = 0;
+  function ouvir(e) {
+    if (!e || linha || religa || !window.WebSocket) return;
+    var ws;
+    try { ws = new WebSocket(e.endereco + "/app/" + e.chave + "?protocol=7&client=treino-tv&version=1"); } catch (x) { return; }
+    linha = ws;
+    function fecha(codigo) {
+      if (linha !== ws) return;
+      linha = null; ouvindo = false;
+      clearTimeout(vigia);
+      try { ws.close(); } catch (x) { /* já fechou */ }
+      // De 4000 a 4099 a chave ou o plano recusou: tenta bem depois.
+      var pausa = codigo >= 4000 && codigo < 4100 ? 600000 : Math.min(60000, 1000 * Math.pow(2, tentativas++));
+      religa = setTimeout(function () { religa = 0; ouvir(dados && dados.escuta); }, pausa);
+      agenda(1500); // volta a consultar já, enquanto não ouve
+    }
+    // Calada por muito tempo: pergunta, e desiste se ninguém responde.
+    function vigiar() {
+      clearTimeout(vigia);
+      vigia = setTimeout(function () {
+        try { ws.send('{"event":"pusher:ping","data":{}}'); } catch (x) { /* o fecha abaixo resolve */ }
+        vigia = setTimeout(function () { fecha(0); }, 15000);
+      }, 60000);
+    }
+    vigia = setTimeout(function () { fecha(0); }, 15000);
+    ws.onclose = function (ev) { fecha(ev.code); };
+    ws.onerror = function () { fecha(0); };
+    ws.onmessage = function (ev) {
+      if (linha !== ws) return;
+      vigiar();
+      var m;
+      try { m = JSON.parse(ev.data); } catch (x) { return; }
+      if (m.event === "pusher:connection_established") ws.send(JSON.stringify({ event: "pusher:subscribe", data: { channel: e.canal } }));
+      else if (m.event === "pusher:ping") ws.send('{"event":"pusher:pong","data":{}}');
+      else if (m.event === "pusher:error" && m.data && m.data.code) fecha(m.data.code);
+      else if (m.event === "pusher_internal:subscription_succeeded") { ouvindo = true; tentativas = 0; agenda(0); } // o que mudou enquanto não ouvia
+      else if (m.event === "mudou") agenda(0);
+    };
+  }
+  var proxima = 0, buscando = false, denovo = false;
+  function agenda(ms) { clearTimeout(proxima); proxima = setTimeout(sinal, ms); }
   function sinal() {
+    if (buscando) { denovo = true; return; } // avisaram no meio da busca: a resposta pode já estar velha
+    buscando = true;
+    denovo = false;
     if (som === "FUNCIONANDO" && !audioLiberado()) som = "NAO_ATIVADO";
     var x = new XMLHttpRequest(), fim = false, saiu = Date.now();
     function acaba(ok) {
@@ -270,7 +315,11 @@
       fim = true;
       falhas = ok ? 0 : falhas + 1;
       mostra();
-      setTimeout(sinal, ok && dados.espera || 1500);
+      buscando = false;
+      if (!ok) return agenda(1500);
+      ouvir(dados.escuta);
+      var acorda = dados.acorda || 1800000;
+      agenda(denovo ? 0 : ouvindo ? acorda : Math.min(acorda, dados.espera || 1500));
     }
     x.open("POST", "/sistema/tv/sinal", true);
     x.setRequestHeader("Content-Type", "application/json");
@@ -305,7 +354,7 @@
     if (previa.viva) setTimeout(acompanha, 2000);
     return;
   }
-  window.addEventListener("online", mostra);
+  window.addEventListener("online", function () { mostra(); sinal(); });
   window.addEventListener("offline", mostra);
   try { dados = JSON.parse(le("ultimo")); } catch (e) { dados = null; }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sistema/tv-guarda.js", { scope: "/sistema/tv" })["catch"](function () { /* sem ele, só não abre sem internet */ });

@@ -20,7 +20,7 @@ export default function Controle({ inicial, agora: comeco }) {
 
   // Uma consulta que saiu antes do comando chega velha: não volta a tela.
   const novo = (estado) => setAula((a) => (estado && estado.versao >= a.estado.versao ? { ...a, estado } : a));
-  useConsulta(`/sistema/aulas/${aula.id}/estado`, 2, (r, saiu) => {
+  useConsulta(`/sistema/aulas/${aula.id}/estado`, 8, (r, saiu) => {
     setSemRede(!r);
     if (!r) return;
     acertar(r.agora, saiu);

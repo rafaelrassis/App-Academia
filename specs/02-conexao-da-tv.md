@@ -19,6 +19,7 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 - **CON-19** Se o navegador for antigo demais, a TV mostra "Esta TV não é compatível. Ligue um aparelho, como um TV box", em vez de uma tela quebrada. **[novo]**
 - **CON-01** A TV mostra um código de 6 dígitos, sem login.
 - **CON-22** O endereço curto `/tv1` abre a tela da TV, para digitar no controle remoto. `/tv2` abre a segunda, com conexão própria, mesmo no mesmo navegador.
+- **CON-24** A TV não fica consultando o servidor: ela é avisada quando alguém envia, troca, agenda ou mexe na aula. Sem aviso, confere só na hora em que a programação ou o funcionamento muda, e a cada 30 minutos por segurança. Se o serviço de aviso cair, volta a consultar sozinha. (Rafael, 28/12/2026)
 - **CON-23** Cada academia pode ter até 2 TVs conectadas. No limite, a gestão desconecta uma para conectar outra. (Rafael, 28/12/2026)
 - **CON-02** O código vale 10 minutos, serve uma única vez e troca sozinho ao vencer.
 - **CON-03** Só a gestão conecta. Informa código, nome da TV e conteúdo padrão (inicial: Tela da academia).
