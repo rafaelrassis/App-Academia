@@ -2,6 +2,7 @@
 const DESENHO = {
   "/sistema": "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
   "/sistema/treinos": "M8.4 10.2 7.2 6.1C6.8 4.5 7.8 3.2 9.4 3.2h5.2c1.6 0 2.6 1.3 2.2 2.9l-1.2 4.1M12 9.4a6.1 6.1 0 0 0-4.4 10.3c.4.5 1 .8 1.7.8h5.4c.7 0 1.3-.3 1.7-.8A6.1 6.1 0 0 0 12 9.4z",
+  "/sistema/calendario": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17.5h3",
   "/sistema/exercicios": "M3 5h18v14H3zM10 9l5 3-5 3z",
   "/sistema/tvs": "M3 5h18v12H3zM8 21h8",
   "/sistema/programacao": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",

@@ -40,7 +40,7 @@ export default async function Inicio({ searchParams }) {
   const restoDoDia = doDia.filter((t) => t.id !== seu?.id && !hoje.some((h) => h.treinoId === t.id));
   const naAula = aula && tvs.find((t) => t.aula === aula.id);
   const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${tvs[0].id}&v=${tvs[0].envioId ?? ""}` : null;
-  const treinos = todos.filter((t) => !t.dias.length).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
+  const treinos = todos.filter((t) => !t.importacaoId).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
     .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));

@@ -240,3 +240,34 @@ button.passo { cursor: pointer; }
 .detalhe summary { min-height: 44px; display: flex; align-items: center; color: var(--mut); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .detalhe ul { margin: 4px 0 12px; padding-left: 20px; overflow-wrap: anywhere; }
 .ajuda { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; line-height: 1.5; }
+
+/* Calendário (spec 14): grade no computador, lista no celular. */
+.meses { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.meses h2 { text-align: center; }
+.meses h2::first-letter { text-transform: uppercase; }
+.semana7 { display: none; }
+.mes { display: grid; gap: 8px; }
+.casaDia { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--s1); }
+.casaDia h3 { font-size: 14px; font-weight: 600; color: var(--mut); }
+.num { display: none; }
+.hoje { border-color: var(--acc); }
+.hoje h3 { color: inherit; }
+.ficha { display: grid; gap: 2px; width: 100%; min-height: 44px; align-content: center; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--s3); color: inherit; font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ficha span { font-size: 12px; }
+.ficha span:not(.alerta) { color: var(--mut); }
+.ficha b { font-weight: 600; }
+.mais { display: none; }
+@media (max-width: 859px) { .vazio:not(.hoje), .outroMes, .passou { display: none; } }
+@media (min-width: 860px) {
+  .semana7, .mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .semana7 { margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+  .casaDia { position: relative; min-height: 112px; padding: 8px; }
+  .num { display: inline; }
+  .extenso { display: none; }
+  .outroMes, .passou { background: transparent; }
+  .outroMes > *, .passou > * { opacity: .55; }
+  .sobre { outline: 2px dashed var(--acc); outline-offset: -2px; }
+  .ficha[draggable="true"] { cursor: grab; }
+  .mais { display: block; position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--mut); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+  .mais:hover { background: var(--s3); color: inherit; }
+}

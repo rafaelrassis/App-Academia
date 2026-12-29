@@ -25,6 +25,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 11 | [Propaganda](11-propaganda.md) | ADS | Aprovada |
 | 12 | [Aparência](12-aparencia.md) | APA | Aprovada |
 | 13 | [Imagem do exercício](13-imagem-do-exercicio.md) | IMG | Aprovada |
+| 14 | [Calendário](14-calendario.md) | CAL | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
