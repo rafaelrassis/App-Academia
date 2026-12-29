@@ -104,7 +104,7 @@ test("CON-12 e CON-13 professor vê a lista, e 60 segundos sem sinal é sem cone
   const lista = async (min) => (await listarTVs(banco, prof, { agora: em(min) }))[0];
   assert.equal((await lista(1.9)).conectada, true);
   assert.equal((await lista(2)).conectada, false);
-  assert.deepEqual(Object.keys(await lista(1)).sort(), ["conectada", "conteudo", "envioId", "id", "manual", "motivo", "nome", "som", "treinoId"]);
+  assert.deepEqual(Object.keys(await lista(1)).sort(), ["ate", "conectada", "conteudo", "envioId", "id", "manual", "motivo", "nome", "som", "treinoId"]);
 });
 
 test("CON-17 renomear aparece na TV; desconectar volta ao código com outra chave", async () => {

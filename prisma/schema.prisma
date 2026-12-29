@@ -109,10 +109,33 @@ model TV {
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
   manualAte      DateTime?
   manualTreinoId String?
-  manualTreino   Treino?   @relation(fields: [manualTreinoId], references: [id], onDelete: SetNull)
+  manualTreino   Treino?   @relation("manual", fields: [manualTreinoId], references: [id], onDelete: SetNull)
+
+  /// Fora dos horários (PRO-10). Vazio é a Tela da academia.
+  padraoTreinoId String?
+  padraoTreino   Treino?   @relation("padrao", fields: [padraoTreinoId], references: [id], onDelete: SetNull)
+  horarios       Horario[]
 
   @@unique([academiaId, nome])
   @@index([manualTreinoId])
+}
+
+/// Um horário da programação: toda semana (`dia`, 0 é segunda) ou só em uma data (`data`, AAAA-MM-DD).
+/// Minutos do dia no fuso da academia; `fim` vai até 1440. Sem treino, é a Tela da academia.
+model Horario {
+  id       String  @id @default(uuid())
+  tvId     String
+  tv       TV      @relation(fields: [tvId], references: [id], onDelete: Cascade)
+  dia      Int?
+  data     String?
+  ini      Int
+  fim      Int
+  treinoId String?
+  treino   Treino? @relation(fields: [treinoId], references: [id], onDelete: SetNull)
+
+  @@index([tvId, dia])
+  @@index([tvId, data])
+  @@index([treinoId])
 }
 
 /// TV que ainda mostra o código, sem academia.
@@ -148,7 +171,9 @@ model Treino {
   envioAtualId String? @unique
   envioAtual   Envio?  @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
   envios       Envio[] @relation("historico")
-  tvs          TV[]
+  tvs          TV[]    @relation("manual")
+  tvsPadrao    TV[]    @relation("padrao")
+  horarios     Horario[]
 
   @@index([academiaId, arquivadoEm])
 }

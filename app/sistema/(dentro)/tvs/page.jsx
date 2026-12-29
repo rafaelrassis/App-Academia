@@ -50,7 +50,7 @@ export default async function TVs() {
             <div className={e.lin}>
               <Dialogo
                 acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
-                texto={`Vale até o fim do dia.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
+                texto={`Vale ${t.ate}.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
               />
               {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}
               <a className={e.btn} href={`/sistema/tv/previa?tv=${t.id}&viva=1`} target="_blank" rel="noreferrer">Tela cheia</a>

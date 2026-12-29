@@ -32,7 +32,7 @@ Só vai para a TV o que alguém decidiu enviar, com prévia e volta fácil.
 - **ENV-05** Ao enviar, a pessoa escolhe uma ou mais TVs. Já vêm marcadas as que mostram esse treino; se nenhuma mostra e só uma TV está ligada, ela vem marcada.
 - **ENV-06** TV sem conexão ou em aula não pode ser escolhida. TV com problema de som mostra aviso.
 - **ENV-07** "Agora" vale até a próxima troca da programação daquela TV ou, sem troca, até o fim do dia.
-- **ENV-08** "Agendar um horário" é só da gestão: dia, início e fim, e se vale só nesta data ou toda semana. Recusa fim antes do início e conflito com outro horário, dizendo a TV.
+- **ENV-08** "Agendar um horário" é só da gestão: dia, início e fim, e se vale só nesta data ou toda semana. Recusa fim antes do início e conflito com outro horário do mesmo tipo, dizendo a TV. Só nesta data, vence a semana naquele período (PRO-14). TV sem conexão pode ser agendada.
 - **ENV-09** Depois de enviar, a tela diz o que aconteceu e oferece Iniciar aula, Ver as TVs e Início.
 
 ### Enviar mudanças

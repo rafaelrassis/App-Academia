@@ -5,6 +5,8 @@ import { contarPedidos, SO_GESTAO } from "../../../lib/servidor/contas.js";
 import { listarTreinos } from "../../../lib/servidor/treinos.js";
 import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
+import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
+import { faixa } from "../../../lib/horario.js";
 import { estadoTreino } from "../../../lib/treino.js";
 import { PAPEL } from "../papeis";
 import e from "../sistema.module.css";
@@ -16,7 +18,7 @@ export default async function Inicio({ searchParams }) {
   const { aviso } = await searchParams;
   const banco = obterBanco();
   const gestao = conta.papel === "GESTAO";
-  const [pedidos, todos, onde, tvs] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta)]);
+  const [pedidos, todos, onde, tvs, hoje] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta)]);
   const treinos = todos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
@@ -37,6 +39,17 @@ export default async function Inicio({ searchParams }) {
         <p>{agora.toLocaleDateString("pt-BR", { ...FUSO, weekday: "long", day: "numeric", month: "long" })}<br />{PAPEL[conta.papel]}, {conta.academia.nome}</p>
       </div>
       <div className={e.pilha}>
+        {hoje.length > 0 && (
+          <section className={e.cx}>
+            <h2>Hoje nas TVs</h2>
+            {hoje.map((h) => (
+              <div key={`${h.tv}-${h.ini}`} className={e.linha}>
+                <div className={e.quem}><b>{h.nome}</b><span className={`${e.mut} ${e.peq}`}>{faixa(h)}, {h.tv}</span></div>
+                {h.agora && <span className={e.ok}>Agora</span>}
+              </div>
+            ))}
+          </section>
+        )}
         <section className={e.cx}>
           <div className={e.entre} style={{ alignItems: "center", marginBottom: 8 }}>
             <h2>Treinos</h2>
@@ -68,6 +81,7 @@ export default async function Inicio({ searchParams }) {
           <section className={e.cx}>
             <h2>Gestão</h2>
             <div className={e.lin} style={{ marginTop: 12 }}>
+              <Link className={e.btn} href="/sistema/programacao">Programação</Link>
               <Link className={e.btn} href="/sistema/contas">Contas</Link>
               <Link className={e.btn} href="/sistema/tvs">TVs</Link>
             </div>

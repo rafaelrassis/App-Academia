@@ -24,9 +24,9 @@
 .pri { composes: btn; background: var(--acc); border-color: var(--acc); color: #0c0d10; }
 .pri:hover { background: var(--acc); filter: brightness(1.08); }
 .perigo { composes: btn; color: var(--bad); }
-.campo { display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
+.campo { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
 .fld {
-  width: 100%; min-height: 44px; padding: 0 12px; background: var(--bg); color: var(--text);
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; background: var(--bg); color: var(--text);
   border: 1px solid var(--line); border-radius: 10px; font: 400 16px Inter, sans-serif;
 }
 .erro { color: var(--bad); font-size: 14px; }
@@ -123,7 +123,23 @@
 .barra .quem { flex-basis: 140px; }
 .conflito { composes: cx; border-color: #ffc24b; display: grid; gap: 12px; }
 
+.abas { display: flex; flex-wrap: wrap; gap: 8px; }
+.aba { composes: btn; }
+.aba[aria-current] { border-color: var(--acc); background: var(--s3); }
+.tempo { position: relative; height: 52px; background: #08090b; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tempo span { position: absolute; inset-block: 0; display: flex; align-items: center; padding: 0 8px; overflow: hidden; white-space: nowrap; background: var(--s3); border-inline: 1px solid #08090b; font-size: 12px; font-weight: 600; }
+.tempo .vale { background: var(--acc); color: #0c0d10; }
+.tempo i { position: absolute; inset-block: 0; width: 2px; background: var(--text); }
+.horas { display: flex; justify-content: space-between; margin-top: 6px; color: var(--mut); font-size: 12px; }
+.horario { display: grid; grid-template-columns: 140px 140px minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.horario .erro, .horario .largo { grid-column: 1 / -1; }
+.quando { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.quando legend { padding: 0; margin-bottom: 8px; font: 600 17px/1.3 Inter, sans-serif; }
+.agendar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
 @media (max-width: 760px) {
+  .horario { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .horario > :nth-child(3) { grid-column: 1 / -1; }
   .duplo, .filtros, .revisar { grid-template-columns: minmax(0, 1fr); }
   .trio { grid-template-columns: minmax(0, 1fr) 96px; }
   .trio > :first-child { grid-column: 1 / -1; }

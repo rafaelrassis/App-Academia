@@ -3,13 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
-import { exigirConta } from "../../../../lib/servidor/sessao.js";
+import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
+import { agendarTreino } from "../../../../lib/servidor/programacao.js";
 import { quandoMudou } from "./quando";
 
 // Sem isto, voltar para a edição mostraria uma versão velha guardada no aparelho.
-const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema"); };
+const atualizar = () => { revalidatePath("/sistema/treinos", "layout"); revalidatePath("/sistema/tvs"); revalidatePath("/sistema/programacao"); revalidatePath("/sistema"); };
 
 export async function criar(_, form) {
   const ator = await exigirConta();
@@ -37,6 +38,12 @@ export async function salvar(dados) {
 
 export async function enviar(dados) {
   const r = await envios.enviarTreino(obterBanco(), await exigirConta(), dados);
+  atualizar();
+  return r;
+}
+
+export async function agendar(dados) {
+  const r = await agendarTreino(obterBanco(), await exigirGestao(), dados);
   atualizar();
   return r;
 }

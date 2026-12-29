@@ -2,7 +2,8 @@ import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
 import { criarTreino, salvarTreino, arquivarTreino, lerTreino } from "../lib/servidor/treinos.js";
-import { enviarTreino, desfazerEnvio, trocarConteudo, voltarProgramacao, ondeEsta, fimDoDia } from "../lib/servidor/envios.js";
+import { enviarTreino, desfazerEnvio, trocarConteudo, voltarProgramacao, ondeEsta } from "../lib/servidor/envios.js";
+import { instante } from "../lib/horario.js";
 import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
 import { estadoTreino, mudouEstrutura } from "../lib/treino.js";
 
@@ -87,9 +88,9 @@ test("ENV-07 vale até o fim do dia no fuso da academia", async () => {
   const id = await treino();
   await envia(id, [tv1.id]);
   const meiaNoite = new Date("2026-12-29T03:00:00Z");
-  assert.equal(fimDoDia(T0, "America/Sao_Paulo").getTime(), meiaNoite.getTime());
-  assert.equal(fimDoDia(new Date("2026-12-29T02:59:00Z"), "America/Sao_Paulo").getTime(), meiaNoite.getTime());
-  assert.equal(fimDoDia(new Date("2026-03-08T06:00:00Z"), "America/New_York").toISOString(), "2026-03-09T04:00:00.000Z", "dia de 23 horas");
+  assert.equal(instante("2026-12-28", 1440, "America/Sao_Paulo").getTime(), meiaNoite.getTime());
+  assert.equal(instante("2026-03-08", 1440, "America/New_York").toISOString(), "2026-03-09T04:00:00.000Z", "dia de 23 horas");
+  assert.equal(instante("2026-03-08", 720, "America/New_York").toISOString(), "2026-03-08T16:00:00.000Z");
   assert.equal((await naTela(tv1, new Date(meiaNoite.getTime() - 1))).tipo, "treino");
   assert.equal((await naTela(tv1, meiaNoite)).tipo, "academia");
 });

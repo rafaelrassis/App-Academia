@@ -33,4 +33,5 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 
 - 28/12/2026, Rafael: spec aprovada. Com várias aulas ao mesmo tempo, o destaque mostra a de quem abriu (INI-09).
 - 28/12/2026, Rafael: "Precisa de atenção" mostra rascunho antigo só da própria pessoa, para não virar ruído (INI-10).
-- 28/12/2026, Rafael, depois do teste: abrir treino direto no Início, para os dois papéis (INI-11). No código estão INI-03, 05, 08, 10 e 11; o destaque e "Hoje nas TVs" entram com as specs 5 e 6.
+- 28/12/2026, Rafael, depois do teste: abrir treino direto no Início, para os dois papéis (INI-11). No código estão INI-02, 03, 05, 08, 10 e 11; o destaque entra com a spec 6.
+- 28/12/2026, Rafael: enviou o ícone do app (halter e kettlebell). Vale no celular, no navegador e no app instalado. O logo dentro das telas segue o kettlebell simples (INI-07), que é legível em tamanho pequeno.

@@ -4,7 +4,9 @@ import { exigirConta } from "../../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../../lib/servidor/banco.js";
 import { lerTreino } from "../../../../../../lib/servidor/treinos.js";
 import { listarTVs } from "../../../../../../lib/servidor/tvs.js";
-import { limparBlocos, problema } from "../../../../../../lib/treino.js";
+import { fusoDa } from "../../../../../../lib/servidor/noar.js";
+import { noFuso } from "../../../../../../lib/horario.js";
+import { limparBlocos, mesmoConteudo, problema } from "../../../../../../lib/treino.js";
 import Atualiza from "../../../../atualiza";
 import Revisar from "./revisar";
 
@@ -16,12 +18,13 @@ export default async function RevisarTreino({ params }) {
   if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
   if (problema({ nome: t.nome, blocos: limparBlocos(t.blocos) })) redirect(`/sistema/treinos/${t.id}?falta=1`);
   const tvs = (await listarTVs(banco, conta)).map((v) => ({
-    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: v.treinoId === t.id,
+    id: v.id, nome: v.nome, som: v.som, conectada: v.conectada, conteudo: v.conteudo, mostra: v.treinoId === t.id, ate: v.ate,
   }));
+  const hoje = noFuso(new Date(), await fusoDa(banco, conta.academiaId));
   return (
     <>
       <Atualiza segundos={5} />
-      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")} />
+      <Revisar key={t.id} id={t.id} nome={t.nome} versao={t.versao} tvs={tvs} blocos={t.blocos.length} divididoInicial={t.envioAtual?.duasTelas ?? false} mudou={!t.envioAtual || !mesmoConteudo(t, t.envioAtual)} hoje={hoje} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")} />
     </>
   );
 }

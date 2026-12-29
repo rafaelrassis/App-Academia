@@ -22,7 +22,7 @@ export default function Menu({ nome, papel, gestao }) {
           {item("/sistema", "Início")}
           {item("/sistema/treinos", "Treinos")}
           {item("/sistema/tvs", "TVs")}
-          {gestao && <><h3>Gestão</h3>{item("/sistema/contas", "Contas")}</>}
+          {gestao && <><h3>Gestão</h3>{item("/sistema/programacao", "Programação")}{item("/sistema/contas", "Contas")}</>}
           <h3>{nome}, {papel}</h3>
           {item("/sistema/conta", "Minha conta")}
         </nav>
