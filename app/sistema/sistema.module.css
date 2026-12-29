@@ -86,6 +86,8 @@
 .dlg::backdrop { background: rgba(0, 0, 0, 0.65); }
 .dlg form { display: grid; gap: 16px; }
 .dlg .lin { justify-content: flex-end; }
+.riscos { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -9px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.riscos:hover { background: rgba(255, 255, 255, .08); }
 .gaveta { composes: dlg; margin: 0; width: min(320px, calc(100vw - 48px)); height: 100dvh; max-height: none; border-radius: 0; }
 .gaveta .lin { justify-content: space-between; }
 .gaveta h3 { margin: 20px 0 6px; font: 600 13px Inter, sans-serif; color: var(--mut); }

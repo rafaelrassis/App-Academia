@@ -15,7 +15,9 @@ export default function Menu({ nome, papel, gestao }) {
   );
   return (
     <>
-      <button type="button" className={e.btn} aria-haspopup="dialog" onClick={() => dlg.current.showModal()}>Menu</button>
+      <button type="button" className={e.riscos} aria-label="Menu" aria-haspopup="dialog" onClick={() => dlg.current.showModal()}>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
       <dialog ref={dlg} className={e.gaveta} aria-labelledby="menu-t">
         <div className={e.lin}><h2 id="menu-t">Menu</h2><button type="button" className={e.btn} onClick={fecha}>Fechar</button></div>
         <nav aria-label="Principal">
