@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { temEmail } from "../../../../lib/servidor/correio.js";
+import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { academiaDoCadastro } from "../../../../lib/servidor/unidades.js";
+import { SEM_UNIDADE } from "../../../../lib/servidor/acesso.js";
 import { criarConta } from "../../acoes";
 import Formulario from "../formulario";
 import e from "../../sistema.module.css";
 
-export default function CriarConta() {
+export default async function CriarConta({ searchParams }) {
+  const { a: unidade } = await searchParams, academia = await academiaDoCadastro(obterBanco(), unidade); // UNI-07
   const comEmail = temEmail(); // ACE-23
   const voltar = <Link className={e.lk} href="/sistema/entrar">Voltar para entrar</Link>;
+  if (!academia) return <div className={e.cartao} style={{ padding: 0 }}><h1>{unidade ? "Link sem validade" : "Criar conta"}</h1><p className={e.mut}>{SEM_UNIDADE}</p>{voltar}</div>;
   return (
     <Formulario
       acao={criarConta}
+      codigo={unidade ? String(unidade) : undefined}
       titulo="Criar conta"
-      texto={comEmail ? "Depois de confirmar o e-mail, a gestão da academia aprova o seu acesso." : "A gestão da academia aprova o seu acesso."}
+      texto={`${academia.nome}. ${comEmail ? "Depois de confirmar o e-mail, a gestão aprova o seu acesso." : "A gestão aprova o seu acesso."}`}
       botao="Criar conta"
       campos={[
         { name: "nome", rotulo: "Nome", autoComplete: "name", maxLength: 80 },

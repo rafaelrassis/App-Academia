@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { copiarParaUnidade } from "../../../../lib/servidor/unidades.js";
 import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as treinos from "../../../../lib/servidor/treinos.js";
 import * as envios from "../../../../lib/servidor/envios.js";
@@ -150,4 +151,8 @@ export async function conferirEProximo(form) {
   await treinos.conferirPdf(obterBanco(), await exigirConta(), { id: form.get("id") });
   atualizar();
   redirect(`/sistema/treinos/conferir?n=${Number.parseInt(form.get("n"), 10) || 0}`);
+}
+
+export async function copiarPara(dados) {
+  return copiarParaUnidade(obterBanco(), await exigirConta(), dados ?? {});
 }

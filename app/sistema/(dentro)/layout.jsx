@@ -16,8 +16,9 @@ export default async function Dentro({ children }) {
   return (
     <>
       <header className={e.topo}>
-        <Menu nome={conta.nome} papel={papelDe(conta)} gestao={conta.papel === "GESTAO"} equipe={conta.equipe} />
+        <Menu nome={conta.nome} papel={papelDe(conta)} gestao={conta.papel === "GESTAO"} equipe={conta.equipe} atual={conta.academiaId} unidades={conta.unidades.map((u) => ({ id: u.id, nome: u.nome, papel: papelDe(u) }))} />
         <Link href="/sistema" className={e.marca} aria-label="Treino na TV, início"><Marca /></Link>
+        {conta.unidades.length > 1 && <span className={e.onde}>{conta.academia.nome}</span>}
         <Link href="/sistema/conta" className={e.eu} aria-label="Minha conta"><Cara conta={conta} /></Link>
         <Faixa inicial={minhas} agora={Date.now()} />
       </header>

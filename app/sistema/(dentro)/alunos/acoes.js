@@ -1,0 +1,16 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { obterBanco } from "../../../../lib/servidor/banco.js";
+import * as alunos from "../../../../lib/servidor/alunos.js";
+import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
+
+async function faz(acao, dados, quem = exigirConta) {
+  const r = await acao(obterBanco(), await quem(), dados ?? {});
+  if (r.ok) revalidatePath("/sistema/alunos");
+  return r;
+}
+export async function salvar(dados) { return faz(alunos.salvarAluno, dados); }
+export async function trocarLink(dados) { return faz(alunos.trocarLink, dados); }
+export async function arquivar(dados) { return faz(alunos.arquivarAluno, dados); }
+export async function apagar(dados) { return faz(alunos.apagarAluno, dados, exigirGestao); }

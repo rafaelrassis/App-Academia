@@ -148,7 +148,7 @@ test("CAL-09: treino repetido em vários dias, dia vazio, conflito na TV e permi
   assert.match((await marcarFeriado(banco, g, { data: dia(11), certo: true }, em)).erro, /Sala 1 já tem um horário/);
   assert.equal((await mapa())[11], "B");
   const outra = await banco.academia.create({ data: { nome: "Outra" } });
-  assert.match((await desmarcarFeriado(banco, { ...g, academiaId: outra.id }, { data: SEG }, em)).erro, /não está mais/);
+  assert.match((await desmarcarFeriado(banco, { ...g, academiaId: outra.id }, { data: SEG }, em)).erro, /gestão/);
 });
 
 test("CAL-12: os feriados de 2026 e 2027 batem com a lista oficial", async () => {

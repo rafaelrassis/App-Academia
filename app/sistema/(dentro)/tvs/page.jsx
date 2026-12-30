@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { chamarTVs } from "../../../../lib/servidor/aviso.js";
-import { LIMITE_TVS, listarTVs } from "../../../../lib/servidor/tvs.js";
+import { listarTVs } from "../../../../lib/servidor/tvs.js";
+import { limiteDeTVs } from "../../../../lib/servidor/cobranca.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { voltarTV } from "../../acoes";
 import Atualiza from "../../atualiza";
@@ -23,7 +24,7 @@ export default async function TVs() {
   const conta = await exigirConta();
   const banco = obterBanco();
   await chamarTVs(banco, conta);
-  const [tvs, todos] = await Promise.all([listarTVs(banco, conta), listarTreinos(banco, conta)]);
+  const [limite, tvs, todos] = await Promise.all([limiteDeTVs(banco, conta.academiaId), listarTVs(banco, conta), listarTreinos(banco, conta)]);
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");
   const gestao = conta.papel === "GESTAO", envia = !soEdita(conta);
@@ -38,17 +39,17 @@ export default async function TVs() {
         <div><h1>TVs</h1><p>{tvs.length ? `${on} de ${tvs.length} ${tvs.length === 1 ? "conectada" : "conectadas"}` : "Nenhuma TV ainda"}</p></div>
         <div className={e.lin}>
         <Link className={e.btn} href="/sistema/tvs/instalar">Preparar a TV</Link>
-        {gestao && tvs.length < LIMITE_TVS && (
+        {gestao && tvs.length < limite && (
           <Dialogo
             acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
-            texto={`No navegador da televisão, abra ${endereco}/tv1 (na segunda TV, /tv2). Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
+            texto={`No navegador da televisão, abra ${endereco}/tv1 (no mesmo aparelho, a segunda usa /tv2). Digite aqui o código que aparecer. Ela começa mostrando a Tela da academia.`}
             campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
           />
         )}
         </div>
       </div>
       {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
-      {gestao && tvs.length >= LIMITE_TVS && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa as {LIMITE_TVS} TVs do limite. Para trocar uma, desconecte antes.</p>}
+      {gestao && tvs.length >= limite && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa o limite de {limite} {limite === 1 ? "TV" : "TVs"}. Para trocar uma, desconecte antes.</p>}
       {envia && tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
       <div className={e.tvs}>
         {tvs.map((t) => (

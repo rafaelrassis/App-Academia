@@ -10,6 +10,7 @@ import { conferir, recuperar } from "../acoes";
 import { sugestoes } from "../../../../../lib/exercicios.js";
 import { listarExercicios, lerFotos } from "../../../../../lib/servidor/fotos.js";
 import { soEdita } from "../../../../../lib/servidor/permissao.js";
+import Copiar from "./copiar";
 import Editor from "./editor";
 import e from "../../../sistema.module.css";
 
@@ -26,7 +27,9 @@ export default async function EditarTreino({ params, searchParams }) {
       </>
     );
   }
+  const outras = conta.unidades.filter((u) => u.id !== conta.academiaId).map(({ id, nome }) => ({ id, nome })); // UNI-10
   return (
+    <>
     <Editor
       validar={(await searchParams).falta === "1"}
       pdf={t.pdfResumo && (
@@ -51,5 +54,7 @@ export default async function EditarTreino({ params, searchParams }) {
       exercicios={sugestoes((await listarExercicios(banco, conta)).sort((a, b) => b.treinos - a.treinos).map((x) => x.nome))}
       modalidades={await listarModalidades(banco, conta)}
     />
+    {outras.length > 0 && <Copiar id={t.id} unidades={outras} />}
+    </>
   );
 }

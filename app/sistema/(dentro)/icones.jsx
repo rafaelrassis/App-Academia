@@ -12,6 +12,11 @@ const DESENHO = {
   "/sistema/funcionamento": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
   "/sistema/relatorio": "M4 4v16h16M9 16v-5M13 16V8M17 16v-3",
   "/sistema/equipe": "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",
+  "/sistema/alunos": "M5 4h14v17H5zM9 2h6v4H9zM8.500 11h7M8.500 15h7",
+  "/sistema/site": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  "/sistema/plano": "M3 6h18v13H3zM3 10h18M7 15h4",
+  "/sistema/equipe/academias": "M4 21V5l8-3v19M12 9h8v12M3 21h18M8 8v0M8 12v0M8 16v0M16 13v0M16 17v0",
+  "/sistema/equipe/planos": "M12 3v18M16.500 7c-.5-1.500-2-2.500-4.500-2.500S7.500 6 7.500 8s1.500 3 4.500 3.700 4.500 1.700 4.500 3.800-2 3.500-4.500 3.500S7.800 18 7.300 16.300",
   "/sistema/contas": "M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.500M18 15c2 .8 3.500 2.500 3.500 5",
   "/sistema/conta": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6",
 };

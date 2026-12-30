@@ -1,6 +1,8 @@
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { listarContas } from "../../../../lib/servidor/contas.js";
+import { endereco } from "../../../../lib/servidor/correio.js";
+import Cadastro from "./cadastro";
 import Convidar from "./convidar";
 import Linha from "./linha";
 import e from "../../sistema.module.css";
@@ -31,6 +33,7 @@ export default async function Contas() {
         <p className={`${e.mut} ${e.peq}`}>Quem só edita monta treinos e o calendário, mas não envia para a TV nem dá aula.</p>
         {grupo("Desativadas", "DESATIVADA")}
         {grupo("Pedidos recusados", "RECUSADA")}
+        <Cadastro link={`${endereco()}/sistema/criar-conta?a=${conta.academia.publico}`} />
       </div>
     </>
   );

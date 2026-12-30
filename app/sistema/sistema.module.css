@@ -296,3 +296,13 @@ button.passo { cursor: pointer; }
 .solta span { position: absolute; left: 0; top: 0; padding: 1px 5px; background: #0c0d10; font: 600 11px/1.4 Inter, sans-serif; white-space: nowrap; border-radius: 0 0 4px 0; }
 .solta i { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; max-width: 60%; max-height: 80%; border-right: 5px solid var(--acc); border-bottom: 5px solid var(--acc); cursor: nwse-resize; touch-action: none; }
 .solta:hover, .solta:focus-visible { background: rgba(255, 255, 255, 0.16); z-index: 1; }
+
+/* Unidades, alunos, site e cobrança (specs 18 a 21) */
+.onde { min-width: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unidade { width: 100%; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.unidade span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.unidade small { color: var(--mut); font-size: 12px; font-weight: 500; }
+.unidade:disabled { cursor: default; }
+.pixQr { display: block; width: min(100%, 260px); margin: 0 auto; border-radius: 10px; }
+.area { composes: fld; min-height: 140px; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+@media (max-width: 480px) { .topo .marca { font-size: 0; gap: 0; } .topo:not(:has(.onde)) .marca { font-size: 21px; gap: 12px; } }

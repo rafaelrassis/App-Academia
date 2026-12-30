@@ -5,13 +5,17 @@ import { entrar } from "../../acoes";
 import Formulario from "../formulario";
 import e from "../../sistema.module.css";
 
-export default async function Entrar() {
+export const metadata = { referrer: "no-referrer" }; // pode carregar um convite
+
+export default async function Entrar({ searchParams }) {
   if (await contaAtual()) redirect("/sistema");
+  const { convite } = await searchParams;
   return (
     <Formulario
       acao={entrar}
+      codigo={convite ? String(convite) : undefined}
       titulo="Entrar"
-      texto="Acesse com a conta da sua academia."
+      texto={convite ? "Entre com a conta que você já tem para usar o convite." : "Acesse com a conta da sua academia."}
       botao="Entrar"
       campos={[
         { name: "email", rotulo: "E-mail", type: "email", autoComplete: "username", placeholder: "voce@academia.com.br" },

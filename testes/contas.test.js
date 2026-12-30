@@ -119,7 +119,7 @@ test("ACE-25 convite: uma pessoa, uma vez, já aprovada como professor", async (
   const lucas = await conta("lucas");
   assert.ok((await convidar(banco, lucas)).erro);
   const codigo = doLink(await convidar(banco, gestao));
-  assert.deepEqual(await lerConvite(banco, codigo), { academia: "Academia Um" });
+  assert.deepEqual(await lerConvite(banco, codigo), { academia: "Academia Um", papel: "PROFESSOR" });
   const dados = { codigo, nome: "Marina Alves", email: "marina@um.com", senha: SENHA };
   assert.ok((await aceitarConvite(banco, { ...dados, senha: "123" })).erro);
   assert.match((await aceitarConvite(banco, { ...dados, email: "lucas@um.com" })).erro, /não pode ser usado/);

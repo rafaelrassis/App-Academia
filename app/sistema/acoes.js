@@ -9,9 +9,11 @@ import * as contas from "../../lib/servidor/contas.js";
 import { avisar, avisarTVs, chavesDasTVs } from "../../lib/servidor/aviso.js";
 import * as tvs from "../../lib/servidor/tvs.js";
 import { trocarConteudo, voltarProgramacao } from "../../lib/servidor/envios.js";
+import { aceitarComConta, academiaDoCadastro, trocarUnidade } from "../../lib/servidor/unidades.js";
+import { vagaDeProfessor } from "../../lib/servidor/cobranca.js";
 import { enviarEmail, temEmail } from "../../lib/servidor/correio.js";
 import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
-import { apagarCodigo, exigirConta, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
+import { apagarCodigo, contaAtual, exigirConta, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
 
 // Depois da resposta: nem a demora nem uma falha de e-mail revelam se a conta existe.
 const semEsperar = (fazer) => after(async () => {
@@ -23,7 +25,8 @@ export async function entrar(_, form) {
   const r = await acesso.entrar(obterBanco(), { email: form.get("email"), senha: form.get("senha") });
   if (r.erro) return { erro: r.erro, email: String(form.get("email") ?? "") };
   await guardarCodigo(r.codigo);
-  redirect("/sistema");
+  const convite = String(form.get("codigo") ?? "");
+  redirect(/^[\w-]{10,200}$/.test(convite) ? `/sistema/convite?codigo=${convite}` : "/sistema"); // UNI-06
 }
 
 export async function sair() {
@@ -33,10 +36,11 @@ export async function sair() {
 }
 
 export async function criarConta(_, form) {
-  const dados = { nome: form.get("nome"), email: form.get("email"), senha: form.get("senha") };
+  const dados = { nome: form.get("nome"), email: form.get("email"), senha: form.get("senha"), unidade: form.get("codigo") || undefined };
   const { limpo, erro } = acesso.validarCadastro(dados);
   if (erro) return { erro, nome: limpo.nome, email: limpo.email };
   const banco = obterBanco();
+  if (!(await academiaDoCadastro(banco, dados.unidade))) return { erro: acesso.SEM_UNIDADE, nome: limpo.nome, email: limpo.email };
   if (!temEmail()) {
     const r = await acesso.cadastrarSemEmail(banco, dados);
     return r.erro ? { ...r, nome: limpo.nome, email: limpo.email } : r;
@@ -125,4 +129,21 @@ export async function mudarTV(_, form) {
   revalidatePath("/sistema/tvs");
   // Em erro, devolve o que a pessoa digitou.
   return r.ok ? r : { ...r, nome: String(dados.nome ?? ""), codigo: String(dados.codigo ?? "") };
+}
+
+// UNI-05 e 06
+export async function mudarUnidade(academiaId) {
+  const conta = await contaAtual();
+  if (!conta) redirect("/sistema/entrar");
+  const r = await trocarUnidade(obterBanco(), conta, { codigo: await lerCodigo(), academiaId });
+  if (r.ok) revalidatePath("/sistema", "layout");
+  return r;
+}
+export async function usarConvite(_, form) {
+  const conta = await contaAtual();
+  if (!conta) redirect("/sistema/entrar");
+  const r = await aceitarComConta(obterBanco(), conta, { convite: form.get("codigo"), codigo: await lerCodigo() }, { vaga: vagaDeProfessor });
+  if (r.erro) return r;
+  revalidatePath("/sistema", "layout");
+  redirect("/sistema");
 }

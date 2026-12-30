@@ -8,7 +8,7 @@ import a from "./aluno.module.css";
 const CHAVE = "treino-feitos";
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) ?? {}; } catch { return {}; } };
 
-export default function Treino({ academia, treinos }) {
+export default function Treino({ academia, treinos, limpar, rodape = "As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar." }) {
   const [qual, setQual] = useState(treinos[0].id);
   const [feitos, setFeitos] = useState({}); // ALU-05: só neste aparelho, e só do treino aberto
   const t = treinos.find((x) => x.id === qual) ?? treinos[0];
@@ -22,6 +22,8 @@ export default function Treino({ academia, treinos }) {
     setFeitos(novo);
     try { localStorage.setItem(CHAVE, JSON.stringify(novo)); } catch { /* sem armazenamento: vale até fechar */ }
   };
+  // A ficha é a mesma toda semana: dá para começar de novo (ALN-04).
+  const zerar = () => { const { [t.id]: _, ...resto } = feitos; setFeitos(resto); try { localStorage.setItem(CHAVE, JSON.stringify(resto)); } catch { /* idem */ } };
   return (
     <>
       <p className={a.mut}>{academia}</p>
@@ -40,7 +42,8 @@ export default function Treino({ academia, treinos }) {
           ))}
         </section>
       ))}
-      <p className={a.mut}>As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar.</p>
+      {limpar && (feitos[t.id] ?? []).length > 0 && <button type="button" className={a.zerar} onClick={zerar}>Desmarcar tudo</button>}
+      <p className={a.mut}>{rodape}</p>
     </>
   );
 }

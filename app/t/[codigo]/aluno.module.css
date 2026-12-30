@@ -16,3 +16,4 @@
 .ex img { flex: none; width: 96px; height: 72px; object-fit: contain; border-radius: 8px; background: #fff; }
 .ex i { flex: none; width: 28px; color: var(--acc); }
 .ex i svg { width: 24px; height: 24px; }
+.zerar { min-height: 48px; border: 1px solid #2b2e35; border-radius: 10px; background: #15171c; color: inherit; font: 600 15px Inter, sans-serif; }
