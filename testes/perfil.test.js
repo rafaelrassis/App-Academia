@@ -13,6 +13,7 @@ import { mandarRecado, tirarRecado } from "../lib/servidor/recado.js";
 import { atualizarUsos, salvarBloco, listarBlocos, usosDoBloco } from "../lib/servidor/blocos.js";
 import { avisarEsquecida, chavePublica, desligarAparelho, ligarAparelho, temAparelho } from "../lib/servidor/celular.js";
 import { salvarAnuncio, removerAnuncio, listarAnuncios } from "../lib/servidor/anuncios.js";
+import { lerComprovante } from "../lib/servidor/exibicoes.js";
 import { lerRelatorio } from "../lib/servidor/relatorio.js";
 
 let g, prof, tv, chave, A;
@@ -138,5 +139,14 @@ test("REL-07 e 08: a conta da TV soma, não repete lote e continua depois de rem
   await removerAnuncio(banco, g, { id: w });
   const { anunciantes } = await lerRelatorio(banco, g, 7, { agora: mais(3) });
   assert.deepEqual(anunciantes.map((a) => [a.nome.toLowerCase(), a.vezes, a.segundos, a.dias, a.anuncios.map((x) => [x.titulo, x.vezes])]), [["loja do zé", 6, 60, 2, [["Whey", 4], ["Creatina", 2]]], ["pilates", 1, 10, 1, [["Pilates", 1]]]]);
+  // REL-09
+  await banco.exibicao.create({ data: { academiaId: g.academiaId, dia: "2026-11-30", anuncioId: "v", titulo: "Antigo", anunciante: "Loja do Zé", vezes: 5, segundos: 50 } });
+  const comp = async (periodo, agora = mais(3)) => { const c = await lerComprovante(banco, g, { nome: "Loja do Zé", periodo }, { agora }); return [c.de, c.ate, c.vezes, c.dias]; };
+  assert.deepEqual(await comp("mes"), ["2026-12-01", "2026-12-30", 6, 2]);
+  assert.deepEqual(await comp("passado"), ["2026-11-01", "2026-11-30", 5, 1]);
+  assert.deepEqual(await comp("passado", new Date("2027-01-15T12:00:00Z")), ["2026-12-01", "2026-12-31", 6, 2]);
+  assert.deepEqual(await comp(90), ["2026-10-02", "2026-12-30", 11, 3]);
+  assert.deepEqual(await comp(7, new Date("2027-03-01T12:00:00Z")), ["2027-02-23", "2027-03-01", 0, 0]);
+  assert.match((await lerComprovante(banco, prof, { nome: "x" }, { agora: T0 })).erro, /gestão/);
   await assert.rejects(lerRelatorio(banco, prof, 7, { agora: T0 }), /gestão/);
 });

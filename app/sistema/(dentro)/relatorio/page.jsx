@@ -3,12 +3,12 @@ import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { lerRelatorio, PERIODOS } from "../../../../lib/servidor/relatorio.js";
 import { dataCurta, DIAS } from "../../../../lib/horario.js";
+import { hexDa } from "../../../../lib/aparencia.js";
+import Comprovante from "./comprovante";
+import { emDias, naTela, tempo, vezes } from "./textos.js";
 import e from "../../sistema.module.css";
 
 const aulas = (n) => (n === 1 ? "1 aula" : `${n} aulas`);
-const vezes = (n) => (n === 1 ? "1 vez" : `${n.toLocaleString("pt-BR")} vezes`);
-const naTela = (s) => (s < 60 ? `${s} s` : tempo(Math.round(s / 60)));
-const tempo = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`);
 
 export default async function Relatorio({ searchParams }) {
   const conta = await exigirGestao();
@@ -40,8 +40,9 @@ export default async function Relatorio({ searchParams }) {
         <h2>Anunciantes</h2>
         {r.anunciantes.map((a) => (
           <div key={a.nome} className={e.linha}>
-            <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>{naTela(a.segundos)} na tela, em {a.dias === 1 ? "1 dia" : `${a.dias} dias`}{a.anuncios.length > 1 && <><br />{a.anuncios.map((x) => `${x.titulo}: ${vezes(x.vezes)}`).join(". ")}</>}</span></div>
+            <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>{naTela(a.segundos)} na tela, em {emDias(a.dias)}{a.anuncios.length > 1 && <><br />{a.anuncios.map((x) => `${x.titulo}: ${vezes(x.vezes)}`).join(". ")}</>}</span></div>
             <b>{vezes(a.vezes)}</b>
+            <Comprovante nome={a.nome} dias={r.dias} cor={hexDa(conta.academia.cor)} />
           </div>
         ))}
         {!r.anunciantes.length && <p className={e.mut} style={{ marginTop: 8 }}>Nenhum anúncio passou neste período.</p>}
