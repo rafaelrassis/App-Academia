@@ -17,7 +17,8 @@ import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
 import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
-import { PAPEL } from "../papeis";
+import { papelDe } from "../papeis";
+import { NAO_ENVIA, soEdita } from "../../../lib/servidor/permissao.js";
 import Quadro from "../quadro";
 import Recado from "./tvs/recado";
 import e from "../sistema.module.css";
@@ -29,7 +30,7 @@ export default async function Inicio({ searchParams }) {
   const { aviso } = await searchParams;
   const banco = obterBanco();
   await chamarTVs(banco, conta);
-  const gestao = conta.papel === "GESTAO";
+  const gestao = conta.papel === "GESTAO", envia = !soEdita(conta);
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
   // PDF-17
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
@@ -45,10 +46,10 @@ export default async function Inicio({ searchParams }) {
   const naAula = aula && tvs.find((t) => t.aula === aula.id);
   const vitrine = tvs.find((t) => !soAds(t)) ?? tvs[0];
   const previa = naAula ? `tv=${naAula.id}&v=${naAula.envioId}` : prox ? `treino=${prox.treinoId}&enviado=1` : seu ? `treino=${seu.id}` : !aula && tvs.length ? `tv=${vitrine.id}&v=${vitrine.envioId ?? ""}` : null;
-  const treinos = todos.filter((t) => !t.importacaoId).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, conferir: gestao ? contarMudancas(t.blocos) : 0 }));
+  const treinos = todos.filter((t) => !t.importacaoId).map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome", estado: estadoTreino(t, onde.get(t.id)), meu: t.mudadoPorId === conta.id, de: gestao && soEdita(t.mudadoPor) ? t.mudadoPor.nome : "", conferir: gestao ? contarMudancas(t.blocos) : 0 }));
   // INI-03, 08 e 10
   const deTreino = (estado, texto, so = () => true) => treinos.filter((t) => t.estado === estado && so(t)).slice(0, 3)
-    .map((t) => ({ chave: t.id, titulo: t.nome, texto, href: `/sistema/treinos/${t.id}` }));
+    .map((t) => ({ chave: t.id, titulo: t.nome, texto: typeof texto === "string" ? texto : texto(t), href: `/sistema/treinos/${t.id}` }));
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
@@ -61,16 +62,17 @@ export default async function Inicio({ searchParams }) {
     // INI-12. "Sem som" foi escolha de alguém na TV: não avisa.
     ...tvs.filter((t) => t.conectada && !soAds(t) && t.som === "NAO_ATIVADO").map((t) => ({ chave: `s-${t.id}`, titulo: `TV ${t.nome}`, texto: "Som não ativado: o fim do descanso não apita. Na TV, toque em Ativar o som", href: "/sistema/tvs" })),
     ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV", (t) => !t.conferir),
-    ...deTreino("Rascunho", "Rascunho seu, ainda não enviado", (t) => t.meu),
+    ...deTreino("Rascunho", (t) => (t.de ? `Feito por ${t.de.split(" ")[0]}, que só edita. Falta enviar` : "Rascunho seu, ainda não enviado"), (t) => t.meu || t.de),
   ];
   const agora = new Date();
   const h = Number(agora.toLocaleString("en-US", { ...FUSO, hour: "numeric", hourCycle: "h23" }));
   return (
     <>
       {aviso === "gestao" && <p className={e.aviso} role="status">{SO_GESTAO}</p>}
+      {aviso === "edita" && !envia && <p className={e.aviso} role="status">{NAO_ENVIA}</p>}
       <div className={e.cab}>
         <h1>{h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, {conta.nome.split(" ")[0]}</h1>
-        <p>{agora.toLocaleDateString("pt-BR", { ...FUSO, weekday: "long", day: "numeric", month: "long" })}<br />{PAPEL[conta.papel]}, {conta.academia.nome}</p>
+        <p>{agora.toLocaleDateString("pt-BR", { ...FUSO, weekday: "long", day: "numeric", month: "long" })}<br />{papelDe(conta)}, {conta.academia.nome}</p>
       </div>
       <div className={e.pilha}>
         <section className={`${e.cx} ${e.destaque}`}>
@@ -82,7 +84,8 @@ export default async function Inicio({ searchParams }) {
                 : <><h2>Nenhuma aula programada até o fim do dia</h2><p className={e.mut}>Escolha um treino para começar.</p></>}
           </div>
           <div className={e.lin} style={{ marginTop: 16 }}>
-            {aula ? <Link className={e.pri} href={`/sistema/aulas/${aula.id}`}>Controlar a aula</Link>
+            {!envia ? <Link className={e.pri} href={prox ? `/sistema/treinos/${prox.treinoId}` : seu ? `/sistema/treinos/${seu.id}` : "/sistema/treinos"}>{prox || seu ? "Ver treino" : "Abrir treinos"}</Link>
+              : aula ? <Link className={e.pri} href={`/sistema/aulas/${aula.id}`}>Controlar a aula</Link>
               : prox ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${prox.treinoId}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${prox.treinoId}`}>Ver treino</Link></>
                 : seu ? <><Link className={e.pri} href={`/sistema/aulas/nova?treino=${seu.id}`}>Iniciar aula</Link><Link className={e.btn} href={`/sistema/treinos/${seu.id}`}>Ver treino</Link></>
                 : <Link className={e.pri} href="/sistema/treinos">Escolher treino</Link>}
@@ -90,14 +93,14 @@ export default async function Inicio({ searchParams }) {
           </div>
           {previa && <Quadro src={previa} titulo={seu ? `Prévia de ${seu.nome}` : naAula || !prox ? `Agora na TV ${(naAula || vitrine).nome}` : `Prévia de ${prox.nome}`} />}
         </section>
-        {tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
+        {envia && tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
         {hoje.length + outras.length > 0 && (
           <section className={e.cx}>
             <h2>Hoje nas TVs</h2>
             {outras.map((a) => (
               <div key={a.id} className={e.linha}>
                 <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>Em aula com {a.por.split(" ")[0]}, {juntar(a.tvs)}</span></div>
-                <Link className={e.btn} href={`/sistema/aulas/${a.id}`} aria-label={`Controlar a aula: ${a.nome}`}>Controlar</Link>
+                {envia && <Link className={e.btn} href={`/sistema/aulas/${a.id}`} aria-label={`Controlar a aula: ${a.nome}`}>Controlar</Link>}
               </div>
             ))}
             {hoje.map((h) => (
@@ -114,7 +117,7 @@ export default async function Inicio({ searchParams }) {
             {restoDoDia.map((t) => (
               <div key={t.id} className={e.linha}>
                 <div className={e.quem}><b>{t.nome}</b></div>
-                <div className={e.lin}><Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Ver treino: ${t.nome}`}>Ver treino</Link><Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link></div>
+                <div className={e.lin}><Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Ver treino: ${t.nome}`}>Ver treino</Link>{envia && <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>}</div>
               </div>
             ))}
           </section>
@@ -140,8 +143,8 @@ export default async function Inicio({ searchParams }) {
               <div className={e.quem}><b>{t.nome}</b><span className={`${e.mut} ${e.peq}`}>{t.estado}</span></div>
               <div className={e.lin}>
                 <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Abrir: ${t.nome}`}>Abrir</Link>
-                <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>
-                <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>
+                {envia && <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>}
+                {envia && <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>}
               </div>
             </div>
           ))}

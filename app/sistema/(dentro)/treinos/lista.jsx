@@ -8,7 +8,7 @@ import e from "../../sistema.module.css";
 const COR = { "Em aula": "ok", "Na TV": "ok", "Mudanças não enviadas": "atento" };
 
 // TRE-01 e TRE-23
-export default function Lista({ treinos, modalidades }) {
+export default function Lista({ treinos, modalidades, envia }) {
   const [busca, setBusca] = useState("");
   const [mod, setMod] = useState("");
   const [per, setPer] = useState("");
@@ -43,8 +43,8 @@ export default function Lista({ treinos, modalidades }) {
             <span className={e[COR[t.estado]] ?? e.selo}>{t.estado}</span>
             <div className={e.lin}>
               <Link className={e.btn} href={`/sistema/treinos/${t.id}`} aria-label={`Editar: ${t.nome}`}>Editar</Link>
-              <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>
-              <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>
+              {envia && <Link className={e.btn} href={`/sistema/treinos/${t.id}/revisar`} aria-label={`Enviar para a TV: ${t.nome}`}>Enviar para a TV</Link>}
+              {envia && <Link className={e.btn} href={`/sistema/aulas/nova?treino=${t.id}`} aria-label={`Iniciar aula: ${t.nome}`}>Iniciar aula</Link>}
             </div>
           </div>
         ))}

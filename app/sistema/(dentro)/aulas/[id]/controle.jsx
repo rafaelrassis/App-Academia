@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { aSeguir, avancada, comModo, MODOS, modoDe, noMinuto, passagem, relogio, tempos } from "../../../../../lib/aula.js";
 import { cadencia, descansoDe, frase } from "../../../../../lib/treino.js";
@@ -69,6 +70,7 @@ export default function Controle({ inicial, agora: comeco }) {
         <section className={e.conflito} role="alert">
           <p><b>A aula continua?</b> Ninguém toca no controle há 30 minutos. Sem resposta, ela encerra sozinha 3 horas depois do último toque.</p>
           <div className={e.lin}><button type="button" className={e.pri} onClick={() => mandar("continuar")}>Sim, continua</button></div>
+          <p className={e.peq}><Link className={e.lk} href="/sistema/conta">Receber este aviso no celular</Link></p>
         </section>
       )}
       {semRede && <p className={e.alerta} role="status">Sem conexão neste aparelho. A aula segue nas TVs.</p>}

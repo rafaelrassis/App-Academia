@@ -16,7 +16,7 @@ function contar(f) {
   return f.tirou ? `${f.nome} saiu de ${dataCurta(f.data)}.` : `${f.nome} ficou em ${dataCurta(f.data)}${f.trocou?.length ? `, no lugar de ${juntar(f.trocou)}` : ""}.`;
 }
 
-export default function Mes({ dias, hoje, treinos, gestao, marcar }) {
+export default function Mes({ envia, dias, hoje, treinos, gestao, marcar }) {
   const [aberto, setAberto] = useState(gestao && marcar ? { livre: true, data: marcar } : null);
   const [feito, setFeito] = useState(null);
   const [erro, setErro] = useState("");
@@ -117,7 +117,7 @@ export default function Mes({ dias, hoje, treinos, gestao, marcar }) {
           <form key={`${aberto.t.id}-${aberto.data}`} onSubmit={(ev) => { ev.preventDefault(); mover(aberto.data, aberto.t, new FormData(ev.currentTarget).get("para")); }}>
             <h2 id="dia-t">{aberto.t.nome}</h2>
             <p className={e.mut}>{dataCurta(aberto.data)}{aberto.t.tvs.length ? `. Na TV ${juntar(aberto.t.tvs)}` : ""}</p>
-            <div className={e.lin}><Link className={e.btn} href={`/sistema/treinos/${aberto.t.id}`}>Ver treino</Link><Link className={e.btn} href={`/sistema/aulas/nova?treino=${aberto.t.id}`}>Iniciar aula</Link></div>
+            <div className={e.lin}><Link className={e.btn} href={`/sistema/treinos/${aberto.t.id}`}>Ver treino</Link>{envia && <Link className={e.btn} href={`/sistema/aulas/nova?treino=${aberto.t.id}`}>Iniciar aula</Link>}</div>
             {!aberto.passou && <label className={e.campo}>Mudar para<input type="date" name="para" required className={e.fld} min={hoje} defaultValue={aberto.data} /></label>}
             <p className={e.erro} role="alert">{erro}</p>
             <div className={e.lin}>

@@ -5,6 +5,7 @@ import { lerMes } from "../../../../lib/servidor/calendario.js";
 import { fusoDa } from "../../../../lib/servidor/noar.js";
 import { listarTreinos } from "../../../../lib/servidor/treinos.js";
 import { noFuso } from "../../../../lib/horario.js";
+import { soEdita } from "../../../../lib/servidor/permissao.js";
 import Mes from "./mes";
 import e from "../../sistema.module.css";
 
@@ -27,7 +28,7 @@ export default async function Calendario({ searchParams }) {
         <h2 aria-live="polite">{nome(mes)}</h2>
         <Link className={e.btn} href={vai(1)} scroll={false} aria-label={`Próximo mês, ${nome(outro(mes, 1))}`}>Próximo</Link>
       </nav>
-      <Mes key={mes} dias={dias} marcar={dias.some((d) => d.data === feriado && d.nacional && !d.feriado && d.data >= hoje) ? feriado : null} hoje={hoje} gestao={conta.papel === "GESTAO"} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
+      <Mes key={mes} dias={dias} marcar={dias.some((d) => d.data === feriado && d.nacional && !d.feriado && d.data >= hoje) ? feriado : null} hoje={hoje} envia={!soEdita(conta)} gestao={conta.papel === "GESTAO"} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
     </>
   );
 }

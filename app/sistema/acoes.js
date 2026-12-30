@@ -83,6 +83,8 @@ export async function mudarConta(_, form) {
     recusar: () => contas.responderPedido(banco, ator, { id, aprovar: false }, correio),
     professor: () => contas.mudarPapel(banco, ator, { id, papel: "PROFESSOR" }),
     gestao: () => contas.mudarPapel(banco, ator, { id, papel: "GESTAO" }),
+    edita: () => contas.mudarEnvio(banco, ator, { id, soEdita: true }),
+    envia: () => contas.mudarEnvio(banco, ator, { id, soEdita: false }),
     desativar: () => contas.desativar(banco, ator, { id }),
     reativar: () => contas.reativar(banco, ator, { id }),
     link: () => contas.linkDeSenha(banco, ator, { id }),

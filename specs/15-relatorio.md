@@ -13,6 +13,8 @@ A gestão vê se o sistema está sendo usado: quantas aulas, por quem e com quai
 - **REL-03** Período de 7, 30 (padrão) ou 90 dias, até hoje, no fuso da academia.
 - **REL-04** Mostra aulas e tempo por professor, os 10 treinos mais usados e as aulas por dia da semana.
 - **REL-05** Aula esquecida aberta conta até o último toque no controle. **[novo]**
+- **REL-07** "Anunciantes" mostra, no período, quantas vezes cada anunciante passou e o tempo total na tela, somando as TVs, com a conta de cada anúncio. Anúncio sem anunciante aparece pelo título, e o que já foi removido continua na conta. **[novo]**
+- **REL-08** Quem conta é a própria TV, quando o anúncio entra na tela; prévia não conta. Ela manda a conta de tempos em tempos, em até 30 minutos, e guarda o que passou sem internet por até 7 dias. **[novo]**
 - **REL-06** Só a gestão vê, e só da própria academia.
 
 ## Critérios de aceite
@@ -24,3 +26,4 @@ A gestão vê se o sistema está sendo usado: quantas aulas, por quem e com quai
 
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com o relatório de uso.
 - O histórico começa em 29/12/2026: antes disso as aulas eram apagadas depois de 24 horas.
+- 30/12/2026, Rafael: "Sim" à ideia de contar quantas vezes cada anunciante passou (REL-07 e 08). A contagem começa em 30/12/2026.

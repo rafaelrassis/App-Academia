@@ -69,6 +69,7 @@ model Academia {
   feriados      Feriado[]
   logos         Logo[]
   convites      Convite[]
+  exibicoes     Exibicao[]
 }
 
 model Conta {
@@ -92,8 +93,55 @@ model Conta {
   documentos    DocumentoNovo[]
   /// Equipe do Treino na TV: vê os documentos de todas as academias (PDF-23). Só se liga pelo banco.
   equipe        Boolean      @default(false)
+  /// Monta treinos, mas não envia, não troca a TV e não dá aula (ACE-27). Só vale para professor.
+  soEdita       Boolean      @default(false)
+  cref          String       @default("")
+  foto          FotoDeConta?
+  aparelhos     Aparelho[]
 
   @@index([academiaId, situacao])
+}
+
+/// Foto do perfil (ACE-28). Trocar cria outro id, para o aparelho não mostrar a velha.
+model FotoDeConta {
+  id      String @id @default(uuid())
+  contaId String @unique
+  conta   Conta  @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  dados   Bytes
+}
+
+/// Aparelho que aceita avisos com o app fechado (AUL-37). `endereco` é o do serviço de avisos do navegador.
+model Aparelho {
+  endereco String   @id
+  contaId  String
+  conta    Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  p256dh   String
+  auth     String
+  criadoEm DateTime @default(now())
+
+  @@index([contaId])
+}
+
+/// O par que assina os avisos. Uma linha só, criada na primeira vez: trocar desliga todos os aparelhos.
+model ChaveDeAviso {
+  id      Int    @id @default(1)
+  publica String
+  privada String
+}
+
+/// Quantas vezes cada anúncio passou, por dia (REL-07). Fica mesmo depois de o anúncio sair, por isso repete os nomes.
+model Exibicao {
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD, no fuso da academia
+  dia        String
+  anuncioId  String
+  titulo     String
+  anunciante String
+  vezes      Int
+  segundos   Int
+
+  @@id([academiaId, dia, anuncioId])
 }
 
 model Sessao {
@@ -181,6 +229,8 @@ model TV {
   vistaEm    DateTime
   /// Última vez que o sistema perguntou se ela está aí (CON-13).
   chamadaEm  DateTime?
+  /// O último lote de exibições recebido: o mesmo não conta duas vezes (REL-08).
+  lote       String    @default("")
   criadaEm   DateTime  @default(now())
 
   /// O que ela passa (ADS-16): "tudo", "treino" ou "propaganda".
@@ -236,6 +286,8 @@ model Aula {
   pausadaEm   DateTime?
   descansoAte DateTime?
   toqueEm     DateTime
+  /// Quando o celular foi avisado de que ela ficou sem toque (AUL-37).
+  avisadaEm   DateTime?
   encerradaEm DateTime?
   /// Sobe a cada comando.
   versao      Int       @default(1)

@@ -9,6 +9,7 @@ import { quandoMudou } from "../quando";
 import { conferir, recuperar } from "../acoes";
 import { sugestoes } from "../../../../../lib/exercicios.js";
 import { listarExercicios, lerFotos } from "../../../../../lib/servidor/fotos.js";
+import { soEdita } from "../../../../../lib/servidor/permissao.js";
 import Editor from "./editor";
 import e from "../../../sistema.module.css";
 
@@ -41,6 +42,7 @@ export default async function EditarTreino({ params, searchParams }) {
       key={t.id}
       fotosIniciais={await lerFotos(banco, conta.academiaId)}
       contaId={conta.id}
+      envia={!soEdita(conta)}
       gestao={conta.papel === "GESTAO"}
       inicial={{ id: t.id, versao: t.versao, nome: t.nome, modalidade: t.modalidade, blocos: limparBlocos(t.blocos) }}
       mudouInicial={quandoMudou(t.mudadoPor.nome, t.mudadoEm)}

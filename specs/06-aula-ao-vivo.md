@@ -63,6 +63,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-19** Encerrar pede confirmação e devolve as TVs à [ordem normal](05-programacao.md).
 - **AUL-20** Fechar o app ou perder a internet no celular não para a aula. Outro aparelho logado pode assumir o controle. **[novo]**
 - **AUL-22** Aula sem nenhum toque por 30 minutos avisa o professor; sem resposta, encerra sozinha em 3 horas. **[novo]**
+- **AUL-37** O aviso da AUL-22 chega também no celular com o app fechado, uma vez a cada 30 minutos sem toque, e abre o controle da aula. Cada pessoa liga em "Minha conta", em cada aparelho. Vai para quem iniciou; se essa pessoa não ligou em nenhum aparelho, vai para a gestão que ligou. No iPhone, o app precisa estar na Tela de Início. **[novo]**
 - **AUL-23** Só quem iniciou a aula ou a gestão pode encerrá-la. **[novo]**
 
 ## Critérios de aceite
@@ -87,3 +88,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (AUL-32).
 - 30/12/2026, Rafael: "Sim" à etapa 1, com a aula que avança sozinha (AUL-33). Os 10 segundos são proposta do Claude.
 - 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. As regras AUL-34 a 36 são proposta do Claude.
+- 30/12/2026, Rafael: "Sim" à primeira parte da etapa 4, com o aviso de aula esquecida no celular (AUL-37).

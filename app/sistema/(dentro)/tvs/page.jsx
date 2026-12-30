@@ -11,6 +11,7 @@ import { recadoAgora } from "../../../../lib/servidor/recado.js";
 import Dialogo from "./dialogo";
 import { soAds } from "../../../../lib/anuncio.js";
 import Recado from "./recado";
+import { soEdita } from "../../../../lib/servidor/permissao.js";
 import Uso from "./uso";
 import e from "../../sistema.module.css";
 
@@ -23,7 +24,7 @@ export default async function TVs() {
   const [tvs, todos] = await Promise.all([listarTVs(banco, conta), listarTreinos(banco, conta)]);
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");
-  const gestao = conta.papel === "GESTAO";
+  const gestao = conta.papel === "GESTAO", envia = !soEdita(conta);
   const { cor, recado, relogio, nome: casa, logoId, logoPlaca, recadoHora } = conta.academia;
   const cara = encodeURIComponent(JSON.stringify([casa, cor, recado, relogio, logoId, logoPlaca, recadoHora, conta.academia.qrTreino])); // a prévia refaz quando a Aparência muda
   const on = tvs.filter((t) => t.conectada).length;
@@ -46,7 +47,7 @@ export default async function TVs() {
       </div>
       {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
       {gestao && tvs.length >= LIMITE_TVS && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa as {LIMITE_TVS} TVs do limite. Para trocar uma, desconecte antes.</p>}
-      {tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
+      {envia && tvs.length > 0 && <Recado atual={recadoAgora(conta.academia, new Date())} />}
       <div className={e.tvs}>
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
@@ -65,12 +66,12 @@ export default async function TVs() {
             {t.conectada && t.vigilia && t.vigilia !== "trava" && <p className={e.peq}>Esta TV pode apagar ou mostrar o descanso de tela no meio do dia. <Link className={e.lk} href="/sistema/tvs/instalar">Ver como evitar</Link></p>}
             {gestao ? <Uso id={t.id} nome={t.nome} uso={t.uso} /> : t.uso !== "tudo" && <p className={`${e.mut} ${e.peq}`}>{soAds(t) ? "Passa propaganda quando ninguém envia um treino ou inicia uma aula." : "Passa só treino."}</p>}
             <div className={e.lin}>
-              {t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
-              {!t.aula && <Dialogo
+              {envia && t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
+              {envia && !t.aula && <Dialogo
                 acao="trocar" id={t.id} abrir="Trocar conteúdo" titulo={`Trocar conteúdo da ${t.nome}`} ok="Trocar" treinos={enviados}
                 texto={`Vale ${t.ate}.${t.conectada ? "" : " Esta TV está sem conexão: ela muda quando voltar."}${enviados.length ? "" : " Os treinos aparecem aqui depois do primeiro envio."}`}
               />}
-              {t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}
+              {envia && t.manual && <form action={voltarTV}><input type="hidden" name="id" value={t.id} /><button className={e.btn}>Voltar para a programação</button></form>}
               {conta.academia.qrTreino && <a className={e.btn} href={`/t/${t.publico}`} target="_blank" rel="noreferrer">Ver no celular</a>}
               {conta.academia.qrTreino && <Link className={e.btn} href={`/sistema/cartaz/${t.id}`}>Imprimir QR code</Link>}
               <a className={e.btn} href={`/sistema/tv/previa?tv=${t.id}&viva=1`} target="_blank" rel="noreferrer">Tela cheia</a>

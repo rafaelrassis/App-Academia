@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { exigirConta } from "../../../../../lib/servidor/sessao.js";
+import { exigirQuemEnvia } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { lerTreino } from "../../../../../lib/servidor/treinos.js";
 import { chamarTVs } from "../../../../../lib/servidor/aviso.js";
@@ -13,7 +13,7 @@ import Nova from "./nova";
 import e from "../../../sistema.module.css";
 
 export default async function NovaAula({ searchParams }) {
-  const conta = await exigirConta();
+  const conta = await exigirQuemEnvia();
   const banco = obterBanco();
   const q = await searchParams, t = await lerTreino(banco, conta, q.treino);
   if (!t) notFound();

@@ -8,10 +8,10 @@ const SEM_RESPOSTA = "Sem resposta do servidor. Confira a internet e tente de no
 const treinos = (n) => (n === 1 ? "1 treino" : `${n} treinos`);
 
 // BLO-18 a 20. `lista`: já lida por quem abriu, ou nada.
-export default function Usos({ bloco, menos, lista: pronta, fechar }) {
+export default function Usos({ bloco, menos, lista: pronta, envia, fechar }) {
   const [lista, setLista] = useState(pronta ?? null);
   const [mudas, setMudas] = useState({}); // marcado ou não à mão
-  const [enviar, setEnviar] = useState(true);
+  const [enviar, setEnviar] = useState(envia);
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState("");
   const [feito, setFeito] = useState(null);
@@ -57,7 +57,7 @@ export default function Usos({ bloco, menos, lista: pronta, fechar }) {
                     </label>
                   ))}
                 </div>
-                {naTV > 0 && <label className={e.op}><input type="checkbox" checked={enviar} disabled={indo} onChange={(ev) => setEnviar(ev.target.checked)} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Enviar também para a TV</b><span className={`${e.mut} ${e.peq}`}>Vale para {naTV === 1 ? "1 treino já enviado" : `${naTV} treinos já enviados`}. Quem tem outra mudança esperando não é enviado</span></span></label>}
+                {envia && naTV > 0 && <label className={e.op}><input type="checkbox" checked={enviar} disabled={indo} onChange={(ev) => setEnviar(ev.target.checked)} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Enviar também para a TV</b><span className={`${e.mut} ${e.peq}`}>Vale para {naTV === 1 ? "1 treino já enviado" : `${naTV} treinos já enviados`}. Quem tem outra mudança esperando não é enviado</span></span></label>}
               </>
             )}
           </>

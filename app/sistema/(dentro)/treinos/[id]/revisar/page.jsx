@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { exigirConta } from "../../../../../../lib/servidor/sessao.js";
+import { exigirQuemEnvia } from "../../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../../lib/servidor/banco.js";
 import { lerTreino, listarTreinos } from "../../../../../../lib/servidor/treinos.js";
 import { chamarTVs } from "../../../../../../lib/servidor/aviso.js";
@@ -12,7 +12,7 @@ import Atualiza from "../../../../atualiza";
 import Revisar from "./revisar";
 
 export default async function RevisarTreino({ params }) {
-  const conta = await exigirConta();
+  const conta = await exigirQuemEnvia();
   const banco = obterBanco();
   const t = await lerTreino(banco, conta, (await params).id);
   if (!t) notFound();

@@ -20,7 +20,7 @@ import e from "../../../sistema.module.css";
 const trocar = (l, n, d) => { const c = [...l]; c.splice(n + d, 0, ...c.splice(n, 1)); return c; };
 const mudarEm = (l, id, dados) => l.map((x) => (x.id === id ? { ...x, ...dados } : x));
 
-export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado, tvs, modalidades, exercicios, pdf, validar, fotosIniciais }) {
+export default function Editor({ inicial, contaId, gestao, envia, mudouInicial, enviado, tvs, modalidades, exercicios, pdf, validar, fotosIniciais }) {
   const [fotos, setFotos] = useState(fotosIniciais); // chave do nome → id da imagem (spec 13)
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
@@ -222,7 +222,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                     <Era x={x} voltar={b.trava === "base" ? () => voltarEra(b, x) : null} />
                   </div>
                 ))}
-                <div className={e.lin}><button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button></div>
+                {envia && <div className={e.lin}><button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button></div>}
               </div>
             )}
             {ab && !preso && (
@@ -266,7 +266,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                   onClick={() => { const x = novoExercicio(); focar.current = [`nome-${x.id}`]; mudarExs(b.id, (l) => [...l, x]); }}
                 >Adicionar exercício</button>
                 <button type="button" className={e.btn} disabled={guardando} onClick={() => guardarBloco(b)}>{guardando ? "Aguarde…" : "Salvar bloco"}</button>
-                <button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button>
+                {envia && <button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button>}
                 </div>
                 {gestao && <EscolherTrava id={`trava-${b.id}`} nivel={b.trava} mudar={(v) => mudarTrava(b, v)} />}
               </div>
@@ -291,7 +291,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
         </div>
         {status.tipo === "falha" && <button type="button" className={e.btn} onClick={tentarJa}>Tentar agora</button>}
         {feito?.anterior && <button type="button" className={e.btn} onClick={voltarEnvio}>Desfazer</button>}
-        <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : "Enviar para a TV"}</button>
+        {envia ? <button type="button" className={e.pri} disabled={emConflito || indo || status.tipo === "carregando"} onClick={revisar}>{indo ? "Aguarde…" : "Enviar para a TV"}</button> : <p className={`${e.mut} ${e.peq}`}>Quem dá aula envia para a TV.</p>}
       </div>
 
       {icone && <EscolherIcone
@@ -300,7 +300,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
         fechar={() => { focar.current = [`eq-${icone.x}`]; setIcone(null); }}
       />}
       {usando && <Salvos gestao={gestao} cabem={LIMITE.blocos - usarSalvos(doc.blocos, []).length} usar={usar} atualizar={(bloco) => setUsos({ bloco })} fechar={() => setUsando(false)} />}
-      {usos && <Usos key={usos.bloco.id} {...usos} menos={inicial.id} fechar={() => setUsos(null)} />}
+      {usos && <Usos key={usos.bloco.id} {...usos} envia={envia} menos={inicial.id} fechar={() => setUsos(null)} />}
       <dialog ref={dlgTroca} className={e.dlg} aria-labelledby="troca-t">
         <form method="dialog">
           <h2 id="troca-t">Substituir o bloco salvo?</h2>

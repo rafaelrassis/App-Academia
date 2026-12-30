@@ -8,6 +8,7 @@ import { casaDa } from "../../../../lib/servidor/noar.js";
 import { dataCurta, noFuso } from "../../../../lib/horario.js";
 import { estadoTreino } from "../../../../lib/treino.js";
 import { quandoMudou } from "./quando";
+import { soEdita } from "../../../../lib/servidor/permissao.js";
 import Lista from "./lista";
 import Novo from "./novo";
 import e from "../../sistema.module.css";
@@ -38,7 +39,7 @@ export default async function Treinos({ searchParams }) {
           <Link className={e.btn} href="/sistema/treinos/conferir">Conferir em sequência</Link>
         </section>
       )}
-      <Lista treinos={treinos} modalidades={modalidades} />
+      <Lista envia={!soEdita(conta)} treinos={treinos} modalidades={modalidades} />
       <p style={{ marginTop: 16 }}><Link className={e.lk} href="/sistema/treinos/arquivados">Arquivados</Link></p>
     </>
   );

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { exigirConta } from "../../../../../lib/servidor/sessao.js";
+import { exigirQuemEnvia } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { lerAula } from "../../../../../lib/servidor/aulas.js";
 import Controle from "./controle";
 import e from "../../../sistema.module.css";
 
 export default async function Aula({ params }) {
-  const conta = await exigirConta();
+  const conta = await exigirQuemEnvia();
   const aula = await lerAula(obterBanco(), conta, (await params).id);
   if (!aula) {
     return (

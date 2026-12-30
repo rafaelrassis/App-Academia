@@ -200,7 +200,7 @@ test("ADS-04, 06, 07, 09 e critérios: troca à mão, horário, padrão, validad
   await poe({ titulo: "Fim de ano", validade: "2026-12-28" });
   assert.ok((await trocarConteudo(banco, prof, { tv: tv.id, treino: "propaganda" }, { agora: T0 })).ok);
   const r = await naTV();
-  assert.deepEqual(r.conteudo.anuncios, [{ titulo: "Plano anual", texto: "Fale na recepção", segundos: 10 }, { titulo: "Fim de ano", texto: "", segundos: 8 }]);
+  assert.deepEqual(r.conteudo.anuncios.map(({ id, ...a }) => a), [{ titulo: "Plano anual", texto: "Fale na recepção", segundos: 10 }, { titulo: "Fim de ano", texto: "", segundos: 8 }]);
   assert.deepEqual((await naTV(T0, r.conteudo.envio)).conteudo, { tipo: "propaganda", envio: r.conteudo.envio }, "não repete o que a TV já tem");
   assert.equal((await listarTVs(banco, g, { agora: T0 }))[0].conteudo, "Propaganda");
   await voltarProgramacao(banco, prof, { tv: tv.id });

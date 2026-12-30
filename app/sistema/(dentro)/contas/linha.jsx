@@ -2,7 +2,8 @@
 
 import { useActionState, useRef } from "react";
 import { mudarConta } from "../../acoes";
-import { PAPEL } from "../../papeis";
+import { papelDe } from "../../papeis";
+import Cara from "../../cara";
 import MostrarLink from "./link";
 import e from "../../sistema.module.css";
 
@@ -16,15 +17,17 @@ export default function Linha({ c }) {
   const pedido = c.situacao === "AGUARDANDO" || c.situacao === "RECUSADA";
   return (
     <div className={e.linha}>
+      <Cara conta={c} />
       <div className={e.quem}>
         <b>{c.nome}{c.eu ? " (você)" : ""}</b>
-        <span className={`${e.mut} ${e.peq}`}>{c.email}<br />{pedido ? `Pediu em ${c.data}` : PAPEL[c.papel]}</span>
+        <span className={`${e.mut} ${e.peq}`}>{c.email}<br />{pedido ? `Pediu em ${c.data}` : papelDe(c)}{c.cref && `, CREF ${c.cref}`}</span>
       </div>
       <form action={enviar} className={e.lin}>
         <input type="hidden" name="id" value={c.id} />
         {pedido && botao("aprovar", "Aprovar", e.pri)}
         {c.situacao === "AGUARDANDO" && botao("recusar", "Recusar")}
         {c.situacao === "ATIVA" && botao(...outro)}
+        {c.situacao === "ATIVA" && c.papel === "PROFESSOR" && (c.soEdita ? botao("envia", "Deixar enviar para a TV") : botao("edita", "Deixar só editar"))}
         {c.situacao === "ATIVA" && !c.eu && !c.equipe && botao("link", "Link de nova senha")}
         {c.situacao === "ATIVA" && (
           <button type="button" className={e.perigo} aria-label={`Desativar: ${c.nome}`} onClick={() => dlg.current.showModal()}>Desativar</button>

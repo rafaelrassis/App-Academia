@@ -161,7 +161,40 @@
   setInterval(function () {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
     if (c && c.anuncios && qualAnuncio(c) !== anuncio) mostra();
+    contaVez(c);
   }, 250);
+  // REL-08: quantas vezes cada anúncio entrou nesta tela, por dia. Vai junto com o sinal, em lotes, e espera se não há internet.
+  var vistos = {}, lote = null, contado = "", mandouEm = Date.now();
+  try { vistos = JSON.parse(le("vistos")) || {}; } catch (e) { vistos = {}; }
+  try { lote = JSON.parse(le("lote")); } catch (e) { lote = null; }
+  function contaVez(c) {
+    if (previa) return;
+    var a = c && c.anuncios && anuncio >= 0 ? c.anuncios[anuncio] : null;
+    if (!a || !a.id || !tela.querySelector(".ad") || document.visibilityState === "hidden") { contado = ""; return; }
+    var total = 0, i, agora = Date.now() + ajuste;
+    for (i = 0; i < c.anuncios.length; i++) total += (c.base || 0) + c.anuncios[i].segundos;
+    var qual = c.envio + "/" + anuncio + "/" + Math.floor(agora / 1000 / total); // com um anúncio só, cada volta conta
+    if (qual === contado) return;
+    contado = qual;
+    var dia = new Date(agora + (cara().fuso || 0)).toISOString().slice(0, 10);
+    if (!vistos[dia]) {
+      vistos[dia] = {};
+      var dias = []; for (var d in vistos) if (vistos.hasOwnProperty(d)) dias.push(d);
+      dias.sort(); while (dias.length > 8) delete vistos[dias.shift()];
+    }
+    vistos[dia][a.id] = (vistos[dia][a.id] || 0) + 1;
+    guarda("vistos", JSON.stringify(vistos));
+  }
+  // O mesmo lote vai de novo até o servidor responder; ele não conta duas vezes.
+  function loteDaVez() {
+    if (!lote && Date.now() - mandouEm > 600000 && JSON.stringify(vistos) !== "{}") {
+      lote = { lote: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), dias: vistos };
+      vistos = {};
+      guarda("lote", JSON.stringify(lote)); guarda("vistos", "{}");
+    }
+    return dados && dados.estado === "conectada" ? lote : null;
+  }
+  function loteChegou(foi) { if (foi && lote === foi) { lote = null; mandouEm = Date.now(); guarda("lote", ""); } }
 
   function htmlConteudo() {
     var c = dados.conteudo;
@@ -746,13 +779,15 @@
     x.timeout = 8000;
     x.onload = function () {
       var ok = false;
-      if (x.status === 200) try { var r = JSON.parse(x.responseText); acerta(r.agora, saiu); recebe(r); ok = true; } catch (e) { /* conta como falha */ }
+      if (x.status === 200) try { var r = JSON.parse(x.responseText); acerta(r.agora, saiu); recebe(r); loteChegou(leva); ok = true; } catch (e) { /* conta como falha */ }
       acaba(ok);
     };
     x.onerror = x.ontimeout = x.onabort = function () { acaba(false); };
     var tem = dados && dados.conteudo && dados.conteudo.envio;
     contada = vigilia;
-    x.send(JSON.stringify({ chave: le("chave"), som: som, tem: tem || "", vigilia: vigilia }));
+    var leva = loteDaVez(), pedido = { chave: le("chave"), som: som, tem: tem || "", vigilia: vigilia };
+    if (leva) pedido.vistos = leva;
+    x.send(JSON.stringify(pedido));
   }
 
   // Prévia ao vivo: "Tela cheia" na lista de TVs.
