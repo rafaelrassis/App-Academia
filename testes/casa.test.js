@@ -8,7 +8,8 @@ import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudar
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { criarTreino, lerTreino, salvarTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { fotoDoExercicio, lerFotos, listarExercicios, salvarFoto } from "../lib/servidor/fotos.js";
-import { lerLink } from "../lib/anuncio.js";
+import { lerLink, LIMITE_VIDEO } from "../lib/anuncio.js";
+import { comecarVideo, lerPedaco, mandarPedaco } from "../lib/servidor/videos.js";
 import { comandarAula, iniciarAula } from "../lib/servidor/aulas.js";
 import { adivinha, calcula, EQUIP, equipamento, resumoSepare, separar } from "../lib/equipamento.js";
 import { aplicarTravas, ICONES, limparBlocos, mesmoConteudo, mudouEstrutura } from "../lib/treino.js";
@@ -363,4 +364,49 @@ test("ALU-01 a 04: o aluno vê o treino da TV sem conta, só com o QR code ligad
   await banco.aula.updateMany({ data: { encerradaEm: T0 } });
   await voltarProgramacao(banco, prof, { tv: tv.id });
   assert.deepEqual((await ve()).treinos, []);
+});
+
+const mp4 = (n) => { const b = Buffer.alloc(n, 7); b.write("ftypisom", 4, "latin1"); return b; };
+async function mandaVideo(b, ator = g) {
+  const r = await comecarVideo(banco, ator, { bytes: b.length }, { agora: T0 });
+  if (r.erro) return r;
+  for (let n = 0; n * LIMITE_VIDEO.pedaco < b.length; n++) {
+    const p = await mandarPedaco(banco, ator, { id: r.id, n, dados: b.subarray(n * LIMITE_VIDEO.pedaco, (n + 1) * LIMITE_VIDEO.pedaco).toString("base64") });
+    if (p.erro) return p;
+  }
+  return r;
+}
+
+test("ADS-20 e 22: o vídeo vem em pedaços, a TV recebe quantos são, e trocar ou remover apaga", async () => {
+  await trocarConteudo(banco, g, { tv: tv.id, treino: "propaganda" }, { agora: T0 });
+  assert.match((await mandaVideo(mp4(2000), prof)).erro, /gestão/);
+  assert.match((await mandaVideo(mp4(LIMITE_VIDEO.bytes + 1))).erro, /pesado/);
+  assert.match((await mandaVideo(Buffer.alloc(2000, 1))).erro, /não é um vídeo/);
+  const arquivo = mp4(LIMITE_VIDEO.pedaco + 500), { id } = await mandaVideo(arquivo);
+  assert.equal(await lerPedaco(banco, id, 0), null, "só abre depois de salvo");
+  assert.ok((await poe({ titulo: "Whey", anunciante: "Loja  do Zé", segundos: 5, video: id })).ok);
+  const [a] = (await naTV()).conteudo.anuncios;
+  assert.deepEqual([a.video, a.anunciante], [{ id, partes: 2, tipo: "video/mp4" }, "Loja do Zé"]); // ADS-23
+  assert.ok(Buffer.concat([(await lerPedaco(banco, id, 0)).dados, (await lerPedaco(banco, id, 1)).dados]).equals(arquivo));
+  assert.equal(await lerPedaco(banco, id, 2), null);
+  const [{ id: ad }] = await listarAnuncios(banco, g);
+  assert.ok((await poe({ id: ad, titulo: "Whey 2", segundos: 5 })).ok);
+  assert.equal((await naTV()).conteudo.anuncios[0].video.id, id, "editar o texto não tira o vídeo");
+  assert.equal((await naTV()).conteudo.anuncios[0].anunciante, "Loja do Zé");
+  const outro = await mandaVideo(mp4(3000));
+  assert.ok((await poe({ id: ad, titulo: "Whey 2", segundos: 5, video: outro.id })).ok);
+  assert.equal(await lerPedaco(banco, id, 0), null);
+  assert.ok((await poe({ id: ad, titulo: "Whey 2", segundos: 5, video: null })).ok);
+  assert.equal(await banco.pedacoDeVideo.count(), 0 + await banco.pedacoDeVideo.count({ where: { video: { anuncioId: null } } }));
+  assert.equal((await naTV()).conteudo.anuncios[0].video, undefined);
+  assert.match((await poe({ titulo: "x", anunciante: "a".repeat(41) })).erro, /40/);
+});
+
+test("ADS-20: vídeo incompleto não cria anúncio, e passar de 5 é recusado", async () => {
+  const { id } = await comecarVideo(banco, g, { bytes: 3000 }, { agora: T0 });
+  assert.match((await poe({ titulo: "Meio", video: id })).erro, /se perdeu/);
+  assert.equal((await listarAnuncios(banco, g)).length, 0);
+  for (let i = 0; i < 5; i++) assert.ok((await poe({ titulo: `V${i}`, video: (await mandaVideo(mp4(2000 + i))).id })).ok);
+  assert.match((await poe({ titulo: "V6", video: (await mandaVideo(mp4(2000))).id })).erro, /até 5 anúncios com vídeo/);
+  assert.equal((await listarAnuncios(banco, g)).length, 5);
 });

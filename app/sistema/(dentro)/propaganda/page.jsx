@@ -24,7 +24,7 @@ export default async function Propaganda() {
         <p>{ciclo.length ? `${ciclo.length} ${ciclo.length === 1 ? "anúncio ativo" : "anúncios ativos"}, ciclo de ${duracao(ciclo.reduce((n, a) => n + a.segundos, 0))}` : "Nenhum anúncio ativo. A TV mostra o nome da academia"}</p>
       </div>
       <div className={e.revisar}>
-        <Anuncios hoje={hoje} tvs={tvs.map((t) => ({ id: t.id, nome: t.nome }))} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, menosTvs: a.menosTvs, link: a.link, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
+        <Anuncios hoje={hoje} tvs={tvs.map((t) => ({ id: t.id, nome: t.nome }))} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, menosTvs: a.menosTvs, link: a.link, anunciante: a.anunciante, video: !!a.video, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
         <div className={e.pilha}>
         {tvs.length > 0 && (
           <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>

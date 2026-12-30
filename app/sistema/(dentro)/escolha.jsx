@@ -12,7 +12,7 @@ export function Revezar({ classe = "", treinos, menos, mais, mudar, disabled }) 
   return (
     <details className={`${e.revezar} ${classe}`} open={mais.length ? true : undefined}>
       <summary>Revezar com outros treinos{mais.length ? `: ${mais.length + 1} na TV` : ""}</summary>
-      <p className={`${e.mut} ${e.peq}`}>Um de cada vez, na ordem em que você marcar. A gestão ajusta o tempo em Programação.</p>
+      <p className={`${e.mut} ${e.peq}`}>Na ordem em que você marcar. Em Programação, a gestão escolhe entre um de cada vez e lado a lado.</p>
       <div className={e.opcoes}>
         {outros.map((t) => {
           const n = mais.indexOf(t.id);

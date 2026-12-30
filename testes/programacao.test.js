@@ -5,7 +5,7 @@ import { ehData, minutos, noFuso } from "../lib/horario.js";
 import { criarTreino, salvarTreino, lerTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { enviarTreino, ondeEsta, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { mudarRodizio } from "../lib/servidor/casa.js";
-import { sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
+import { mudarJuntos, sinal, conectarTV, listarTVs } from "../lib/servidor/tvs.js";
 import { adicionarHorario, agendarTreino, copiarDia, copiarParaTV, hojeNasTVs, lerGrade, mudarHorario, mudarPadrao, removerHorario } from "../lib/servidor/programacao.js";
 
 let g, prof, tv, tv2, A, B;
@@ -262,6 +262,12 @@ test("PRO-20 e 21: treinos que revezam, em troca, horário, padrão e envio", as
   assert.ok((await mudarRodizio(banco, g, "60")).ok);
   c = await tela(T0, novo.envio);
   assert.equal(c.segundos, 60);
+  // PRO-22
+  assert.equal(c.juntos, undefined);
+  assert.match((await mudarJuntos(banco, prof, { id: tv.id, juntos: true })).erro, /gestão/);
+  assert.ok((await mudarJuntos(banco, g, { id: tv.id, juntos: true })).ok);
+  c = await tela(T0, c.envio);
+  assert.deepEqual([c.juntos, c.vezes.length], [true, 3]);
   assert.match((await arquivarTreino(banco, g, { id: B }, { agora: T0 })).erro, /está na TV/);
   await voltarProgramacao(banco, g, { tv: tv.id });
 

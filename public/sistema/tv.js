@@ -120,11 +120,43 @@
       if (id && !fotos[id]) { fotos[id] = new Image(); fotos[id].src = daImagem(id); }
     }
   }
+  // Vídeo do anúncio (ADS-22): vem em pedaços e fica na memória, para repetir sem buscar de novo e sem internet. Enquanto não chega, fica a capa.
+  var filmes = {};
+  function baixa(v, n, partes) {
+    var x = new XMLHttpRequest();
+    function falha() { setTimeout(function () { if (filmes[v.id] && !filmes[v.id].url) { delete filmes[v.id]; if (dados && dados.conteudo && dados.conteudo.anuncios) adiantaVideos(dados.conteudo.anuncios); } }, 60000); }
+    x.onload = function () {
+      if (x.status !== 200 || !x.response) return falha();
+      if (!filmes[v.id]) return; // saiu da lista no meio
+      partes.push(x.response);
+      if (n + 1 < v.partes) return baixa(v, n + 1, partes);
+      filmes[v.id].url = (window.URL || window.webkitURL).createObjectURL(new Blob(partes, { type: v.tipo }));
+      mostra();
+    };
+    x.onerror = x.ontimeout = falha;
+    x.open("GET", "/sistema/tv/video/" + encodeURIComponent(v.id) + "/" + n);
+    x.responseType = "blob"; x.timeout = 120000;
+    x.send();
+  }
+  function adiantaVideos(l) {
+    if (previa || !window.Blob || !(window.URL || window.webkitURL)) return;
+    var usa = {}, id;
+    for (var i = 0; i < l.length; i++) if (l[i].video) {
+      usa[l[i].video.id] = true;
+      if (!filmes[l[i].video.id]) { filmes[l[i].video.id] = {}; baixa(l[i].video, 0, []); }
+    }
+    for (id in filmes) if (filmes.hasOwnProperty(id) && !usa[id]) { if (filmes[id].url) (window.URL || window.webkitURL).revokeObjectURL(filmes[id].url); delete filmes[id]; }
+  }
+  window.tvSemVideo = function (id) { if (filmes[id] && filmes[id].url) { filmes[id].ruim = true; mostra(); } };
+  function htmlVideo(a) {
+    var f = a.video && filmes[a.video.id];
+    return f && f.url && !f.ruim ? '<video muted autoplay loop playsinline src="' + f.url + '" onerror="tvSemVideo(\'' + esc(a.video.id) + '\')"></video>' : "";
+  }
   function htmlAnuncio(c) {
-    var a = c.anuncios[anuncio];
+    var a = c.anuncios[anuncio], video = htmlVideo(a);
     // Se a imagem não abrir, ficam o título e o texto.
     var foto = a.imagem ? '<img alt="" src="' + daImagem(a.imagem) + '" onerror="this.parentNode.className=this.parentNode.className.replace(\' foto\',\'\');this.parentNode.removeChild(this)">' : "";
-    return '<div class="ad' + (foto ? " foto" : "") + (a.qr ? " comqr" : "") + '">' + foto + "<div><h1>" + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div>" + (a.qr ? '<div class="qr"><svg viewBox="0 0 ' + Number(a.qr.n) + " " + Number(a.qr.n) + '" shape-rendering="crispEdges"><path d="' + esc(a.qr.d) + '"/></svg></div>' : "") + "</div>";
+    return '<div class="ad' + (foto || video ? " foto" : "") + (a.qr ? " comqr" : "") + '">' + foto + video + "<div>" + (a.anunciante ? "<small>" + esc(a.anunciante) + "</small>" : "") + "<h1>" + esc(a.titulo) + "</h1>" + (a.texto ? "<p>" + esc(a.texto) + "</p>" : "") + "</div>" + (a.qr ? '<div class="qr"><svg viewBox="0 0 ' + Number(a.qr.n) + " " + Number(a.qr.n) + '" shape-rendering="crispEdges"><path d="' + esc(a.qr.d) + '"/></svg></div>' : "") + "</div>";
   }
   setInterval(function () {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
@@ -135,6 +167,7 @@
     var c = dados.conteudo;
     if (c && c.anuncios) {
       adianta(c.anuncios, "imagem");
+      adiantaVideos(c.anuncios);
       anuncio = qualAnuncio(c);
       if (anuncio >= 0) return htmlAnuncio(c) + semSom();
     }
@@ -406,15 +439,45 @@
     return h;
   }
   // Treinos que revezam, pelo relógio, para as TVs trocarem juntas (PRO-20).
-  function vezDe(c) { return c.vezes ? Math.floor((Date.now() + ajuste) / (c.segundos * 1000)) % c.vezes.length : 0; }
-  var vez = 0;
+  function vezDe(c) { return c.vezes ? Math.floor((Date.now() + ajuste) / (c.segundos * 1000)) % (juntos(c) ? grupos(c).length : c.vezes.length) : 0; }
+  // Lado a lado (PRO-22): até 3 por tela. `apertado` é o envio que não coube com letra boa e voltou a revezar.
+  var vez = 0, apertado = "";
+  function juntos(c) { return !!(c.vezes && c.juntos) && apertado !== c.envio; }
+  function grupos(c) {
+    var n = c.vezes.length, tam = Math.ceil(n / Math.ceil(n / 3)), l = [];
+    for (var i = 0; i < n; i += tam) l.push(c.vezes.slice(i, i + tam));
+    return l;
+  }
+  function htmlLados(c) {
+    var l = grupos(c)[vez], n = grupos(c).length, h = "", i, k;
+    for (i = 0; i < l.length; i++) {
+      h += '<div class="bl"><h1>' + esc(l[i].nome) + "</h1>";
+      for (k = 0; k < l[i].blocos.length; k++) {
+        var b = l[i].blocos[k];
+        h += "<h2>" + esc(b.nome) + "</h2><small>" + esc(rotuloFormato(b)) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>" + (soTitulo(b) ? "" : htmlEx(b.exercicios));
+      }
+      h += "</div>";
+    }
+    return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + (n > 1 ? "<span>" + (vez + 1) + " de " + n + "</span>" : "") + casa() + '</div><div id="lados" class="junto"><div class="fila">' + h + "</div></div>" + recado() + "</div>";
+  }
+  function ajustaLados(alvo) {
+    var sobra = window.innerHeight - alvo.offsetTop - window.innerWidth * 0.012 - altoRecado();
+    for (var letra = 3; letra >= 1.2; letra = Math.round((letra - 0.1) * 10) / 10) {
+      alvo.style.fontSize = letra + "vw";
+      if (alvo.offsetHeight <= sobra) return;
+    }
+    apertado = dados.conteudo.envio;
+    mostra();
+  }
   function roda(c) {
     if (!c || !c.vezes) return;
     vez = vezDe(c);
+    if (juntos(c)) return;
     c.nome = c.vezes[vez].nome; c.blocos = c.vezes[vez].blocos; c.duasTelas = c.vezes[vez].duasTelas; c.umBloco = c.vezes[vez].umBloco;
   }
   setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
+    if (juntos(c)) return htmlLados(c);
     return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="fina"></div><div id="blocos"></div>' + recado() + "</div>";
   }
   // Bloco que só repete o título, como Aquecimento, não ganha cartão: vai para a faixa fina (APA-13).
@@ -482,6 +545,8 @@
   function ajusta() {
     var cabe = document.getElementById("cabe");
     if (cabe) return ajustaAula(cabe);
+    var lados = document.getElementById("lados");
+    if (lados) { telas = 1; return ajustaLados(lados); }
     var alvo = document.getElementById("blocos"), bs = alvo && dados.conteudo.blocos;
     if (!bs) return;
     var c = dados.conteudo, todos = bs, sep = separa(bs), i;
@@ -520,6 +585,8 @@
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";
       poeHora();
+      var anima = tela.querySelector(".ad video");
+      if (anima) { anima.muted = true; var toca = anima.play(); if (toca && toca["catch"]) toca["catch"](function () {}); }
       if (!teste) ajusta();
       if (document.getElementById("rel") || document.getElementById("falta")) anda();
       var b = tela.querySelector("button"); // controle remoto: já chega no botão

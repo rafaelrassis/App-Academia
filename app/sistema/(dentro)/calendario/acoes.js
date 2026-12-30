@@ -6,7 +6,7 @@ import * as cal from "../../../../lib/servidor/calendario.js";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { avisarDepois } from "../../avisar";
 
-const ACOES = { mover: cal.moverDia, por: cal.porNoDia, tirar: cal.tirarDoDia, feriado: cal.marcarFeriado, desmarcar: cal.desmarcarFeriado };
+const ACOES = { mover: cal.moverDia, por: cal.porNoDia, tirar: cal.tirarDoDia, feriado: cal.marcarFeriado, desmarcar: cal.desmarcarFeriado, abre: cal.abrirNoFeriado };
 
 export async function mudarDia(acao, dados) {
   const ator = await exigirConta();

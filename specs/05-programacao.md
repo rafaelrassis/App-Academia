@@ -32,6 +32,7 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - **PRO-08** "Copiar para segunda a sexta" substitui esses dias, com confirmação.
 - **PRO-20** Até 6 treinos já enviados podem revezar na mesma TV, um de cada vez e na ordem escolhida, em um horário, no conteúdo padrão, em uma troca ou em um envio. As TVs trocam juntas, pelo relógio, e mostram "Treino 2 de 3". Mudança enviada em um deles atualiza só ele. Aula é sempre de um treino só.
 - **PRO-21** A gestão define quanto tempo cada treino fica, de 10 a 600 segundos (padrão: 30). Treino dividido em duas telas usa metade do tempo em cada uma.
+- **PRO-22** A gestão escolhe, em cada TV, se vários treinos aparecem um de cada vez (padrão) ou lado a lado, com até 3 por tela. Com 4 a 6 treinos, as telas se alternam no tempo de PRO-21. Se a letra ficar menor que 1,2% da largura da tela, a TV volta sozinha a mostrar um de cada vez.
 - **PRO-19** A gestão copia a semana de uma TV para outra, com confirmação. Os horários da semana, o conteúdo padrão e [o que a TV passa](11-propaganda.md) são substituídos; os de uma data só ficam. A cópia é de uma vez: mudar uma TV depois não muda a outra.
 - **PRO-09** Uma linha do tempo mostra o dia e destaca o horário atual.
 - **PRO-10** A gestão define o conteúdo padrão de cada TV.
@@ -61,3 +62,4 @@ As TVs mostram a coisa certa em cada horário, sem ninguém trocar à mão.
 - 28/12/2026, leitura do Claude ao codificar, a confirmar: para o feriado funcionar (PRO-13), o horário de uma data vence o da semana em vez de ser recusado (PRO-14, ENV-08).
 - 29/12/2026, Rafael: "pode fazer", sobre copiar a programação de uma TV para a outra (PRO-19).
 - 29/12/2026, Rafael: "pode fazer", sobre os treinos A, B e C revezando na mesma TV (PRO-20). O padrão de 30 segundos é proposta do Claude: com três treinos, o aluno espera no máximo um minuto pelo dele (PRO-21).
+- 30/12/2026, Rafael: "Sim" à etapa 3, com os treinos lado a lado (PRO-22). O limite de letra é estimativa, a conferir em TV real.

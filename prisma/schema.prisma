@@ -20,6 +20,9 @@ enum Situacao {
 
 model Academia {
   enderecos     EnderecoDeTV[]
+  videos        VideoAnuncio[]
+  /// Feriados nacionais em que ela abre: não avisa mais (CAL-13).
+  abreEm        String[]     @default([])
   id            String       @id @default(uuid())
   nome          String
   fuso          String       @default("America/Sao_Paulo")
@@ -182,6 +185,8 @@ model TV {
 
   /// O que ela passa (ADS-16): "tudo", "treino" ou "propaganda".
   uso        String    @default("tudo")
+  /// Vários treinos lado a lado, e não um de cada vez (PRO-22).
+  juntos     Boolean   @default(false)
 
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
   manualAte        DateTime?
@@ -429,6 +434,8 @@ model Anuncio {
   academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   titulo     String
   texto      String   @default("")
+  /// Quem paga o anúncio (ADS-23). Vazio: a própria academia.
+  anunciante String   @default("")
   /// Endereço do QR code (ADS-15). Vazio: sem QR code.
   link       String   @default("")
   segundos   Int      @default(8)
@@ -440,6 +447,7 @@ model Anuncio {
   validade   String?
   criadoEm   DateTime @default(now())
   imagem     ImagemAnuncio?
+  video      VideoAnuncio?
 
   @@index([academiaId, ordem])
 }
@@ -457,6 +465,31 @@ model FotoExercicio {
   criadaEm   DateTime @default(now())
 
   @@unique([academiaId, chave])
+}
+
+/// ADS-20. Em pedaços, para caber em uma chamada. Sem `anuncioId` ainda está chegando. Trocar o vídeo cria outro id.
+model VideoAnuncio {
+  id         String          @id @default(uuid())
+  academiaId String
+  academia   Academia        @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  anuncioId  String?         @unique
+  anuncio    Anuncio?        @relation(fields: [anuncioId], references: [id], onDelete: Cascade)
+  /// video/mp4 ou video/webm, pelo conteúdo. Vazio até chegar o primeiro pedaço.
+  tipo       String?
+  bytes      Int
+  partes     Int
+  criadoEm   DateTime        @default(now())
+  pedacos    PedacoDeVideo[]
+
+  @@index([academiaId])
+}
+model PedacoDeVideo {
+  videoId String
+  video   VideoAnuncio @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  n       Int
+  dados   Bytes
+
+  @@id([videoId, n])
 }
 
 /// ADS-10. À parte, para a lista de anúncios não carregar os arquivos. Trocar a imagem cria outro id.

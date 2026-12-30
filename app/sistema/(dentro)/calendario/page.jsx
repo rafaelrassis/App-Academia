@@ -15,7 +15,7 @@ export default async function Calendario({ searchParams }) {
   const conta = await exigirConta();
   const banco = obterBanco();
   const hoje = noFuso(new Date(), await fusoDa(banco, conta.academiaId)).data;
-  const q = (await searchParams).mes;
+  const { mes: q, feriado } = await searchParams;
   const mes = /^20\d\d-(0[1-9]|1[0-2])$/.test(q) ? q : hoje.slice(0, 7);
   const [dias, treinos] = await Promise.all([lerMes(banco, conta, mes), listarTreinos(banco, conta)]);
   const vai = (n) => `/sistema/calendario?mes=${outro(mes, n)}`;
@@ -27,7 +27,7 @@ export default async function Calendario({ searchParams }) {
         <h2 aria-live="polite">{nome(mes)}</h2>
         <Link className={e.btn} href={vai(1)} scroll={false} aria-label={`Próximo mês, ${nome(outro(mes, 1))}`}>Próximo</Link>
       </nav>
-      <Mes key={mes} dias={dias} hoje={hoje} gestao={conta.papel === "GESTAO"} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
+      <Mes key={mes} dias={dias} marcar={dias.some((d) => d.data === feriado && d.nacional && !d.feriado && d.data >= hoje) ? feriado : null} hoje={hoje} gestao={conta.papel === "GESTAO"} treinos={treinos.map((t) => ({ id: t.id, nome: t.nome.trim() || "Sem nome" }))} />
     </>
   );
 }

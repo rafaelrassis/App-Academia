@@ -8,6 +8,7 @@ import { listarTVs } from "../../../lib/servidor/tvs.js";
 import { ondeEsta } from "../../../lib/servidor/envios.js";
 import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
+import { feriadoPerto } from "../../../lib/servidor/calendario.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
@@ -32,7 +33,7 @@ export default async function Inicio({ searchParams }) {
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
   // PDF-17
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
-  const [novos, doDia, proximo] = await Promise.all([contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
+  const [feriado, novos, doDia, proximo] = await Promise.all([feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -51,6 +52,7 @@ export default async function Inicio({ searchParams }) {
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
+    ...(feriado ? [{ chave: "feriado", titulo: `${feriado.nome}, ${feriado.data === dataDeHoje ? "hoje" : dataCurta(feriado.data).toLowerCase()}`, texto: `${feriado.facultativo ? "Ponto facultativo" : "Feriado nacional"}. A academia abre?`, href: `/sistema/calendario?mes=${feriado.data.slice(0, 7)}&feriado=${feriado.data}` }] : []), // CAL-13
     // INI-04
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),
     ...doDia.filter((t) => t.pdfResumo).map((t) => ({ chave: `p-${t.id}`, titulo: t.nome, texto: "Treino de hoje, lido do arquivo. Confira antes da aula", href: `/sistema/treinos/${t.id}` })),

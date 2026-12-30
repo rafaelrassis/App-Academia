@@ -7,6 +7,7 @@ import { conteudoDe, lerGrade } from "../../../../lib/servidor/programacao.js";
 import { dataCurta, DIAS, doDia, faixa } from "../../../../lib/horario.js";
 import { juntar } from "../../../../lib/treino.js";
 import { soAds } from "../../../../lib/anuncio.js";
+import Juntos from "../tvs/juntos";
 import Uso from "../tvs/uso";
 import Atualiza from "../../atualiza";
 import { Acoes, CopiarTV, Horario, Padrao, Remover, Tempo } from "./partes";
@@ -79,8 +80,9 @@ export default async function Programacao({ searchParams }) {
         </section>
         {treinos.length > 1 && (
           <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
-            <h2>Treinos que revezam</h2>
+            <h2>Vários treinos na mesma TV</h2>
             <p className={`${e.mut} ${e.peq}`}>Vale nas TVs em que você marcar "Revezar com outros treinos".</p>
+            <Juntos key={tv.id} id={tv.id} nome={tv.nome} juntos={tv.juntos} />
             <Tempo inicial={conta.academia.rodizio} />
           </section>
         )}

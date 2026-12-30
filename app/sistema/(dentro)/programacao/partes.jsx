@@ -79,7 +79,7 @@ export function Tempo({ inicial }) {
   const { valor, mudar: por, status } = useAutoSalvar({ segundos: String(inicial) }, salvarTempo);
   return (
     <>
-      <label className={e.campo}>Segundos de cada treino<input className={e.fld} type="number" inputMode="numeric" min={RODIZIO.min} max={RODIZIO.max} value={valor.segundos} onChange={(ev) => por({ segundos: ev.target.value }, 1000)} /></label>
+      <label className={e.campo}>Segundos de cada treino, quando um de cada vez<input className={e.fld} type="number" inputMode="numeric" min={RODIZIO.min} max={RODIZIO.max} value={valor.segundos} onChange={(ev) => por({ segundos: ev.target.value }, 1000)} /></label>
       <p role="status" className={status.tipo === "erro" ? e.erro : `${e.mut} ${e.peq}`}>{textoStatus(status)}</p>
     </>
   );

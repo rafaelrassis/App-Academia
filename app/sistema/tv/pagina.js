@@ -48,6 +48,10 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .bl small { display: block; margin: .15em 0 .35em; font-size: .72em; color: #a3a9b2; }
 .ex { padding: .38em 0; border-top: 1px solid #2b2e35; line-height: 1.22; word-wrap: break-word; }
 .ex b { display: block; color: #fff; }
+#lados { margin-top: .6vw; }
+#lados h1 { margin: 0 0 .35em; font-size: 1.7em; word-wrap: break-word; }
+#lados h2 { margin-top: .5em; font-size: 1.2em; }
+#lados h1 + h2 { margin-top: 0; }
 .lado { float: left; width: 48.5%; }
 .lado + .lado { margin-left: 3%; }
 .junto .ex { padding: .2em 0; }
@@ -67,8 +71,9 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .ad.foto { background: #000; }
 .foto > div { visibility: hidden; }
 .foto > .qr { visibility: visible; }
-.foto img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+.foto img, .foto video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
 .ad > div { display: table-cell; vertical-align: middle; padding: 3vw 6vw; }
+.ad small { display: block; margin-bottom: 1.6vw; font-size: 2.4vw; font-weight: 600; }
 .ad h1 { margin: 0; font-size: 8.6vw; line-height: 1; word-wrap: break-word; }
 .ad > .qr { display: block; position: absolute; right: 4vw; top: 50%; width: 24vw; height: 24vw; margin-top: -13.5vw; padding: 1.5vw; background: #fff; border-radius: 1vw; }
 .ad.foto > .qr { top: auto; bottom: 2.5vw; right: 2.5vw; width: 15vw; height: 15vw; padding: 1.2vw; }

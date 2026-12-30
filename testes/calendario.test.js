@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
-import { desmarcarFeriado, lerMes, marcarFeriado, moverDia, nomeNaData, porNoDia, tirarDoDia } from "../lib/servidor/calendario.js";
+import { abrirNoFeriado, desmarcarFeriado, feriadoPerto, lerMes, marcarFeriado, moverDia, nomeNaData, porNoDia, tirarDoDia } from "../lib/servidor/calendario.js";
 import { feriadosDe } from "../lib/feriados.js";
 import { pularDias } from "../lib/meses.js";
 import { importarMeses } from "../lib/servidor/meses.js";
@@ -167,4 +167,18 @@ test("PDF-36: pular empurra até haver um dia vazio, sem cair no fim de semana",
   assert.deepEqual(pula([["2027-04-21", "2027-04-22"], ["2027-04-21"]], 21), [["2027-04-22", "2027-04-28"], ["2027-04-22"]]);
   assert.deepEqual(pula(s(21), 21), s(28));
   assert.deepEqual(pula(s(19, 20), 21), s(19, 20));
+});
+
+test("CAL-13: avisa só a gestão, a uma semana, até marcar ou dizer que abre", async () => {
+  const perto = async (d, ator = g) => (await feriadoPerto(banco, ator, d))?.data ?? null;
+  assert.equal(await perto("2027-04-13"), null);
+  assert.equal(await perto("2027-04-14"), "2027-04-21");
+  assert.equal(await perto("2027-04-14", prof), null);
+  assert.match((await abrirNoFeriado(banco, prof, { data: "2027-04-21" }, em)).erro, /gestão/);
+  assert.match((await abrirNoFeriado(banco, g, { data: "2027-04-22" }, em)).erro, /nacional/);
+  assert.ok((await abrirNoFeriado(banco, g, { data: "2027-04-21" }, em)).ok);
+  assert.equal(await perto("2027-04-14"), null);
+  assert.equal(await perto("2027-02-05"), "2027-02-08");
+  assert.ok((await marcarFeriado(banco, g, { data: "2027-02-08", certo: true }, em)).ok);
+  assert.equal(await perto("2027-02-05"), "2027-02-09");
 });

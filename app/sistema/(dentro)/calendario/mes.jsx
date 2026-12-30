@@ -10,13 +10,14 @@ import e from "../../sistema.module.css";
 // CAL-01 a 11. `aberto`: { livre: true, data } para o feriado, { data } para pôr, ou { data, t } para o treino de um dia; `ocupado` pergunta o que fazer (CAL-03).
 const quantos = (n) => (n === 1 ? "1 treino" : `${n} treinos`);
 function contar(f) {
+  if (f.abre) return `Certo: a academia abre em ${dataCurta(f.abre)}, e o treino fica no dia.`;
   if (f.feriado) return `${dataCurta(f.feriado)} é feriado.${f.treinos ? ` ${quantos(f.treinos)} ${f.treinos === 1 ? "mudou" : "mudaram"} de dia. O último ficou em ${dataCurta(f.ate)}.` : ""}`;
   if (f.desmarcou) return `${dataCurta(f.desmarcou)} não é mais feriado.${f.treinos ? ` ${quantos(f.treinos)} ${f.treinos === 1 ? "voltou" : "voltaram"} de dia.` : ""}`;
   return f.tirou ? `${f.nome} saiu de ${dataCurta(f.data)}.` : `${f.nome} ficou em ${dataCurta(f.data)}${f.trocou?.length ? `, no lugar de ${juntar(f.trocou)}` : ""}.`;
 }
 
-export default function Mes({ dias, hoje, treinos, gestao }) {
-  const [aberto, setAberto] = useState(null);
+export default function Mes({ dias, hoje, treinos, gestao, marcar }) {
+  const [aberto, setAberto] = useState(gestao && marcar ? { livre: true, data: marcar } : null);
   const [feito, setFeito] = useState(null);
   const [erro, setErro] = useState("");
   const [indo, setIndo] = useState(false);
@@ -40,6 +41,7 @@ export default function Mes({ dias, hoje, treinos, gestao }) {
   const mover = (data, t, para, modo) => fazer("mover", { treino: t.id, de: data, para, modo }, { data, t });
   const soltar = (para) => { const a = arrasta.current; setSobre(null); arrasta.current = null; if (a && a.data !== para) mover(a.data, a.t, para); };
 
+  const nacional = aberto?.livre && !aberto.marcado ? dias.find((d) => d.data === aberto.data)?.nacional : null;
   const temAlgum = dias.some((d) => !d.fora && d.treinos.length);
   return (
     <>
@@ -91,12 +93,14 @@ export default function Mes({ dias, hoje, treinos, gestao }) {
         ) : aberto?.livre ? (
           <form onSubmit={(ev) => { ev.preventDefault(); fazer("feriado", { data: aberto.data, certo: !!aberto.previsto }); }}>
             <h2 id="dia-t">Marcar feriado</h2>
+            {nacional && <p className={e.mut}>{nacional.nome}, {dataCurta(nacional.data)}{nacional.facultativo ? ". Ponto facultativo" : ""}</p>}
             <label className={e.campo}>Dia<input type="date" required className={e.fld} min={hoje} value={aberto.data} onChange={(ev) => { const data = ev.target.value; setErro(""); setAberto({ livre: true, data }); }} /></label>
             {aberto.previsto
               ? <p role="status">{aberto.previsto.treinos ? `O treino desse dia vai para ${dataCurta(aberto.previsto.volta)}, e os seguintes andam junto. ${quantos(aberto.previsto.treinos)} ${aberto.previsto.treinos === 1 ? "muda" : "mudam"} de dia, com o horário das TVs. O último fica em ${dataCurta(aberto.previsto.ate)}.` : "Não há treino nesse dia. Ele só fica marcado."}</p>
               : <p className={`${e.mut} ${e.peq}`}>O treino do feriado vai para o próximo dia de treino, e os seguintes andam junto.</p>}
             <p className={e.erro} role="alert">{erro}</p>
             <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button><button className={e.pri} disabled={indo}>{indo ? "Aguarde…" : aberto.previsto ? "Confirmar feriado" : "Ver o que muda"}</button></div>
+            {nacional && !aberto.previsto && <button type="button" className={e.btn} disabled={indo} onClick={() => fazer("abre", { data: aberto.data })}>A academia abre nesse dia</button>}
           </form>
         ) : aberto?.ocupado ? (
           <form method="dialog">
