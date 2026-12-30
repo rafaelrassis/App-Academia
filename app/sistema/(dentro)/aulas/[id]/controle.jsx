@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { aSeguir, avancada, comModo, MODOS, modoDe, noMinuto, passagem, relogio, tempos } from "../../../../../lib/aula.js";
+import { aSeguir, avancada, comModo, minutos, MODOS, modoDe, noMinuto, passagem, relogio, tempos } from "../../../../../lib/aula.js";
 import { cadencia, descansoDe, frase } from "../../../../../lib/treino.js";
 import { comandar } from "../acoes";
 import { useConsulta, useHora } from "../relogio";
@@ -68,7 +68,7 @@ export default function Controle({ inicial, agora: comeco }) {
       <div className={e.cab} style={{ marginBottom: 0 }}><h1>{aula.nome}</h1><p>{aula.minha ? "Aula em andamento" : `Aula de ${aula.por}`}{aula.tvs.length ? `, ${aula.tvs.map((v) => v.nome).join(", ")}` : ""}</p></div>
       {aula.parada && (
         <section className={e.conflito} role="alert">
-          <p><b>A aula continua?</b> Ninguém toca no controle há 30 minutos. Sem resposta, ela encerra sozinha 3 horas depois do último toque.</p>
+          <p><b>A aula continua?</b> Ninguém toca no controle há {minutos(aula.avisoAula)}. Sem resposta, ela encerra sozinha 3 horas depois do último toque.</p>
           <div className={e.lin}><button type="button" className={e.pri} onClick={() => mandar("continuar")}>Sim, continua</button></div>
           <p className={e.peq}><Link className={e.lk} href="/sistema/conta">Receber este aviso no celular</Link></p>
         </section>

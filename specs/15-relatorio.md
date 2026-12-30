@@ -17,6 +17,7 @@ A gestão vê se o sistema está sendo usado: quantas aulas, por quem e com quai
 - **REL-08** Quem conta é a própria TV, quando o anúncio entra na tela; prévia não conta. Ela manda a conta de tempos em tempos, em até 30 minutos, e guarda o que passou sem internet por até 7 dias. **[novo]**
 - **REL-09** Cada anunciante tem um comprovante: uma imagem com o nome da academia, o anunciante, o período, quantas vezes passou, o tempo na tela e a conta de cada anúncio. O período pode ser este mês, o mês passado ou os últimos 7, 30 ou 90 dias. No celular, a imagem vai direto para o WhatsApp; no computador, baixa. Também dá para mandar só o texto. **[novo]**
 - **REL-06** Só a gestão vê, e só da própria academia.
+- **REL-10** Quem é gestão em mais de uma unidade vê também Todas as unidades: aulas, tempo e anúncios de cada uma, e a soma por professor e por anunciante. Só entram as unidades em que a pessoa é gestão agora.
 
 ## Critérios de aceite
 
@@ -29,3 +30,4 @@ A gestão vê se o sistema está sendo usado: quantas aulas, por quem e com quai
 - O histórico começa em 29/12/2026: antes disso as aulas eram apagadas depois de 24 horas.
 - 30/12/2026, Rafael: "Sim" à ideia de contar quantas vezes cada anunciante passou (REL-07 e 08). A contagem começa em 30/12/2026.
 - 30/12/2026, Rafael: "Sim" ao comprovante do anunciante (REL-09).
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra a soma das unidades (REL-10). Os detalhes são proposta do Claude.

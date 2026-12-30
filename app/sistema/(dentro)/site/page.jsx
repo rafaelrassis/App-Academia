@@ -13,7 +13,7 @@ import e from "../../sistema.module.css";
 export default async function Site() {
   const conta = await exigirGestao(), banco = obterBanco();
   const [s, contas, fundos] = await Promise.all([lerSite(banco, conta), listarContas(banco, conta), listarFundos(banco, conta)]);
-  const inicial = { endereco: s?.endereco ?? sugerirEndereco(conta.academia.nome), frase: s?.frase ?? "", sobre: s?.sobre ?? "", onde: s?.onde ?? "", whatsapp: mostraTelefone(s?.whatsapp ?? ""), instagram: s?.instagram ?? "", capaId: s?.capaId ?? null, horario: s?.horario ?? false, treino: s?.treino ?? false, professores: s?.professores ?? [], noAr: s?.noAr ?? false };
+  const inicial = { endereco: s?.endereco ?? sugerirEndereco(conta.academia.nome), frase: s?.frase ?? "", sobre: s?.sobre ?? "", onde: s?.onde ?? "", whatsapp: mostraTelefone(s?.whatsapp ?? ""), instagram: s?.instagram ?? "", capaId: s?.capaId ?? null, horario: s?.horario ?? false, treino: s?.treino ?? false, interesse: s?.interesse ?? false, professores: s?.professores ?? [], noAr: s?.noAr ?? false };
   return (
     <>
       <div className={e.cab}><h1>Site da academia</h1><p>Uma página aberta, com o nome, o logo e a cor da Aparência</p></div>

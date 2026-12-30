@@ -31,6 +31,9 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - **ADS-21** Vídeo longo, pesado ou de formato que muita TV não abre (o do iPhone) é refeito no próprio aparelho, em 1280 × 720. Se passar de 30 segundos, ficam os primeiros 30, e a tela avisa.
 - **ADS-22** A TV busca o vídeo antes da vez dele e guarda. Enquanto não chega, ou se a TV não conseguir tocar, aparece a capa, que é um quadro do vídeo.
 - **ADS-23** O anúncio pode ter o nome do anunciante, até 40 letras. Aparece na lista e, na TV, acima do título. Com imagem ou vídeo, não aparece na TV, porque a arte já traz a marca.
+- **ADS-24** Anúncio que vence em até 7 dias, ou que já venceu, mostra na lista o botão Comprovante (REL-09).
+- **ADS-25** A gestão de mais de uma unidade escolhe em quais unidades o anúncio passa. É o mesmo anúncio: mudar em uma muda em todas as marcadas. Ligar, ordem e escolha de TVs são de cada unidade, e o relatório conta cada uma à parte.
+- **ADS-26** Desmarcar uma unidade tira o anúncio dela. Ao remover, a pessoa escolhe se tira só daqui ou de todas as unidades que cuida. Se uma unidade estiver no limite, nada muda em nenhuma, e a tela diz qual foi.
 
 ## Critérios de aceite
 
@@ -48,3 +51,4 @@ Usar as TVs para divulgar planos e serviços quando não há aula.
 - 29/12/2026, Rafael: "o gestor da academia escolhe em qual tv passa o treino e em qual passam as propagandas" (ADS-16 a 18).
 - 29/12/2026, Rafael: "não deixa tarvado para uma unica tv passar o treino, o usuario pode escolher o que quer pssar nas duas tvs". A TV só de propaganda passou a aceitar treino e aula (ADS-17), e entrou a escolha de anúncios por TV (ADS-19).
 - 30/12/2026, Rafael: "Sim" à etapa 3, com vídeo e anunciante (ADS-20 a 23). Os limites são proposta do Claude.
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entram o anúncio em várias unidades e o comprovante na lista (ADS-24 a 26). Os detalhes são proposta do Claude.

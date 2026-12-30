@@ -71,6 +71,9 @@ model Academia {
   porBloco      Int             @default(20)
   /// Segundos antes do fim do minuto em que aparece "A seguir" no EMOM; 0 não mostra (AUL-34).
   aSeguir       Int             @default(10)
+  /// Minutos sem toque até o aviso de aula esquecida; 0 não avisa (AUL-38).
+  avisoAula     Int             @default(30)
+  interessados  Interessado[]
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
@@ -226,6 +229,7 @@ model Aluno {
   arquivadoEm DateTime?
   criadoEm    DateTime        @default(now())
   treinos     TreinoDoAluno[]
+  cargas      Carga[]
 
   @@index([academiaId, arquivadoEm])
 }
@@ -239,6 +243,34 @@ model TreinoDoAluno {
 
   @@id([alunoId, treinoId])
   @@index([treinoId])
+}
+
+/// Carga anotada pelo aluno (ALN-10). `chave` é o nome do exercício, como em FotoExercicio.
+model Carga {
+  alunoId String
+  aluno   Aluno  @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  chave   String
+  /// AAAA-MM-DD, no fuso da academia
+  dia     String
+  nome    String
+  /// Em décimos de quilo, para não perder o 2,5.
+  peso    Int
+
+  @@id([alunoId, chave, dia])
+}
+
+/// Pedido de "Quero treinar aqui" (SIT-08).
+model Interessado {
+  id           String    @id @default(uuid())
+  academiaId   String
+  academia     Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  nome         String
+  telefone     String
+  mensagem     String    @default("")
+  criadoEm     DateTime  @default(now())
+  respondidoEm DateTime?
+
+  @@index([academiaId, criadoEm])
 }
 
 /// Site da academia (spec 20).
@@ -255,6 +287,8 @@ model Site {
   capaId      String?
   horario     Boolean  @default(false)
   treino      Boolean  @default(false)
+  /// "Quero treinar aqui" (SIT-07).
+  interesse   Boolean  @default(false)
   /// Contas escolhidas para aparecer (SIT-04).
   professores String[] @default([])
 }
@@ -316,6 +350,8 @@ model Convite {
   academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
   /// GESTAO só no link que a equipe gera (UNI-11).
   papel      Papel    @default(PROFESSOR)
+  /// ACE-29
+  soEdita    Boolean  @default(false)
   criadoEm   DateTime @default(now())
   expiraEm   DateTime
 
@@ -644,6 +680,8 @@ model Anuncio {
   ordem      Int
   /// TVs em que ele não passa (ADS-19). Vazio: passa em todas, e uma TV nova já entra.
   menosTvs   String[]       @default([])
+  /// O mesmo valor em outra unidade é o mesmo anúncio (ADS-25).
+  grupo      String?
   /// Último dia em que aparece, como "2026-12-31".
   validade   String?
   criadoEm   DateTime       @default(now())

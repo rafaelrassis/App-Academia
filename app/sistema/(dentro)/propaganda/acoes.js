@@ -21,7 +21,8 @@ export async function mandarPedaco(dados) {
 export async function mudar(acao, dados) {
   const ator = await exigirGestao();
   const r = Object.hasOwn(ACOES, acao) ? await ACOES[acao](obterBanco(), ator, dados ?? {}) : { erro: "Ação desconhecida." };
-  if (r.ok) avisarDepois(ator);
+  const { outras, ...resposta } = r;
+  if (r.ok) avisarDepois(ator, outras);
   revalidatePath("/sistema", "layout");
-  return r;
+  return resposta;
 }

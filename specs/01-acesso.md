@@ -47,6 +47,7 @@ O protótipo ainda não tem estas telas.
 - **ACE-19** A pessoa recebe um e-mail com a resposta. **[novo]**
 - **ACE-20** Cadastro com e-mail que já tem conta mostra a mesma mensagem dos outros e avisa o dono por e-mail. **[novo]**
 - **ACE-21** A primeira conta de gestão é criada na instalação do sistema, não pelo cadastro. **[novo]**
+- **ACE-29** Ao convidar um professor, a gestão escolhe se ele entra como professor ou como quem só edita (ACE-27). Vale também para quem já tem conta em outra unidade.
 
 ## Permissões
 
@@ -78,3 +79,4 @@ O protótipo ainda não tem estas telas.
 - 29/12/2026, Rafael: "pode fazer tudo", com a troca de senha pela própria pessoa (ACE-24).
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com convite e nova senha por link (ACE-25 e 26).
 - 30/12/2026, Rafael: "Sim" à primeira parte da etapa 4, com o professor que só edita e o perfil (ACE-27 e 28). Os detalhes são proposta do Claude.
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra o convite de quem só edita (ACE-29). Os detalhes são proposta do Claude.

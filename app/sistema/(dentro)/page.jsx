@@ -13,7 +13,9 @@ import { contarDocumentos } from "../../../lib/servidor/documentos.js";
 import { contarAtrasadas } from "../../../lib/servidor/cobranca.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
-import { soAds } from "../../../lib/anuncio.js";
+import { listarAnuncios } from "../../../lib/servidor/anuncios.js";
+import { contarInteressados } from "../../../lib/servidor/interessados.js";
+import { pertoDoFim, soAds } from "../../../lib/anuncio.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
 import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
@@ -35,7 +37,7 @@ export default async function Inicio({ searchParams }) {
   const [pedidos, todos, onde, tvs, hoje, aulas, casa] = await Promise.all([contarPedidos(banco, conta), listarTreinos(banco, conta), ondeEsta(banco, conta), listarTVs(banco, conta), hojeNasTVs(banco, conta), listarAulas(banco, conta), casaDa(banco, conta.academiaId)]);
   // PDF-17
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
-  const [atrasadas, feriado, novos, doDia, proximo] = await Promise.all([contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
+  const [interessados, anuncios, atrasadas, feriado, novos, doDia, proximo] = await Promise.all([contarInteressados(banco, conta), gestao ? listarAnuncios(banco, conta) : [], contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -54,6 +56,8 @@ export default async function Inicio({ searchParams }) {
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     ...(atrasadas ? [{ chave: "plano", titulo: atrasadas === 1 ? "1 mensalidade vencida" : `${atrasadas} mensalidades vencidas`, texto: "O sistema continua funcionando. Veja como pagar", href: "/sistema/plano" }] : []), // COB-08
+    ...(interessados ? [{ chave: "site", titulo: interessados === 1 ? "1 pessoa quer treinar aqui" : `${interessados} pessoas querem treinar aqui`, texto: "Pedido pelo site, esperando resposta", href: "/sistema/interessados" }] : []), // SIT-08
+    ...anuncios.map((a) => [a, a.ativo ? pertoDoFim(a, dataDeHoje) : null]).filter(([, n]) => n !== null).slice(0, 3).map(([a, n]) => ({ chave: `a-${a.id}`, titulo: `Anúncio ${a.anunciante || a.titulo}`, texto: `${n < 0 ? `Venceu ${n === -1 ? "ontem" : `há ${-n} dias`}` : n === 0 ? "Último dia hoje" : n === 1 ? "Vence amanhã" : `Vence em ${n} dias`}. Mande o comprovante e combine a renovação`, href: "/sistema/propaganda" })), // INI-13
     ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
     ...(feriado ? [{ chave: "feriado", titulo: `${feriado.nome}, ${feriado.data === dataDeHoje ? "hoje" : dataCurta(feriado.data).toLowerCase()}`, texto: `${feriado.facultativo ? "Ponto facultativo" : "Feriado nacional"}. A academia abre?`, href: `/sistema/calendario?mes=${feriado.data.slice(0, 7)}&feriado=${feriado.data}` }] : []), // CAL-13
     // INI-04

@@ -3,14 +3,17 @@
 import { useEffect, useState } from "react";
 import IconeEquip from "../../sistema/(dentro)/treinos/equip";
 import { rotuloFormato } from "../../../lib/treino.js";
+import { mostraPeso } from "../../../lib/aluno.js";
+import Carga from "../../a/[codigo]/carga";
 import a from "./aluno.module.css";
 
 const CHAVE = "treino-feitos";
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) ?? {}; } catch { return {}; } };
 
-export default function Treino({ academia, treinos, limpar, rodape = "As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar." }) {
+export default function Treino({ academia, treinos, limpar, publico, cargas = {}, rodape = "As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar." }) {
   const [qual, setQual] = useState(treinos[0].id);
   const [feitos, setFeitos] = useState({}); // ALU-05: só neste aparelho, e só do treino aberto
+  const [pesos, setPesos] = useState(() => Object.fromEntries(Object.entries(cargas).map(([k, c]) => [k, c.hoje ? mostraPeso(c.hoje) : ""])));
   const t = treinos.find((x) => x.id === qual) ?? treinos[0];
   useEffect(() => {
     const g = ler(), abertos = treinos.filter((x) => g[x.id]);
@@ -34,11 +37,14 @@ export default function Treino({ academia, treinos, limpar, rodape = "As marcas 
           <h2>{b.nome}</h2>
           <p className={a.mut}>{rotuloFormato(b)}{b.minutos ? `, ${b.minutos} min` : ""}</p>
           {b.exercicios.map((x, k) => (
-            <label key={`${t.id}-${k}`} className={a.ex}>
+            <div key={`${t.id}-${k}`} className={a.item}>
+            <label className={a.ex}>
               <input type="checkbox" checked={(feitos[t.id] ?? []).includes(`${i}-${k}`)} onChange={(ev) => marcar(`${i}-${k}`, ev.target.checked)} />
               <span className={a.nome}>{x.nome}{x.prescricao && <b>{x.prescricao}</b>}</span>
               {x.foto ? <img src={`/sistema/tv/imagem/${x.foto}`} alt="" loading="lazy" /> : x.ic && <i><IconeEquip k={x.ic} /></i>}
             </label>
+            {publico && x.carga && <Carga publico={publico} chave={x.carga} nome={x.nome} valor={pesos[x.carga] ?? ""} mudar={(v) => setPesos((p) => ({ ...p, [x.carga]: v }))} ultima={cargas[x.carga]?.ultima} />}
+            </div>
           ))}
         </section>
       ))}

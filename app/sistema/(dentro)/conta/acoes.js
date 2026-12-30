@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
-import { exigirConta } from "../../../../lib/servidor/sessao.js";
+import { mudarAvisoDaAula } from "../../../../lib/servidor/casa.js";
+import { avisarDepois } from "../../avisar";
+import { exigirConta, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import * as celular from "../../../../lib/servidor/celular.js";
 import { salvarFotoDaConta, salvarPerfil } from "../../../../lib/servidor/perfil.js";
 
@@ -22,3 +24,10 @@ export async function situacaoDoAparelho(endereco) {
 }
 export async function ligar(aparelho) { return celular.ligarAparelho(obterBanco(), await exigirConta(), aparelho); }
 export async function desligar(endereco) { return celular.desligarAparelho(obterBanco(), await exigirConta(), endereco); }
+
+// AUL-38. As TVs em aula refazem a conta de quando acordar.
+export async function mudarAviso({ minutos }) {
+  const ator = await exigirGestao(), r = await mudarAvisoDaAula(obterBanco(), ator, minutos);
+  if (r.ok) avisarDepois(ator);
+  return mudou(r);
+}

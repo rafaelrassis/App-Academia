@@ -16,6 +16,9 @@ O professor deixa a ficha de cada aluno pronta, e o aluno abre no próprio celul
 - **ALN-06** Arquivar fecha o link e guarda o cadastro. Só a gestão apaga de vez, e aí não sobra nada do aluno.
 - **ALN-07** Treino arquivado some da ficha. Se voltar, volta para ela.
 - **ALN-08** Quem só edita (ACE-27) também cuida de alunos, porque isso não mexe nas TVs.
+- **ALN-09** Na ficha, o aluno anota a carga em kg dos exercícios que não são só de tempo ou distância, e vê a da última vez, com a data. Vale para o mesmo exercício em outro treino dele.
+- **ALN-10** A carga fica no sistema, ligada ao link: serve em outro celular, e quem tem o link também vê e muda. Uma por exercício e por dia, com as últimas 60. A página diz que o professor vê.
+- **ALN-11** Em Alunos, "Cargas" mostra a última e a maior de cada exercício. Apagar o aluno apaga as cargas.
 
 ## Critérios de aceite
 
@@ -24,8 +27,9 @@ O professor deixa a ficha de cada aluno pronta, e o aluno abre no próprio celul
 
 ## Fora desta spec
 
-Login do aluno, matrícula, mensalidade do aluno, avaliação física e histórico de cargas.
+Login do aluno, matrícula, mensalidade do aluno e avaliação física.
 
 ## Decisões
 
 - 30/12/2026, Rafael: "Faz as telas do protótipo de 1 a 7 sem perguntar". As regras abaixo do que o protótipo mostra são escolha do Claude, para ele rever depois de usar.
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entram as cargas do aluno (ALN-09 a 11). Os detalhes são proposta do Claude.

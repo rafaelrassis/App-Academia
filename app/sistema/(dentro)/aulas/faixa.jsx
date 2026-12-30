@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { relogio, tempos } from "../../../../lib/aula.js";
+import { minutos, relogio, tempos } from "../../../../lib/aula.js";
 import { useConsulta, useHora } from "./relogio";
 import e from "../../sistema.module.css";
 
@@ -20,7 +20,7 @@ export default function Faixa({ inicial, agora: comeco }) {
   return (
     <Link className={e.faixa} href={`/sistema/aulas/${a.id}`} aria-label={`Controlar a aula ${a.nome}`}>
       <b>{t.falta ? t.falta : relogio(t.inter ? t.inter.resta : t.tempo)}</b>
-      <span>{a.parada ? "Sem toque há 30 minutos. A aula continua?" : `${t.pausada ? "Pausada: " : ""}${a.bloco}`}</span>
+      <span>{a.parada ? `Sem toque há ${minutos(a.avisoAula)}. A aula continua?` : `${t.pausada ? "Pausada: " : ""}${a.bloco}`}</span>
       Controlar
     </Link>
   );

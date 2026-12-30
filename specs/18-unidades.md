@@ -47,7 +47,7 @@ O sistema atende mais de uma academia, e uma pessoa cuida de várias unidades co
 
 ## Fora desta spec
 
-Relatório somando unidades, propaganda única para a rede e cadastro de academia pelo site, sem a equipe.
+Cadastro de academia pelo site, sem a equipe.
 
 ## Riscos
 

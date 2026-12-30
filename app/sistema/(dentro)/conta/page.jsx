@@ -13,7 +13,7 @@ export default async function MinhaConta() {
     <>
       <div className={e.cab}><h1>Minha conta</h1></div>
       <Perfil conta={{ nome: conta.nome, cref: conta.cref, foto: conta.foto }} texto={`${papelDe(conta)}, ${conta.academia.nome}`} />
-      {!soEdita(conta) && <Avisos />}
+      {!soEdita(conta) && <Avisos gestao={conta.papel === "GESTAO"} minutos={conta.academia.avisoAula} />}
       <Senha email={conta.email} />
       <form action={sair} style={{ marginTop: 20 }}><button className={e.btn}>Sair</button></form>
     </>

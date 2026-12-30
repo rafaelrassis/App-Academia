@@ -14,3 +14,4 @@ export async function salvar(dados) { return faz(alunos.salvarAluno, dados); }
 export async function trocarLink(dados) { return faz(alunos.trocarLink, dados); }
 export async function arquivar(dados) { return faz(alunos.arquivarAluno, dados); }
 export async function apagar(dados) { return faz(alunos.apagarAluno, dados, exigirGestao); }
+export async function cargas(dados) { return alunos.cargasDoAluno(obterBanco(), await exigirConta(), dados ?? {}); }

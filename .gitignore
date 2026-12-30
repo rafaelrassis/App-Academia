@@ -4,3 +4,6 @@ node_modules
 !.env.example
 .vercel
 AGENTS.md
+
+# Copiado por scripts/leitor.mjs
+public/sistema/leitor

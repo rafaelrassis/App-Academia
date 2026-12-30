@@ -14,10 +14,10 @@ export default async function Convite({ searchParams }) {
   const c = await lerConvite(obterBanco(), codigo);
   const entrar = <Link className={e.lk} href={`/sistema/entrar?convite=${encodeURIComponent(codigo)}`}>Já tenho conta</Link>;
   if (!c) return <div className={e.cartao} style={{ padding: 0 }}><h1>Convite sem validade</h1><p className={e.mut}>Ele venceu ou já foi usado. Peça outro para a gestão da academia.</p>{entrar}</div>;
-  const eu = await contaAtual(), gestao = c.papel === "GESTAO";
+  const eu = await contaAtual(), gestao = c.papel === "GESTAO", como = gestao ? "gestão" : c.soEdita ? "professor que só edita: monta treinos, mas não envia para a TV" : "professor";
   if (eu) { // UNI-06
     return (
-      <Formulario acao={usarConvite} codigo={codigo} titulo={`Entrar na ${c.academia}`} texto={`Você está com a conta de ${eu.nome} (${eu.email}). Com este convite, ela também entra na ${c.academia}, como ${gestao ? "gestão" : "professor"}. O que você já tem não muda.`} botao="Aceitar convite" campos={[]}>
+      <Formulario acao={usarConvite} codigo={codigo} titulo={`Entrar na ${c.academia}`} texto={`Você está com a conta de ${eu.nome} (${eu.email}). Com este convite, ela também entra na ${c.academia}, como ${como}. O que você já tem não muda.`} botao="Aceitar convite" campos={[]}>
         <Link className={e.lk} href="/sistema">Agora não</Link>
       </Formulario>
     );
@@ -27,7 +27,7 @@ export default async function Convite({ searchParams }) {
       acao={aceitarConvite}
       codigo={codigo}
       titulo={gestao ? "Criar conta de gestão" : "Criar conta de professor"}
-      texto={`Convite da academia ${c.academia}. Seu acesso já está aprovado.`}
+      texto={`Convite da academia ${c.academia}. Seu acesso já está aprovado${c.soEdita ? ", como quem só edita: monta treinos, mas não envia para a TV" : ""}.`}
       botao="Criar conta"
       campos={[
         { name: "nome", rotulo: "Nome", autoComplete: "name", maxLength: 80 },

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { chaveBusca, juntar } from "../../../../lib/treino.js";
 import { mostraTelefone } from "../../../../lib/aluno.js";
+import Cargas from "./cargas";
 import Editar from "./editar";
 import Link from "./link";
 import e from "../../sistema.module.css";
@@ -34,7 +35,7 @@ export default function Alunos({ alunos, treinos, gestao, academia }) {
               <b>{a.nome}</b>
               <span className={`${e.mut} ${e.peq}`}>{a.treinos.length ? juntar(a.treinos.map((t) => t.nome)) : "Sem treino ainda"}{a.telefone && <><br />{mostraTelefone(a.telefone)}</>}{a.nota && <><br />{a.nota}</>}</span>
             </div>
-            <div className={e.lin}>{!a.arquivado && <Link aluno={a} academia={academia} />}<Editar aluno={a} treinos={treinos} gestao={gestao} /></div>
+            <div className={e.lin}>{!a.arquivado && <Link aluno={a} academia={academia} />}<Cargas aluno={a} /><Editar aluno={a} treinos={treinos} gestao={gestao} /></div>
           </div>
         ))}
         {vistos.length > ate && <button type="button" className={e.btn} onClick={() => setAte(ate + POR_VEZ)}>Mostrar mais {Math.min(POR_VEZ, vistos.length - ate)}</button>}

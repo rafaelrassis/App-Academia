@@ -92,7 +92,7 @@ export async function mudarConta(_, form) {
     desativar: () => contas.desativar(banco, ator, { id }),
     reativar: () => contas.reativar(banco, ator, { id }),
     link: () => contas.linkDeSenha(banco, ator, { id }),
-    convidar: () => contas.convidar(banco, ator),
+    convidar: () => contas.convidar(banco, ator, { soEdita: form.get("soEdita") === "sim" }),
   };
   const nome = form.get("acao");
   const r = Object.hasOwn(acoes, nome) ? await acoes[nome]() : { erro: "Ação desconhecida." };

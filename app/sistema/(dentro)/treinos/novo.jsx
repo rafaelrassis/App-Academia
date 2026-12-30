@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { LIMITE } from "../../../../lib/treino.js";
 import { useRouter } from "next/navigation";
 import { lerLinhas, lerMeses, lerPaginas } from "../../../../lib/pdf.js";
+import { andamento } from "./andamento";
 import { passagem } from "./passagem";
 import { TIPOS_DOC } from "../../../../lib/documento.js";
 import FormatoNovo from "./formato-novo";
@@ -18,7 +19,8 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
       const minha = tentativa.current;
       const parou = () => minha !== tentativa.current;
       const arquivo = form.get("arquivo");
-      const paginas = await lerPaginas(arquivo, parou, hoje);
+      const paginas = await lerPaginas(arquivo, parou, hoje, (n, de, k) => !parou() && setPasso(andamento(n, de, k)));
+      setPasso("");
       if (parou()) return null;
       // PDF-11: vários dias no mesmo PDF. A pessoa decide.
       const muitos = paginas.erro ? 0 : lerMeses(paginas.linhas, hoje).treinos?.length;
@@ -32,6 +34,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
     }
     return criar(antes, form);
   }, null);
+  const [passo, setPasso] = useState("");
   const [base, setBase] = useState("branco");
   const [de, setDe] = useState("");
   const [nome, setNome] = useState("");
@@ -49,7 +52,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
         <form onSubmit={mandar}>
           <h2 id="novo-t">Novo treino</h2>
           <div className={e.opcoes} role="radiogroup" aria-label="Como começar">
-            {[["branco", "Em branco"], ["pdf", "Importar PDF ou Excel"], ...(treinos.length ? [["copia", "Copiar um treino"]] : [])].map(([v, t]) => (
+            {[["branco", "Em branco"], ["pdf", "PDF, Excel ou foto"], ...(treinos.length ? [["copia", "Copiar um treino"]] : [])].map(([v, t]) => (
               <label key={v} className={e.op}><input type="radio" name="base" value={v} checked={base === v} onChange={() => setBase(v)} />{t}</label>
             ))}
           </div>
@@ -62,7 +65,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
             </label>
           )}
           {base === "pdf" && (
-            <label className={e.campo}>Arquivo PDF ou Excel<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept={TIPOS_DOC.join()} /><span className={e.peq}>O arquivo é lido só neste aparelho.</span></label>
+            <label className={e.campo}>PDF, Excel ou foto<input className={e.fld} style={{ padding: 10 }} type="file" name="arquivo" accept={TIPOS_DOC.join()} /><span className={e.peq}>O arquivo é lido só neste aparelho. Foto: de frente, com luz, texto impresso. Letra de mão quase nunca é lida.</span></label>
           )}
           {base === "pdf" && <AjudaPdf />}
           {base === "pdf" && r?.doc && <FormatoNovo key={`${r.doc.name}-${r.doc.lastModified}`} arquivo={r.doc} />}
@@ -79,7 +82,7 @@ export default function Novo({ treinos, modalidades, abrir, hoje }) {
           )}
           <div className={e.lin}>
             <button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button>
-            <button className={base === "pdf" && r?.muitos ? e.btn : e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? "Lendo o arquivo…" : "Aguarde…") : base === "pdf" && r?.muitos ? "Criar um treino só" : "Criar treino"}</button>
+            <button className={base === "pdf" && r?.muitos ? e.btn : e.pri} disabled={enviando}>{enviando ? (base === "pdf" ? passo || "Lendo o arquivo…" : "Aguarde…") : base === "pdf" && r?.muitos ? "Criar um treino só" : "Criar treino"}</button>
           </div>
         </form>
       </dialog>

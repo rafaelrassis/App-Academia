@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { duracao, noCiclo, venceu } from "../../../../lib/anuncio.js";
+import { duracao, noCiclo, pertoDoFim, venceu } from "../../../../lib/anuncio.js";
 import { noFuso } from "../../../../lib/horario.js";
-import { listarAnuncios } from "../../../../lib/servidor/anuncios.js";
+import { hexDa } from "../../../../lib/aparencia.js";
+import { listarAnuncios, ondeMais } from "../../../../lib/servidor/anuncios.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { listarTVs } from "../../../../lib/servidor/tvs.js";
@@ -15,6 +16,9 @@ const dia = (d) => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 export default async function Propaganda() {
   const conta = await exigirGestao();
   const [todos, tvs] = await Promise.all([listarAnuncios(obterBanco(), conta), listarTVs(obterBanco(), conta)]);
+  // ADS-25
+  const unidades = conta.unidades.filter((u) => u.papel === "GESTAO" && u.id !== conta.academiaId).map(({ id, nome }) => ({ id, nome }));
+  const mais = await ondeMais(obterBanco(), todos, unidades.map((u) => u.id));
   const hoje = noFuso(new Date(), conta.academia.fuso).data;
   const ciclo = noCiclo(todos, hoje);
   return (
@@ -24,7 +28,7 @@ export default async function Propaganda() {
         <p>{ciclo.length ? `${ciclo.length} ${ciclo.length === 1 ? "anúncio ativo" : "anúncios ativos"}, ciclo de ${duracao(ciclo.reduce((n, a) => n + a.segundos, 0))}` : "Nenhum anúncio ativo. A TV mostra o nome da academia"}</p>
       </div>
       <div className={e.revisar}>
-        <Anuncios hoje={hoje} tvs={tvs.map((t) => ({ id: t.id, nome: t.nome }))} lista={todos.map((a) => ({ id: a.id, titulo: a.titulo, texto: a.texto, menosTvs: a.menosTvs, link: a.link, anunciante: a.anunciante, video: !!a.video, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
+        <Anuncios hoje={hoje} unidades={unidades} aqui={conta.academia.nome} cor={hexDa(conta.academia.cor)} tvs={tvs.map((t) => ({ id: t.id, nome: t.nome }))} lista={todos.map((a) => ({ id: a.id, unidades: mais.get(a.grupo) ?? [], fim: pertoDoFim(a, hoje), titulo: a.titulo, texto: a.texto, menosTvs: a.menosTvs, link: a.link, anunciante: a.anunciante, video: !!a.video, segundos: a.segundos, ativo: a.ativo, imagem: a.imagem?.id ?? null, validade: a.validade ?? "", prazo: a.validade && (venceu(a, hoje) ? `Venceu em ${dia(a.validade)}` : `Até ${dia(a.validade)}`), vencido: venceu(a, hoje) }))} />
         <div className={e.pilha}>
         {tvs.length > 0 && (
           <section className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>

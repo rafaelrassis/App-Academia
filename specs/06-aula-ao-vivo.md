@@ -65,6 +65,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-22** Aula sem nenhum toque por 30 minutos avisa o professor; sem resposta, encerra sozinha em 3 horas. **[novo]**
 - **AUL-37** O aviso da AUL-22 chega também no celular com o app fechado, uma vez a cada 30 minutos sem toque, e abre o controle da aula. Cada pessoa liga em "Minha conta", em cada aparelho. Vai para quem iniciou; se essa pessoa não ligou em nenhum aparelho, vai para a gestão que ligou. No iPhone, o app precisa estar na Tela de Início. **[novo]**
 - **AUL-23** Só quem iniciou a aula ou a gestão pode encerrá-la. **[novo]**
+- **AUL-38** A gestão escolhe em Minha conta com quantos minutos sem toque vem o aviso de aula esquecida (AUL-22 e 37): 10, 15, 20, 30 (padrão), 45, 60 ou nunca. O fim sozinho em 3 horas não muda.
 
 ## Critérios de aceite
 
@@ -89,3 +90,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 30/12/2026, Rafael: "Sim" à etapa 1, com a aula que avança sozinha (AUL-33). Os 10 segundos são proposta do Claude.
 - 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. As regras AUL-34 a 36 são proposta do Claude.
 - 30/12/2026, Rafael: "Sim" à primeira parte da etapa 4, com o aviso de aula esquecida no celular (AUL-37).
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra o tempo do aviso (AUL-38). Os detalhes são proposta do Claude.

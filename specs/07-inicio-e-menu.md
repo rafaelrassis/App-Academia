@@ -24,6 +24,7 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - **INI-10** "Precisa de atenção" mostra rascunho antigo só da própria pessoa. **[novo]**
 
 - **INI-11** O Início lista os 5 treinos mudados por último, com "Abrir" e "Enviar para a TV", e "Novo treino", para professor e gestão. Mostra também o papel da pessoa.
+- **INI-13** O Início da gestão avisa 7 dias antes de um anúncio ativo vencer, e por 7 dias depois, com o caminho para o comprovante (ADS-24). Interessados do site ainda sem resposta também aparecem (SIT-08).
 
 ## Critérios de aceite
 
@@ -39,3 +40,4 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 - 29/12/2026: INI-04, 06 e 07 no código. A gaveta traz também Horário de funcionamento e Contas no grupo Gestão.
 - 29/12/2026: o botão do menu mostra três riscos no lugar da palavra (pedido do Rafael); o leitor de tela continua dizendo "Menu".
 - 29/12/2026, Rafael: o app tem de ter o que os protótipos mostram. Entraram a TV de exemplo na entrada, a prévia da TV no Início, no envio e na aula, e os passos Montar, Revisar e Enviar.
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entram os avisos de anúncio e de interessados (INI-13). Os detalhes são proposta do Claude.

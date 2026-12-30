@@ -40,7 +40,7 @@ export default async function Treinos({ searchParams }) {
         </section>
       )}
       <Lista envia={!soEdita(conta)} treinos={treinos} modalidades={modalidades} />
-      <p style={{ marginTop: 16 }}><Link className={e.lk} href="/sistema/treinos/arquivados">Arquivados</Link></p>
+      <p style={{ marginTop: 16 }}><Link className={e.lk} href="/sistema/treinos/arquivados">Arquivados</Link>{conta.papel === "GESTAO" && <>{" "}<a className={e.lk} style={{ marginLeft: 20 }} href="/sistema/treinos/copia" download>Baixar cópia em Excel</a></>}</p>
     </>
   );
 }

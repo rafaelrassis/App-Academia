@@ -21,7 +21,8 @@ test("PDF-03 a 05 e critérios 1 e 2: blocos, formato, minutos e prescrição", 
 
 test("PDF-08, PDF-09 e critério 3: cada erro tem mensagem própria", () => {
   assert.match(erroArquivo(null), /Escolha/);
-  assert.match(erroArquivo({ name: "a.png", type: "image/png", size: 9 }), /precisa ser um PDF/);
+  assert.match(erroArquivo({ name: "a.zip", type: "", size: 9 }), /precisa ser um PDF/);
+  assert.equal(erroArquivo({ name: "a.png", type: "image/png", size: 9 }), null); // PDF-37
   assert.match(erroArquivo({ name: "a.pdf", type: "", size: 21 * 1024 * 1024 }), /20 MB/);
   assert.equal(erroArquivo({ name: "A.PDF", type: "", size: 9 }), null);
   assert.match(lerLinhas([]).erro, /Não há texto/);

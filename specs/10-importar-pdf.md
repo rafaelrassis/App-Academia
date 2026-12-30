@@ -47,12 +47,14 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-34** "Conferir em sequência" mostra um treino importado por vez, do dia mais próximo para o mais distante, com a tela da TV, o que foi lido e o texto do arquivo. "Está certo" confere e abre o próximo, "Corrigir" abre o editor e "Pular" deixa para depois. Não há "aprovar todos": a conferência existe para alguém olhar cada um.
 - **PDF-35** No quadro da semana, "40 on 20 off" vira os tempos do bloco (TRE-25). No EMOM, só quando fecha o minuto; sem formato escrito, o bloco vira Tabata com esses tempos.
 - **PDF-36** Ao importar meses ou usar de novo, a tela lista os feriados do período. O que está marcado no Calendário já vem pulado: o treino vai para o próximo dia de treino e os seguintes andam junto, até haver um dia vazio. Os nacionais não marcados aparecem para a pessoa escolher. Se o arquivo traz a data escrita, nada vem pulado.
+- **PDF-37** Foto do treino e PDF sem texto são lidos por reconhecimento de imagem, no próprio aparelho: o arquivo não sai dele. Na primeira vez o aparelho baixa o leitor. O PDF vai até 10 páginas.
+- **PDF-38** A tela mostra o andamento, dá para cancelar, e avisa que letra de mão quase nunca é lida. O treino lido passa pela conferência de sempre (PDF-06).
 
 ## Critérios de aceite
 
 1. Dada a linha "Finalizador - AMRAP 10", então cria o bloco Finalizador, AMRAP, 10 min.
 2. Dada a linha "Agachamento com barra 4 x 8 90s", então cria o exercício "Agachamento com barra" com a prescrição "4 x 8 90s".
-3. Dado um PDF escaneado, então explica que não há texto e nenhum treino é criado.
+3. Dada a foto nítida de um treino impresso, então os exercícios aparecem para conferir, e a foto não sai do aparelho.
 4. Dado um PDF com Treino A, B e C, começo em 04/01, segunda, quarta e sexta, e repetição até 31/03, então cria 3 treinos e marca 38 dias.
 5. Dado um treino importado para hoje, quando o professor abre o Início, então ele está em destaque com "Iniciar aula".
 
@@ -70,3 +72,4 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - 29/12/2026, Rafael: "ja olhei, pode prosseguir", com a conferência em sequência (PDF-34).
 - 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (PDF-35).
 - 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. Entra a importação que pula feriados (PDF-36).
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra a leitura de foto e PDF escaneado (PDF-37 e 38), no lugar do critério 3 antigo. Os detalhes são proposta do Claude.

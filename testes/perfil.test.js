@@ -8,7 +8,8 @@ import { fotoDaConta, salvarFotoDaConta, salvarPerfil } from "../lib/servidor/pe
 import { sinal, conectarTV } from "../lib/servidor/tvs.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
 import { desfazerEnvio, enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
-import { comandarAula, iniciarAula } from "../lib/servidor/aulas.js";
+import { comandarAula, iniciarAula, lerAula } from "../lib/servidor/aulas.js";
+import { mudarAvisoDaAula } from "../lib/servidor/casa.js";
 import { mandarRecado, tirarRecado } from "../lib/servidor/recado.js";
 import { atualizarUsos, salvarBloco, listarBlocos, usosDoBloco } from "../lib/servidor/blocos.js";
 import { avisarEsquecida, chavePublica, desligarAparelho, ligarAparelho, temAparelho } from "../lib/servidor/celular.js";
@@ -122,7 +123,15 @@ test("AUL-37: a TV acorda aos 30 minutos, avisa uma vez, e um toque recomeça a 
   assert.equal(await avisarEsquecida(banco, id, { agora: mais(70), enviar }), 1);
   assert.deepEqual(foi.slice(1).map((f) => f[0]).sort(), ["8", "9"]);
   assert.equal(await banco.aparelho.count(), 2, "o que não existe mais sai da lista");
-  await comandarAula(banco, prof, { id, acao: "encerrar" }, { agora: mais(71) });
+  // AUL-38: vale na hora, e "nunca" não avisa.
+  assert.ok((await mudarAvisoDaAula(banco, prof, 10)).erro);
+  assert.ok((await mudarAvisoDaAula(banco, g, 12)).erro);
+  assert.ok((await mudarAvisoDaAula(banco, g, 10)).ok);
+  await comandarAula(banco, prof, { id, acao: "continuar" }, { agora: mais(80) });
+  assert.deepEqual([await pede(89), await pede(90), (await lerAula(banco, prof, id, { agora: mais(90) })).parada], [[], [id], true]);
+  await mudarAvisoDaAula(banco, g, 0);
+  assert.deepEqual([await pede(100), (await lerAula(banco, prof, id, { agora: mais(100) })).parada, await avisarEsquecida(banco, id, { agora: mais(100), enviar })], [[], false, 0]);
+  await comandarAula(banco, prof, { id, acao: "encerrar" }, { agora: mais(101) });
   assert.equal(await avisarEsquecida(banco, id, { agora: mais(120), enviar }), 0);
 });
 

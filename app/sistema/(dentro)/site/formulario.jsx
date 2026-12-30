@@ -41,6 +41,7 @@ export default function Formulario({ inicial, existe, base, fundos, contas, semH
         <h2>O que mais aparece</h2>
         {marca("horario", "Horário de funcionamento", semHorario ? "Falta preencher em Horário de funcionamento" : "")}
         {marca("treino", "Treino de hoje", "Os treinos marcados no Calendário para o dia. Qualquer pessoa vê")}
+        {marca("interesse", "Quero treinar aqui", "Um formulário com nome e WhatsApp. Os pedidos chegam em Interessados")}
         <h3 className={e.peq} style={{ marginTop: 8 }}>Professores que aparecem, com nome, foto e CREF</h3>
         {contas.map((c) => <label key={c.id} className={e.op}><input type="checkbox" checked={v.professores.includes(c.id)} onChange={(ev) => muda({ professores: ev.target.checked ? [...v.professores, c.id] : v.professores.filter((x) => x !== c.id) })} />{c.nome}</label>)}
         <p className={`${e.mut} ${e.peq}`}>Combine com cada pessoa antes de mostrar a foto dela.</p>

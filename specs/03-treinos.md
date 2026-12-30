@@ -57,6 +57,7 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 | Mudanças não enviadas | O texto salvo difere da versão enviada |
 | Na TV | Alguma TV conectada o mostra agora |
 | Fora da TV | Já enviado, mas nenhuma TV conectada o mostra |
+- **TRE-26** Em Treinos, a gestão baixa uma planilha Excel com todos os treinos, inclusive os arquivados, um exercício por linha. A planilha pode voltar por Importar meses.
 
 ## Critérios de aceite
 
@@ -76,3 +77,4 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - 26/12/2026, Rafael: modalidade digitada, com sugestões (TRE-22).
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com sugestões de exercício (TRE-24).
 - 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (TRE-25).
+- 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra a cópia dos treinos (TRE-26). Os detalhes são proposta do Claude.

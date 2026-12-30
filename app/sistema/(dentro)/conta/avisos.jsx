@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { desligar, ligar, situacaoDoAparelho } from "./acoes";
+import { AVISOS, minutos } from "../../../../lib/aula.js";
+import { textoStatus, useAutoSalvar } from "../autosalvar";
+import { desligar, ligar, mudarAviso, situacaoDoAparelho } from "./acoes";
 import e from "../../sistema.module.css";
 
 const SEM_RESPOSTA = "Sem resposta do servidor. Confira a internet e tente de novo.";
@@ -15,7 +17,8 @@ const ativo = (reg) => new Promise((ok) => {
 });
 
 // AUL-37. `como`: lendo, nao (não aceita), iphone (fora da Tela de Início), negado, desligado ou ligado.
-export default function Avisos() {
+export default function Avisos({ gestao, minutos: inicial }) {
+  const { valor, mudar, status } = useAutoSalvar({ minutos: inicial }, mudarAviso);
   const [como, setComo] = useState("lendo");
   const [chave, setChave] = useState(null);
   const [indo, setIndo] = useState(false);
@@ -60,7 +63,10 @@ export default function Avisos() {
   return (
     <section className={`${e.cx} ${e.pilha} ${e.estreita}`} style={{ marginTop: 20 }}>
       <h2>Avisos neste aparelho</h2>
-      <p className={e.mut}>Se uma aula ficar 30 minutos sem ninguém tocar no controle, você recebe um aviso, mesmo com o app fechado.</p>
+      <p className={e.mut}>{valor.minutos ? `Se uma aula ficar ${minutos(valor.minutos)} sem ninguém tocar no controle, você recebe um aviso, mesmo com o app fechado.` : "O aviso de aula esquecida está desligado na academia."}{gestao && " Pedido novo no site da academia também avisa."}</p>
+      {gestao && (
+        <label className={e.campo}>Avisar da aula sem toque depois de<select className={e.fld} value={valor.minutos} onChange={(ev) => mudar({ minutos: Number(ev.target.value) })}>{AVISOS.map((n) => <option key={n} value={n}>{n ? minutos(n) : "Nunca avisar"}</option>)}</select><span className={e.peq} role="status">Vale para a academia toda. {textoStatus(status)}</span></label>
+      )}
       {como === "nao" && <p>Este navegador não aceita avisos. No Android, abra pelo Chrome.</p>}
       {como === "iphone" && <p>No iPhone, primeiro abra este site no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra o app por lá e volte aqui.</p>}
       {como === "negado" && <p>Os avisos estão bloqueados neste aparelho. Libere as notificações deste site nas configurações do navegador e abra esta tela de novo.</p>}

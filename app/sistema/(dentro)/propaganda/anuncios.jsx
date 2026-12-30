@@ -5,15 +5,16 @@ import { LIMITE_ANUNCIO as L, LIMITE_VIDEO } from "../../../../lib/anuncio.js";
 import { juntar } from "../../../../lib/treino.js";
 import Icone from "../treinos/icone";
 import { mudar } from "./acoes";
+import Comprovante from "../relatorio/comprovante";
 import { reduzir } from "../reduzir";
 import { mandarVideo, prepararVideo } from "./video";
 import e from "../../sistema.module.css";
 
-const NOVO = { titulo: "", texto: "", anunciante: "", link: "", segundos: L.padrao, validade: "", foto: null, temVideo: false, menosTvs: [] };
+const NOVO = { titulo: "", texto: "", anunciante: "", link: "", segundos: L.padrao, validade: "", foto: null, temVideo: false, menosTvs: [], unidades: [] };
 const daImagem = (id) => (id ? `/sistema/tv/imagem/${id}` : null);
 
 // ADS-01 a 03, 05 e 09 a 11. No formulário, `foto` é o que aparece e `imagem` é o que muda; com vídeo (ADS-20), a imagem é a capa dele e `blob` é o que vai ser enviado.
-export default function Anuncios({ lista, hoje, tvs }) {
+export default function Anuncios({ lista, hoje, tvs, unidades, aqui, cor }) {
   // ADS-19
   const onde = (a) => {
     const l = tvs.filter((t) => !a.menosTvs.includes(t.id));
@@ -22,6 +23,8 @@ export default function Anuncios({ lista, hoje, tvs }) {
   const [erro, setErro] = useState("");
   const [indo, comecar] = useTransition();
   const [form, setForm] = useState(NOVO);
+  const nomesDe = (ids) => juntar(unidades.filter((u) => ids.includes(u.id)).map((u) => u.nome));
+  const [todas, setTodas] = useState(false); // ADS-26
   const [tirando, setTirando] = useState(null);
   const dlgForm = useRef(null);
   const dlgTirar = useRef(null);
@@ -51,6 +54,7 @@ export default function Anuncios({ lista, hoje, tvs }) {
   const salvar = () => comecar(async () => {
     setErro("");
     const { foto, temVideo, blob, filme, ...dados } = form;
+    if (!unidades.length) delete dados.unidades;
     try {
       if (blob) {
         const v = await mandarVideo(blob, porcento("Enviando o vídeo,"));
@@ -86,14 +90,15 @@ export default function Anuncios({ lista, hoje, tvs }) {
           {a.imagem && <img className={e.mini} src={daImagem(a.imagem)} alt="" loading="lazy" />}
           <div className={e.quem}>
             <b>{a.titulo}</b>
-            <span className={`${e.mut} ${e.peq}`}>{a.anunciante && <>{a.anunciante}<br /></>}{a.texto && <>{a.texto}<br /></>}{a.video && "Vídeo, "}{a.segundos} segundos{a.link && ", com QR code"}{onde(a) && <>. {onde(a)}</>}{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
+            <span className={`${e.mut} ${e.peq}`}>{a.anunciante && <>{a.anunciante}<br /></>}{a.texto && <>{a.texto}<br /></>}{a.video && "Vídeo, "}{a.segundos} segundos{a.link && ", com QR code"}{onde(a) && <>. {onde(a)}</>}{a.unidades.length > 0 && <>. Também em {nomesDe(a.unidades)}</>}{a.prazo && <span className={a.vencido ? e.alerta : undefined}>. {a.prazo}</span>}</span>
           </div>
+          {(a.vencido || a.fim !== null) && <Comprovante nome={a.anunciante || a.titulo} dias={30} cor={cor} />}
           <label className={e.marcar}><input type="checkbox" checked={a.ativo} disabled={indo} aria-label={`Ativo: ${a.titulo}`} onChange={(ev) => fazer("ativar", { id: a.id, ativo: ev.target.checked })} />Ativo</label>
           <div className={e.lin} style={{ gap: 2 }}>
-            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, anunciante: a.anunciante, temVideo: a.video, segundos: a.segundos, validade: a.validade, menosTvs: a.menosTvs, foto: daImagem(a.imagem) })}>Editar</button>
+            <button type="button" className={e.btn} aria-label={`Editar: ${a.titulo}`} onClick={() => abrir({ id: a.id, titulo: a.titulo, texto: a.texto, link: a.link, anunciante: a.anunciante, temVideo: a.video, segundos: a.segundos, validade: a.validade, menosTvs: a.menosTvs, unidades: a.unidades, foto: daImagem(a.imagem) })}>Editar</button>
             <button type="button" className={e.ico} aria-label={`Subir ${a.titulo}`} disabled={indo || n === 0} onClick={() => fazer("mover", { id: a.id, para: -1 })}><Icone nome="cima" /></button>
             <button type="button" className={e.ico} aria-label={`Descer ${a.titulo}`} disabled={indo || n === lista.length - 1} onClick={() => fazer("mover", { id: a.id, para: 1 })}><Icone nome="baixo" /></button>
-            <button type="button" className={e.ico} aria-label={`Remover ${a.titulo}`} disabled={indo} onClick={() => { setErro(""); setTirando(a); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>
+            <button type="button" className={e.ico} aria-label={`Remover ${a.titulo}`} disabled={indo} onClick={() => { setErro(""); setTodas(false); setTirando(a); dlgTirar.current.showModal(); }}><Icone nome="tirar" /></button>
           </div>
         </div>
       ))}
@@ -127,14 +132,23 @@ export default function Anuncios({ lista, hoje, tvs }) {
               {tvs.map((t) => <label key={t.id} className={e.op}><input type="checkbox" checked={!form.menosTvs.includes(t.id)} onChange={(ev) => { const sim = ev.target.checked; setErro(""); setForm((f) => ({ ...f, menosTvs: sim ? f.menosTvs.filter((x) => x !== t.id) : [...f.menosTvs, t.id] })); }} />{t.nome}</label>)}
             </fieldset>
           )}
+          {unidades.length > 0 && (
+            <fieldset className={e.quando}>
+              <legend>Passar também em outra unidade?</legend>
+              {unidades.map((u) => <label key={u.id} className={e.op}><input type="checkbox" checked={form.unidades.includes(u.id)} onChange={(ev) => { const sim = ev.target.checked; setErro(""); setForm((f) => ({ ...f, unidades: sim ? [...f.unidades, u.id] : f.unidades.filter((x) => x !== u.id) })); }} />{u.nome}</label>)}
+              <p className={`${e.mut} ${e.peq}`} style={{ gridColumn: "1 / -1" }}>Fica o mesmo anúncio em todas: o que você mudar aqui muda lá. Desmarcar tira de lá.</p>
+            </fieldset>
+          )}
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlgForm.current.close()}>Cancelar</button><button className={e.pri} disabled={indo || lendo}>{indo ? passo || "Salvando…" : "Salvar"}</button></div>
         </form>
       </dialog>
       <dialog ref={dlgTirar} className={e.dlg} aria-labelledby="tira-t">
-        <form onSubmit={(ev) => { ev.preventDefault(); fazer("remover", { id: tirando.id }, () => dlgTirar.current.close()); }}>
+        <form onSubmit={(ev) => { ev.preventDefault(); fazer("remover", { id: tirando.id, todas }, () => dlgTirar.current.close()); }}>
           <h2 id="tira-t">Remover {tirando?.titulo}?</h2>
           <p className={e.mut}>Ele sai das TVs agora e não dá para desfazer. Para parar por um tempo, desmarque Ativo.</p>
+          {tirando?.unidades.length > 0 && <label className={e.op}><input type="checkbox" checked={todas} onChange={(ev) => setTodas(ev.target.checked)} />Tirar também de {nomesDe(tirando.unidades)}</label>}
+          {tirando?.unidades.length > 0 && !todas && <p className={`${e.mut} ${e.peq}`}>Sai só de {aqui}.</p>}
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlgTirar.current.close()}>Cancelar</button><button className={e.perigo} disabled={indo}>Remover</button></div>
         </form>

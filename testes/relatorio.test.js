@@ -27,7 +27,7 @@ test("REL-02 a 05: soma por professor, treino e dia, sem os testes curtos", asyn
   await aula("Esquecida", "2026-12-26T10:00:00Z", 20, { fechada: false }); // vale até o último toque
   const r = await lerRelatorio(banco, g, 30, { agora: AGORA });
   assert.deepEqual([r.aulas, r.minutos, r.porDia], [4, 155, [2, 0, 0, 0, 0, 1, 1]]);
-  assert.deepEqual(r.professores, [{ nome: "Lucas Reis", aulas: 3, minutos: 125 }, { nome: "Helena Dias", aulas: 1, minutos: 30 }]);
+  assert.deepEqual(r.professores.map(({ chave, ...x }) => x), [{ nome: "Lucas Reis", aulas: 3, minutos: 125 }, { nome: "Helena Dias", aulas: 1, minutos: 30 }]);
   assert.deepEqual(r.treinos.map((t) => [t.nome, t.aulas]), [["WOD", 2], ["Força", 1], ["Esquecida", 1]]);
   assert.equal((await lerRelatorio(banco, g, 7, { agora: AGORA })).aulas, 3);
   assert.equal((await lerRelatorio(banco, g, 999, { agora: AGORA })).dias, 30);

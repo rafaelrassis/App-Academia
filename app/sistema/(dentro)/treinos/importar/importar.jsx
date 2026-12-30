@@ -11,6 +11,7 @@ import { importar } from "../acoes";
 import { TIPOS_DOC } from "../../../../../lib/documento.js";
 import FormatoNovo from "../formato-novo";
 import AjudaPdf from "../ajuda-pdf";
+import { andamento } from "../andamento";
 import { passagem } from "../passagem";
 import e from "../../../sistema.module.css";
 
@@ -21,6 +22,7 @@ const proximaSegunda = (data) => (diaDaData(data) === 0 ? data : depois(segundaD
 export default function Importar({ hoje, ocupados, tvs, modalidades, horario, feriados = [], reuso = null }) {
   const [lido, setLido] = useState(reuso && { ...reuso, tipo: "reuso", treinos: reuso.treinos.map((t) => ({ ...t, dia: diaDaData(t.datas[0]) })) });
   const [lendo, setLendo] = useState(false);
+  const [passo, setPasso] = useState("");
   const [erro, setErro] = useState("");
   const [doc, setDoc] = useState(null); // o arquivo lido, para enviar se o formato for novo
   const [op, setOp] = useState({ inicio: reuso ? proximaSegunda(hoje) : "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
@@ -39,8 +41,8 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, fe
   const ler = async (arquivo) => {
     if (!arquivo) return;
     const minha = ++vez.current;
-    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setPulos({}); setAntigos(false); setLendo(true); setDoc(null);
-    const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje);
+    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setPulos({}); setAntigos(false); setLendo(true); setPasso(""); setDoc(null);
+    const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje, (n, de, k) => minha === vez.current && setPasso(andamento(n, de, k)));
     if (minha !== vez.current) return;
     const r = p.erro ? p : lerMeses(p.linhas, hoje);
     setLendo(false);
@@ -105,9 +107,9 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, fe
         </section>
       )}
       {reuso ? <p><Link className={e.lk} href="/sistema/treinos/importar">Importar um arquivo</Link></p> : <section className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }}>
-        <label className={e.campo}>{lido || feito ? "Ler outro arquivo" : "Arquivo PDF ou Excel"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
-        <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O arquivo é lido só neste aparelho.</p>
-        {lendo && <p role="status">Lendo o arquivo…</p>}
+        <label className={e.campo}>{lido || feito ? "Ler outro arquivo" : "PDF, Excel ou foto"}<input className={e.fld} style={{ padding: 10 }} type="file" accept={TIPOS_DOC.join()} onChange={(ev) => ler(ev.target.files[0])} /></label>
+        <p className={`${e.mut} ${e.peq}`}>Cada treino precisa começar com a data (04/01), o dia da semana (Segunda) ou um nome (Treino A). Tabela com um dia por coluna também serve. O arquivo é lido só neste aparelho. Foto: de frente, com luz, texto impresso.</p>
+        {lendo && <div className={e.lin} style={{ justifyContent: "space-between" }}><p role="status">{passo || "Lendo o arquivo…"}</p><button type="button" className={e.btn} onClick={() => { vez.current++; setLendo(false); }}>Cancelar</button></div>}
         {!lido && <p className={e.erro} role="alert">{erro}</p>}
         {!lido && !feito && doc && <FormatoNovo key={`${doc.name}-${doc.lastModified}`} arquivo={doc} />}
         <AjudaPdf />

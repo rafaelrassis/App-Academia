@@ -39,7 +39,7 @@ export default function Perfil({ conta, texto }) {
       <p className={e.erro} role="alert">{erro}</p>
       <form action={enviar} className={e.pilha}>
         <label className={e.campo}>Nome<input key={`n${r?.nome ?? conta.nome}`} className={e.fld} name="nome" required maxLength={80} autoComplete="name" defaultValue={r?.nome ?? conta.nome} /></label>
-        <label className={e.campo}>CREF (opcional)<input key={`c${r?.cref ?? conta.cref}`} className={e.fld} name="cref" maxLength={L.cref} autoComplete="off" autoCapitalize="characters" placeholder="012345-G/SP" defaultValue={r?.cref ?? conta.cref} /><span className={e.peq}>A foto e o CREF aparecem só para a academia, dentro do app.</span></label>
+        <label className={e.campo}>CREF (opcional)<input key={`c${r?.cref ?? conta.cref}`} className={e.fld} name="cref" maxLength={L.cref} autoComplete="off" autoCapitalize="characters" placeholder="012345-G/SP" defaultValue={r?.cref ?? conta.cref} /><span className={e.peq}>A foto e o CREF aparecem dentro do app e, se a gestão escolher, no site da academia.</span></label>
         <p className={e.erro} role="alert">{r?.erro}</p>
         <div role="status">{r?.ok && !enviando && <p className={e.aviso} style={{ margin: 0 }}>Perfil salvo.</p>}</div>
         <button className={e.pri} disabled={enviando}>{enviando ? "Aguarde…" : "Salvar perfil"}</button>
