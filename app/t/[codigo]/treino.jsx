@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import IconeEquip from "../../sistema/(dentro)/treinos/equip";
+import { rotuloFormato } from "../../../lib/treino.js";
 import a from "./aluno.module.css";
 
 const CHAVE = "treino-feitos";
@@ -29,7 +30,7 @@ export default function Treino({ academia, treinos }) {
       {t.blocos.map((b, i) => (
         <section key={i} className={a.bloco}>
           <h2>{b.nome}</h2>
-          <p className={a.mut}>{b.formato}{b.minutos ? `, ${b.minutos} min` : ""}</p>
+          <p className={a.mut}>{rotuloFormato(b)}{b.minutos ? `, ${b.minutos} min` : ""}</p>
           {b.exercicios.map((x, k) => (
             <label key={`${t.id}-${k}`} className={a.ex}>
               <input type="checkbox" checked={(feitos[t.id] ?? []).includes(`${i}-${k}`)} onChange={(ev) => marcar(`${i}-${k}`, ev.target.checked)} />

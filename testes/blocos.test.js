@@ -46,6 +46,9 @@ test("BLO-05, 06 e critério 2: nome repetido pede confirmação ao dono e é re
   const { existe } = await salvar(marina, bl(" FORÇA "));
   assert.equal(existe.nome, "Força");
   assert.equal((await salvar(marina, bl("Força", { formato: "EMOM" }), existe.id)).trocou, true);
+  assert.equal((await salvar(marina, bl("Força", { formato: "EMOM", forca: 40 }), existe.id)).trocou, true);
+  assert.deepEqual((await listarBlocos(banco, marina)).filter((b) => b.nome === "Força").map((b) => [b.forca, b.descanso]), [[40, null]]); // TRE-25
+  assert.equal(usarSalvos([], await listarBlocos(banco, marina)).find((b) => b.nome === "Força").forca, 40);
   assert.equal((await salvar(gestao, bl("Força", { formato: "AMRAP" }), existe.id)).trocou, true);
   const [b, ...resto] = await listarBlocos(banco, marina);
   assert.deepEqual([b.formato, b.por, b.pode, resto.length], ["AMRAP", "Marina Souza", true, 0]);

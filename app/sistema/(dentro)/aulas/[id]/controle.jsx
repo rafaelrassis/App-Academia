@@ -53,9 +53,9 @@ export default function Controle({ inicial, agora: comeco }) {
 
   const b = blocos[s.bloco];
   const ex = b.exercicios[s.exercicio];
-  const t = tempos(s, b.minutos, agora, b.formato);
+  const t = tempos(s, b, agora);
   const vez = noMinuto(b.formato, b.exercicios, t.falta ? null : t.inter); // AUL-28
-  const prox = t.falta || t.pausada || s.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter, b.minutos); // AUL-29
+  const prox = t.falta || t.pausada || s.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter); // AUL-29
   const ultimoEx = !s.umPorVez || s.exercicio === b.exercicios.length - 1; // AUL-14
   const voltaEx = s.umPorVez && s.exercicio > 0;
   const fora = aula.tvs.filter((v) => !v.conectada);

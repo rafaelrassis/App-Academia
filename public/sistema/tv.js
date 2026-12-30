@@ -152,16 +152,23 @@
       falta: Math.max(0, Math.ceil((e.comecaEm - agora) / 1000)), pausada: !!e.pausadaEm, acabou: resta === 0,
       tempo: resta === null ? Math.floor(corrido / 1000) : Math.ceil(resta / 1000),
       descanso: e.descansoAte ? Math.max(0, Math.ceil((e.descansoAte - t) / 1000)) : 0,
-      inter: resta === 0 ? null : intervalo(c.blocos[e.bloco].formato, minutos, corrido)
+      inter: resta === 0 ? null : intervalo(c.blocos[e.bloco], corrido)
     };
   }
-  // AUL-24 a 26
-  function intervalo(formato, minutos, corrido) {
-    var tabata = formato === "Tabata";
-    if (!tabata && formato !== "EMOM") return null;
-    var volta = tabata ? 30000 : 60000, n = Math.floor(corrido / volta), dentro = corrido - n * volta, pausa = tabata && dentro >= 20000;
-    var fim = tabata && !pausa ? 20000 : volta, de = minutos ? " de " + Math.round(minutos * 60000 / volta) : "";
-    return { passo: tabata ? n * 2 + (pausa ? 1 : 0) : n, resta: Math.ceil((fim - dentro) / 1000), descanso: pausa, texto: (pausa ? "Descanso, série " : tabata ? "Força, série " : "Minuto ") + (n + 1) + de };
+  // TRE-25: [força, descanso] em segundos, como ritmo() em lib/treino.js.
+  function ritmo(b) { return b.formato === "Tabata" ? [b.forca || 20, b.descanso || 10] : b.formato === "EMOM" ? (b.forca ? [b.forca, 60 - b.forca] : [60, 0]) : null; }
+  function rotuloFormato(b) { return ritmo(b) && (b.forca || b.descanso) ? b.formato + " " + ritmo(b).join("/") : b.formato; }
+  // AUL-24 a 26 e 32
+  function intervalo(b, corrido) {
+    var r = ritmo(b);
+    if (!r) return null;
+    var forca = r[0] * 1000, folga = r[1], volta = forca + folga * 1000, n = Math.floor(corrido / volta), dentro = corrido - n * volta, pausa = folga > 0 && dentro >= forca;
+    var total = b.minutos ? Math.ceil(b.minutos * 60000 / volta) : 0, nome = b.formato === "EMOM" ? "minuto" : "série";
+    return {
+      volta: n, passo: folga ? n * 2 + (pausa ? 1 : 0) : n, resta: Math.ceil(((pausa || !folga ? volta : forca) - dentro) / 1000), ate: Math.ceil((volta - dentro) / 1000),
+      descanso: pausa, folga: folga > 0, ultima: total > 0 && n + 1 >= total,
+      texto: (folga ? (pausa ? "Descanso, " : "Força, ") + nome : "Minuto") + " " + (n + 1) + (total ? " de " + total : "")
+    };
   }
   // AUL-28: a mesma conta de minutosDe() em lib/aula.js.
   function minutosDe(xs) {
@@ -178,10 +185,10 @@
     return total > 1 ? { minutos: l, total: total } : null;
   }
   // AUL-29: a mesma conta de aSeguir() em lib/aula.js.
-  function aSeguir(formato, xs, inter, minutos) {
-    var m = formato === "EMOM" && inter && inter.resta <= 10 && !(minutos && inter.passo + 1 >= minutos) ? minutosDe(xs) : null, l = [];
+  function aSeguir(formato, xs, inter) {
+    var m = formato === "EMOM" && inter && (inter.descanso || inter.ate <= 10) && !inter.ultima ? minutosDe(xs) : null, l = [];
     for (var i = 0; m && i < xs.length; i++) {
-      if (m.minutos[i] === (inter.passo + 1) % m.total + 1) l.push((xs[i].nome.replace(/^min(?:uto)?\.?\s*\d+[\s\-–:.)]*/i, "") || xs[i].nome) + (xs[i].prescricao ? " " + xs[i].prescricao : ""));
+      if (m.minutos[i] === (inter.volta + 1) % m.total + 1) l.push((xs[i].nome.replace(/^min(?:uto)?\.?\s*\d+[\s\-–:.)]*/i, "") || xs[i].nome) + (xs[i].prescricao ? " " + xs[i].prescricao : ""));
     }
     return l.join(" + ");
   }
@@ -197,7 +204,7 @@
     var rotulo = t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : b.minutos ? "Tempo restante" : "Tempo";
     if (e.grande) return htmlGrande(c, t, rotulo);
     var h = '<div class="aula' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1><small>"
-      + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>" + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "")
+      + (e.umPorVez ? "Exercício " + (e.exercicio + 1) + " de " + b.exercicios.length : esc(rotuloFormato(b)) + (b.minutos ? " · " + b.minutos + " min" : "")) + "</small></div>" + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "")
       + '<div class="rel' + (t.acabou || t.pausada ? " parado" : "") + '"><div id="rel"></div><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + "</small></div></div>";
     if (!e.umPorVez) {
       h += '<div id="cabe" data-max="5.5" data-min="1.2">';
@@ -216,7 +223,7 @@
   // Relógio grande (AUL-27): o tempo ocupa a largura toda e os exercícios ficam em cartões embaixo.
   function htmlGrande(c, t, rotulo) {
     var e = c.estado, b = c.blocos[e.bloco], l = [], n, i, k, h, col;
-    var formato = esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "");
+    var formato = esc(rotuloFormato(b)) + (b.minutos ? " · " + b.minutos + " min" : "");
     h = '<div class="aula grande' + (cara().recado ? " comrec" : "") + '"><div class="topo"><div class="tit"><small>' + esc(c.nome) + (cara().relogio ? ' · <span id="hora"></span>' : "") + "</small><h1>" + esc(b.nome) + "</h1></div>"
       + (cara().qr ? '<div class="lqr">' + qrTreino() + "</div>" : "") + '<div class="lado2"><small>Bloco ' + (e.bloco + 1) + " de " + c.blocos.length + '</small><span class="selo">' + formato + "</span></div></div>"
       + '<div id="painel" class="painel' + (t.acabou || t.pausada ? " parado" : "") + '"><small>' + (t.inter && !t.pausada ? '<span id="rot"></span>' : rotulo) + '</small><div id="rel"></div></div><div id="cabe" data-max="3.4" data-min="1.2">';
@@ -291,8 +298,8 @@
       intervia = agora;
     }
     // AUL-30: um bipe em 3, 2 e 1, se esta TV viu o segundo anterior; quem entra no meio não ouve bipe solto.
-    // No Tabata, só no descanso, e não no último: depois dele ninguém larga (AUL-31).
-    var atual = c.blocos[c.estado.bloco], conta = t.inter && (atual.formato === "EMOM" || (t.inter.descanso && !(atual.minutos && t.inter.passo + 1 >= atual.minutos * 4)));
+    // Com descanso, só no fim dele, e não no último: depois dele ninguém larga (AUL-31).
+    var conta = t.inter && (!t.inter.folga || (t.inter.descanso && !t.inter.ultima));
     var segundo = conta && !t.falta && !t.pausada ? agora + ":" : "";
     if (segundo && t.inter.resta <= 3 && faltava === segundo + (t.inter.resta + 1) && !previa && som !== "SEM_SOM") tocar(880, true);
     faltava = segundo && segundo + t.inter.resta;
@@ -324,10 +331,10 @@
     if (painel && painel.className !== classe) painel.className = classe;
     // O exercício do minuto (AUL-28). Só muda a cor, então a tela não se mexe.
     var b = c.blocos[c.estado.bloco];
-    avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter, b.minutos));
+    avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter));
     var m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
     for (var i = 0; i < itens.length; i++) {
-      var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.passo % m.total + 1 ? (base ? base + " " : "") + "vez" : base;
+      var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.volta % m.total + 1 ? (base ? base + " " : "") + "vez" : base;
       if (itens[i].className !== quer) itens[i].className = quer;
     }
   }
@@ -358,7 +365,7 @@
         var b = bs[k];
         if (!b) { h += '<div class="bl nada"></div>'; continue; }
         var dois = duplo && comprido(b);
-        h += '<div class="bl"' + (duplo ? ' style="width:' + (dois ? 200 : 100) / partes + '%"' : "") + '><h2>' + esc(b.nome) + "</h2><small>" + esc(b.formato) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
+        h += '<div class="bl"' + (duplo ? ' style="width:' + (dois ? 200 : 100) / partes + '%"' : "") + '><h2>' + esc(b.nome) + "</h2><small>" + esc(rotuloFormato(b)) + (b.minutos ? " · " + b.minutos + " min" : "") + "</small>";
         h += (dois ? emDuas(b.exercicios) : htmlEx(b.exercicios)) + "</div>";
       }
       h += "</div>";

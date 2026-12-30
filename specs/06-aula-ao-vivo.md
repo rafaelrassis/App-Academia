@@ -34,6 +34,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-26** Só a TV toca: um toque agudo em cada minuto ou força, um grave no descanso do Tabata e três no fim do bloco. O exercício não troca sozinho.
 - **AUL-30** No EMOM, a TV dá um bipe curto em 3, 2 e 1 segundos do fim de cada minuto, em qualquer modo, com ou sem numeração. O toque da troca (AUL-26) vem logo depois. Pausada ou sem som, não toca.
 - **AUL-31** No Tabata, os mesmos bipes tocam nos 3 segundos finais de cada descanso, menos no último, que termina com o toque de fim do bloco. No fim da força não há bipe, só o toque grave (AUL-26).
+- **AUL-32** Os tempos do bloco (TRE-25) mandam no relógio, na cor do descanso, nos toques e nos bipes. EMOM com descanso funciona como o Tabata: toque grave no fim da força e bipes no fim do descanso, e "A seguir" (AUL-29) fica o descanso inteiro.
 
 ### O que a TV mostra
 
@@ -79,3 +80,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 29/12/2026, Rafael: "Sim", sobre avisar o próximo exercício nos 10 segundos finais (AUL-29).
 - 29/12/2026, Rafael: "Sim", sobre três bipes curtos nos 3 segundos finais do minuto (AUL-30).
 - 29/12/2026, Rafael: "Sim", sobre os bipes no fim do descanso do Tabata (AUL-31).
+- 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (AUL-32).

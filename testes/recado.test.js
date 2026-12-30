@@ -1,3 +1,4 @@
+import { explicaRitmo, limparBlocos, mesmoConteudo, rotuloFormato } from "../lib/treino.js";
 import { readFileSync } from "node:fs";
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
@@ -51,15 +52,15 @@ test("APA-11 e 12: só a gestão põe o logo, trocar muda o endereço", async ()
 });
 
 test("AUL-24 e 25: EMOM de 1 minuto, Tabata de 20 e 10 segundos", () => {
-  const v = (f, m, s) => { const i = intervalo(f, m, s * 1000); return [i.passo, i.resta, i.texto]; };
-  assert.equal(intervalo("AMRAP", 10, 0), null);
+  const v = (f, m, s) => { const i = intervalo({ formato: f, minutos: m }, s * 1000); return [i.passo, i.resta, i.texto]; };
+  assert.equal(intervalo({ formato: "AMRAP", minutos: 10 }, 0), null);
   assert.deepEqual([0, 59.5, 60, 130].map((s) => v("EMOM", 12, s)), [[0, 60, "Minuto 1 de 12"], [0, 1, "Minuto 1 de 12"], [1, 60, "Minuto 2 de 12"], [2, 50, "Minuto 3 de 12"]]);
   assert.deepEqual([0, 19.1, 20, 29.5, 30].map((s) => v("Tabata", 4, s)), [[0, 20, "Força, série 1 de 8"], [0, 1, "Força, série 1 de 8"], [1, 10, "Descanso, série 1 de 8"], [1, 1, "Descanso, série 1 de 8"], [2, 20, "Força, série 2 de 8"]]);
   assert.equal(v("EMOM", null, 60)[2], "Minuto 2");
 });
 
 test("AUL-28: o exercício do minuto no EMOM, só quando o bloco numera; a TV faz a mesma conta", () => {
-  const xs = (...n) => n.map((nome) => ({ nome })), vez = (l, s, f = "EMOM") => noMinuto(f, l, intervalo(f, 12, s * 1000)).flatMap((v, i) => (v ? [i] : []));
+  const xs = (...n) => n.map((nome) => ({ nome })), vez = (l, s, f = "EMOM") => noMinuto(f, l, intervalo({ formato: f, minutos: 12 }, s * 1000)).flatMap((v, i) => (v ? [i] : []));
   const l = xs("MIN 1 - Corda", "MIN 2 - Prancha", "Abdominal", "Minuto 3 Remada");
   assert.deepEqual([0, 59, 60, 120, 180, 660].map((s) => vez(l, s)), [[0], [0], [1, 2], [3], [0], [3]]);
   assert.deepEqual(vez(xs("MIN 1 - 10 Burpees", "MIN 2 - REST"), 60), [1]);
@@ -73,10 +74,37 @@ test("AUL-28: o exercício do minuto no EMOM, só quando o bloco numera; a TV fa
 test("AUL-29: nos 10 segundos finais, o próximo exercício; a TV faz a mesma conta", () => {
   const l = [["MIN 1 - Corda", "50"], ["MIN 2: Prancha", ""], ["Abdominal", "10"], ["Minuto 3", ""]].map(([nome, prescricao]) => ({ nome, prescricao }));
   const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function minutosDe"), daTV = Function(`${fonte.slice(i, fonte.indexOf("function relogio", i))}; return aSeguir;`)();
-  const em = (s, min = 4, f = "EMOM", x = l) => { const a = [f, x, intervalo(f, min, s * 1000), min]; assert.equal(daTV(...a), aSeguir(...a)); return aSeguir(...a); };
+  const em = (s, min = 4, f = "EMOM", x = l) => { const a = [f, x, intervalo({ formato: f, minutos: min }, s * 1000)]; assert.equal(daTV(...a), aSeguir(...a)); return aSeguir(...a); };
   assert.deepEqual([0, 49.9, 50, 59.9, 60, 110, 170, 230].map((s) => em(s)), ["", "", "Prancha + Abdominal 10", "Prancha + Abdominal 10", "", "Minuto 3", "Corda 50", ""]);
   assert.equal(em(230, null), "Prancha + Abdominal 10"); // bloco livre não tem último minuto
-  assert.deepEqual([em(50, 4, "Tabata"), em(50, 4, "EMOM", l.slice(2, 3)), aSeguir("EMOM", l, null, 4)], ["", "", ""]);
+  assert.deepEqual([em(50, 4, "Tabata"), em(50, 4, "EMOM", l.slice(2, 3)), aSeguir("EMOM", l, null)], ["", "", ""]);
+});
+
+test("AUL-32: força e descanso escolhidos no bloco; a TV faz a mesma conta", () => {
+  const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function ritmo"), daTV = Function(`${fonte.slice(i, fonte.indexOf("function relogio", i))}; return { intervalo, rotuloFormato };`)();
+  const v = (b, s) => { const r = intervalo(b, s * 1000); assert.deepEqual(daTV.intervalo(b, s * 1000), r); return [r.passo, r.resta, r.texto]; };
+  const emom = { formato: "EMOM", minutos: 6, forca: 40 }, longo = { formato: "Tabata", minutos: 10, forca: 40, descanso: 30 };
+  assert.deepEqual([0, 39.9, 40, 60, 340].map((s) => v(emom, s)), [[0, 40, "Força, minuto 1 de 6"], [0, 1, "Força, minuto 1 de 6"], [1, 20, "Descanso, minuto 1 de 6"], [2, 40, "Força, minuto 2 de 6"], [11, 20, "Descanso, minuto 6 de 6"]]);
+  assert.deepEqual([0, 40, 70, 560].map((s) => v(longo, s)), [[0, 40, "Força, série 1 de 9"], [1, 30, "Descanso, série 1 de 9"], [2, 40, "Força, série 2 de 9"], [16, 40, "Força, série 9 de 9"]]);
+  assert.deepEqual([intervalo(emom, 340_000).ultima, intervalo(emom, 299_000).ultima], [true, false]);
+  for (const b of [{ formato: "Tabata", minutos: 4 }, { formato: "EMOM" }, { formato: "EMOM", forca: 45 }, { formato: "Tabata", descanso: 15 }]) for (const s of [0, 19, 21, 44, 46, 61]) v(b, s);
+  const rotulos = [emom, longo, { formato: "Tabata" }, { formato: "EMOM" }, { formato: "Tabata", descanso: 15 }, { formato: "AMRAP" }];
+  assert.deepEqual(rotulos.map(rotuloFormato), ["EMOM 40/20", "Tabata 40/30", "Tabata", "EMOM", "Tabata 20/15", "AMRAP"]);
+  assert.deepEqual(rotulos.map(daTV.rotuloFormato), rotulos.map(rotuloFormato));
+  // Com descanso, "A seguir" fica o descanso inteiro, e o destaque segue o minuto.
+  const l = ["MIN 1 - Corda", "MIN 2 - Prancha"].map((nome) => ({ nome, prescricao: "" })), em = (s) => intervalo(emom, s * 1000);
+  assert.deepEqual([35, 41, 59, 61, 341].map((s) => aSeguir("EMOM", l, em(s))), ["", "Prancha", "Prancha", "", ""]);
+  assert.deepEqual([41, 61].map((s) => noMinuto("EMOM", l, em(s))), [[true, false], [false, true]]);
+});
+
+test("TRE-25: os segundos do bloco são conferidos, somem em outro formato e mudam o conteúdo da TV", () => {
+  const b = (d) => ({ id: "b", nome: "B", minutos: 6, exercicios: [{ id: "e", nome: "Corda", prescricao: "" }], ...d }), lido = (d) => { const [x] = limparBlocos([b(d)]) ?? []; return x && [x.forca, x.descanso]; };
+  assert.deepEqual([lido({ formato: "Tabata", forca: 40, descanso: 20 }), lido({ formato: "EMOM", forca: 40, descanso: 20 }), lido({ formato: "AMRAP", forca: 40 }), lido({ formato: "Tabata" })], [[40, 20], [40, undefined], [undefined, undefined], [undefined, undefined]]);
+  for (const mau of [{ formato: "EMOM", forca: 60 }, { formato: "Tabata", forca: 601 }, { formato: "Tabata", descanso: -1 }, { formato: "Tabata", forca: "40" }, { formato: "Tabata", forca: 1.5 }]) assert.equal(limparBlocos([b(mau)]), null);
+  const t = (d) => ({ nome: "T", modalidade: "", blocos: [b(d)] });
+  assert.equal(mesmoConteudo(t({ formato: "EMOM" }), t({ formato: "EMOM", forca: 40 })), false);
+  assert.deepEqual([{ formato: "Tabata", minutos: 4 }, { formato: "Tabata", minutos: 10, forca: 40, descanso: 30 }, { formato: "Tabata", minutos: 1, forca: 90 }, { formato: "EMOM", forca: 40 }].map(explicaRitmo),
+    ["4 min dão 8 séries.", "10 min dão 8 séries, e sobra uma incompleta.", "Uma série dura 100 segundos e não cabe em 1 min.", "Cada minuto tem 40 s de força e 20 s de descanso."]);
 });
 
 test("TRE-24 sugestões: os da academia primeiro, sem repetir", () => {

@@ -397,6 +397,9 @@ model BlocoSalvo {
   chave       String?
   formato     String
   minutos     Int?
+  /// Segundos, no EMOM e no Tabata (TRE-25). Vazio é o padrão do formato.
+  forca       Int?
+  descanso    Int?
   exercicios  Json
   /// "base", "tudo" ou vazio (BLO-08).
   trava       String?

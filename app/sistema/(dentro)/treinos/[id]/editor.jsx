@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ajustar, completo, contarMudancas, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
+import { ajustar, completo, contarMudancas, explicaRitmo, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, RITMO, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
 import { arquivar, desfazer, enviar, salvarBloco } from "../acoes";
 import { equipamento, nomeEquip } from "../../../../../lib/equipamento.js";
 import { chaveFoto } from "../../../../../lib/foto.js";
@@ -215,11 +215,23 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
               <div id={`corpo-${b.id}`} className={e.corpo}>
                 <div className={e.trio}>
                   <label className={e.campo}>Nome do bloco<input id={`nome-${b.id}`} className={e.fld} maxLength={LIMITE.bloco} autoComplete="off" value={b.nome} onChange={(ev) => mudarBloco(b.id, { nome: ev.target.value })} /></label>
-                  <label className={e.campo}>Formato<select className={e.fld} value={b.formato} onChange={(ev) => mudarBloco(b.id, { formato: ev.target.value })}>{FORMATOS.map((f) => <option key={f}>{f}</option>)}</select></label>
+                  <label className={e.campo}>Formato<select className={e.fld} value={b.formato} onChange={(ev) => mudarBloco(b.id, { formato: ev.target.value, forca: undefined, descanso: undefined })}>{FORMATOS.map((f) => <option key={f}>{f}</option>)}</select></label>
                   <label className={e.campo}>Minutos
                     <input className={e.fld} inputMode="numeric" autoComplete="off" placeholder="Livre" value={b.minutos ?? ""} onChange={(ev) => mudarBloco(b.id, { minutos: Math.min(Number(ev.target.value.replace(/\D/g, "").slice(0, 3)), LIMITE.minutos) || null })} />
                   </label>
                 </div>
+                {RITMO[b.formato] && ( // TRE-25
+                  <>
+                    <div className={e.lin} style={{ alignItems: "flex-end" }}>
+                      {[["forca", "Força"], ...(b.formato === "Tabata" ? [["descanso", "Descanso"]] : [])].map(([k, nome]) => (
+                        <label key={k} className={e.campo} style={{ flex: "0 1 150px", minWidth: 0 }}>{nome} (segundos)
+                          <input className={e.fld} inputMode="numeric" autoComplete="off" placeholder={b.formato === "EMOM" ? "60" : k === "forca" ? "20" : "10"} value={b[k] ?? ""} onChange={(ev) => mudarBloco(b.id, { [k]: Math.min(Number(ev.target.value.replace(/\D/g, "").slice(0, 3)), RITMO[b.formato]) || undefined })} />
+                        </label>
+                      ))}
+                    </div>
+                    <p className={`${e.mut} ${e.peq}`}>{explicaRitmo(b)}</p>
+                  </>
+                )}
                 {b.formato === "EMOM" && <p className={`${e.mut} ${e.peq}`}>Comece cada exercício com MIN 1, MIN 2… e a TV destaca o do minuto.</p>}
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>

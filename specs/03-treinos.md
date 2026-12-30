@@ -33,6 +33,7 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - **TRE-08** Um bloco aberto por vez; os outros mostram um resumo (formato, minutos, número de exercícios).
 - **TRE-09** O bloco tem nome, formato e minutos de 0 a 180. Vazio ou 0 significa tempo livre.
 - **TRE-10** Formatos: Séries, AMRAP, EMOM, For time, Tabata, Rounds, Estações, Tempo livre.
+- **TRE-25** No Tabata, o bloco pode ter outros segundos de força e de descanso (padrão 20 e 10, até 600 cada). No EMOM, só a força, até 59: o descanso é o que sobra do minuto, e vazio é o minuto inteiro. A tela diz quantas séries cabem nos minutos. Trocar o formato limpa os tempos. Aparece como "EMOM 40/20", também na TV e para o aluno, e vai junto no bloco salvo.
 - **TRE-11** O exercício tem nome, prescrição em texto livre e [ícone de equipamento](09-equipamentos.md).
 - **TRE-12** Blocos e exercícios mudam de ordem por setas e podem ser removidos. Remover bloco pede confirmação.
 - **TRE-13** Falha ao salvar aparece na hora e o texto digitado não se perde. **[novo]**
@@ -74,3 +75,4 @@ Montar e ajustar um treino rápido, no celular, sem medo de mudar a TV sem quere
 - 26/12/2026, Rafael: treino que não usa mais é arquivado, nunca apagado (TRE-06).
 - 26/12/2026, Rafael: modalidade digitada, com sugestões (TRE-22).
 - 29/12/2026, Rafael: "continue olhando os prototipos e vamos avançar nas funcionalidades", com sugestões de exercício (TRE-24).
+- 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (TRE-25).

@@ -42,7 +42,7 @@ test("AUL-01, 03, 04 e critério 1: inicia, envia o que faltava e todos contam j
   assert.deepEqual([c.tipo, c.nome, c.blocos.length], ["aula", "WOD", 2]);
   const { estado } = await lerAula(banco, prof, id, { agora: T0 });
   assert.deepEqual(c.estado, estado);
-  assert.deepEqual([0, 1, 9.5, 10, 11].map((s) => tempos(estado, 12, mais(s).getTime())).map((x) => [x.falta, x.tempo]), [[10, 720], [9, 720], [1, 720], [0, 720], [0, 719]]);
+  assert.deepEqual([0, 1, 9.5, 10, 11].map((s) => tempos(estado, { minutos: 12 }, mais(s).getTime())).map((x) => [x.falta, x.tempo]), [[10, 720], [9, 720], [1, 720], [0, 720], [0, 719]]);
   assert.equal((await na(tv, T0, c.envio)).blocos, undefined, "não repete os blocos");
   assert.equal((await na(tv2)).tipo, "academia");
   for (const x of [{ tvs: [] }, { contagem: 7 }, { versao: 1, tvs: [tv2.id] }, { treino: "nada" }]) assert.ok((await inicia(x)).erro);
@@ -90,7 +90,7 @@ test("AUL-06 e critério 4: uma aula por TV, independentes, mesmo com dois toque
 test("AUL-08 e critério 2: pausa aos 5:00 e retoma 3 minutos depois em 5:00", async () => {
   const { id } = await inicia();
   assert.match((await cmd(id, "pausar", null, 5)).erro, /contagem/);
-  const t = (e, s) => tempos(e, 12, mais(s).getTime());
+  const t = (e, s) => tempos(e, { minutos: 12 }, mais(s).getTime());
   let { estado } = await cmd(id, "pausar", null, 10 + 420);
   assert.equal(relogio(t(estado, 500).tempo), "5:00");
   await cmd(id, "pausar", null, 500); // tocar de novo não muda
@@ -107,7 +107,7 @@ test("AUL-07 e 09: bloco livre conta para a frente; trocar de bloco zera tudo", 
   await cmd(id, "pausar", null, 40);
   const { estado } = await cmd(id, "bloco", 1, 100);
   assert.deepEqual([estado.bloco, estado.exercicio, estado.pausadaEm, estado.descansoAte, estado.umPorVez], [1, 0, null, null, true]);
-  assert.equal(tempos(estado, null, mais(165).getTime()).tempo, 65);
+  assert.equal(tempos(estado, { minutos: null }, mais(165).getTime()).tempo, 65);
   assert.match((await cmd(id, "exercicio", 1, 101, prof, 0)).erro, /outro bloco/);
   assert.ok((await cmd(id, "bloco", 2)).erro);
   assert.ok((await cmd(id, "bloco", -1)).erro);
@@ -125,7 +125,7 @@ test("AUL-13, 15 a 17: descanso só em um exercício, e a pausa congela", async 
   assert.equal((await cmd(id, "descansar", null, 20)).estado.descansoAte, mais(100).getTime(), "toque repetido não recomeça");
   await cmd(id, "pausar", null, 40);
   ({ estado } = await cmd(id, "retomar", null, 140));
-  assert.equal(tempos(estado, 12, mais(140).getTime()).descanso, 60);
+  assert.equal(tempos(estado, { minutos: 12 }, mais(140).getTime()).descanso, 60);
   const antes = estado.desde;
   ({ estado } = await cmd(id, "exercicio", 1, 150));
   assert.deepEqual([estado.descansoAte, estado.desde], [null, antes]);

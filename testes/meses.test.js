@@ -1,3 +1,4 @@
+import { blocosDoQuadro, lerColuna } from "../lib/quadro.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cabecalho, datar, juntarQuebradas, lerTabela, semana, separarDias } from "../lib/meses.js";
@@ -86,7 +87,7 @@ test("PDF-28 a 31: quadro da semana de box, com título em letra maior", () => {
     ...["SEGUNDA", "TERÇA", "QUARTA"].map((d, i) => t(d, 100 + i * 400, 980, 40)),
     ...["0 4 / 0 1 / 2 0 2 7", "0 5 / 0 1 / 2 0 2 7", "0 6 / 0 1 / 2 0 2 7"].map((d, i) => t(d, 110 + i * 400, 950)),
     ...col(60, [["WARM UP (10 MIN)", 20], ["NÚCLEO FORTE - 12", 20], ["MIN", 20], ["3 ROUNDS"], ["15 REMADA"], ["1' PLANK"], ["WOD - 20 MIN.", 20], ["7-5-3"], ["RO W"], ["CORDA (x5)"]]),
-    ...col(460, [["START - 6 MIN", 20], ["EMON"], ["MIN 1 - 8 SALTO", 18, true], ["ALTO"], ["MIN 2 - REST"], ["WOD A - 9 MIN", 20], ["5 ROUNDS"], ["250 M RUN"], ["4 ROUNDS"], ["BIKE"], ["X"], ["ROW"], ["WOD B - 8 MIN", 20], ["LADDER 1 - 2 - 3 - ..."], ["REMADA ( CARGA"], ["LEVE )"]]),
+    ...col(460, [["START - 6 MIN", 20], ["EMON"], ["30” on 30\" off"], ["MIN 1 - 8 SALTO", 18, true], ["ALTO"], ["MIN 2 - REST"], ["WOD A - 9 MIN", 20], ["5 ROUNDS"], ["250 M RUN"], ["4 ROUNDS"], ["BIKE"], ["X"], ["ROW"], ["WOD B - 8 MIN", 20], ["LADDER 1 - 2 - 3 - ..."], ["REMADA ( CARGA"], ["LEVE )"]]),
     ...col(860, [["FERIADO"]]),
   ];
   const r = lerMeses(lerTabela(itens, HOJE), HOJE);
@@ -102,7 +103,16 @@ test("PDF-28 a 31: quadro da semana de box, com título em letra maior", () => {
     ["WOD A", "Tempo livre", 9, ["5 ROUNDS", "RUN|250 M", "4 ROUNDS", "BIKE X ROW"]],
     ["WOD B · LADDER 1-2-3-...", "AMRAP", 8, ["REMADA (CARGA LEVE)"]],
   ]);
+  assert.deepEqual(r.treinos[1].blocos.map((b) => [b.forca, b.descanso]), [[30, undefined], [undefined, undefined], [undefined, undefined]]); // PDF-35
   assert.doesNotMatch(r.treinos[0].texto, /⇥/);
+});
+
+test("PDF-35: '40 on 20 off' vira força e descanso, se o formato aceita", () => {
+  const le = (...linhas) => { const [b] = blocosDoQuadro(lerColuna([{ str: "START - 6 MIN", h: 20 }, ...[...linhas, "BIKE"].map((str) => ({ str, h: 10 }))], 19)); return [b.nome, b.formato, b.tempos]; };
+  assert.deepEqual(le("EMOM", '40" on 20" off'), ["START", "EMOM", [40, 20]]);
+  assert.deepEqual(le("TABATA", "30s on / 15s off"), ["START", "Tabata", [30, 15]]);
+  assert.deepEqual(le("40 on 20 off"), ["START", "Tabata", [40, 20]]);
+  assert.deepEqual(le("EMOM", "40 on 30 off"), ["START · 40 on 30 off", "EMOM", undefined]);
 });
 
 test("PDF-31: texto inclinado sai, e página toda deitada continua", () => {
