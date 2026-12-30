@@ -171,6 +171,8 @@ model TV {
   /// Parte do endereço aberto ao aluno (ALU-02). Sorteado, para ninguém adivinhar.
   publico    String    @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 16)"))
   som        Som       @default(NAO_ATIVADO)
+  /// Como a TV evita apagar sozinha (CON-26): "trava", "video" ou "nao". Vazio até ela dizer.
+  vigilia    String?
   vistaEm    DateTime
   /// Última vez que o sistema perguntou se ela está aí (CON-13).
   chamadaEm  DateTime?
@@ -218,6 +220,8 @@ model Aula {
   umPorVez    Boolean   @default(false)
   /// Relógio grande na TV (AUL-27). Nunca junto com umPorVez.
   grande      Boolean   @default(false)
+  /// Vai sozinha para o próximo bloco (AUL-33). `bloco` e `desde` só mudam no banco no comando seguinte: lib/aula.js faz a conta.
+  auto        Boolean   @default(false)
   bloco       Int       @default(0)
   exercicio   Int       @default(0)
   comecaEm    DateTime

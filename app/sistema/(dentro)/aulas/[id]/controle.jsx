@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { aSeguir, comModo, MODOS, modoDe, noMinuto, relogio, tempos } from "../../../../../lib/aula.js";
+import { aSeguir, avancada, comModo, MODOS, modoDe, noMinuto, passagem, relogio, tempos } from "../../../../../lib/aula.js";
 import { descansoDe, frase } from "../../../../../lib/treino.js";
 import { comandar } from "../acoes";
 import { useConsulta, useHora } from "../relogio";
@@ -18,10 +18,10 @@ export default function Controle({ inicial, agora: comeco }) {
   const fila = useRef(Promise.resolve());
   const dlg = useRef(null);
   const quadro = useRef(null);
-  const { estado: s, blocos } = aula;
+  const { blocos } = aula, s = avancada(aula.estado, blocos, agora); // AUL-33
 
-  const espelhar = () => quadro.current?.contentWindow?.postMessage({ tvAula: s }, location.origin);
-  useEffect(espelhar, [s]);
+  const espelhar = () => quadro.current?.contentWindow?.postMessage({ tvAula: aula.estado }, location.origin);
+  useEffect(espelhar, [aula.estado]);
 
   // Uma consulta que saiu antes do comando chega velha: não volta a tela.
   const novo = (estado) => setAula((a) => (estado && estado.versao >= a.estado.versao ? { ...a, estado } : a));
@@ -54,6 +54,7 @@ export default function Controle({ inicial, agora: comeco }) {
   const b = blocos[s.bloco];
   const ex = b.exercicios[s.exercicio];
   const t = tempos(s, b, agora);
+  const passa = t.pausada ? null : passagem(s, blocos, agora);
   const vez = noMinuto(b.formato, b.exercicios, t.falta ? null : t.inter); // AUL-28
   const prox = t.falta || t.pausada || s.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter); // AUL-29
   const ultimoEx = !s.umPorVez || s.exercicio === b.exercicios.length - 1; // AUL-14
@@ -77,7 +78,7 @@ export default function Controle({ inicial, agora: comeco }) {
         <p className={e.mut}>{t.falta ? "Começa em" : `Bloco ${s.bloco + 1} de ${blocos.length}`}</p>
         <h2>{b.nome}</h2>
         <strong data-tempo>{t.falta ? t.falta : relogio(t.inter ? t.inter.resta : t.tempo)}</strong>
-        <p className={t.pausada || t.acabou ? e.alerta : e.mut}>{t.falta ? "Prepare a turma" : t.pausada ? "Pausado" : t.acabou ? "Tempo encerrado" : prox ? <b>A seguir: {prox}</b> : t.inter ? t.inter.texto : b.minutos ? "Tempo restante" : "Tempo livre"}</p>
+        <p className={t.pausada || t.acabou ? e.alerta : e.mut}>{t.falta ? "Prepare a turma" : t.pausada ? "Pausado" : passa ? <b>{passa.nome} em {passa.resta} s</b> : t.acabou ? "Tempo encerrado" : prox ? <b>A seguir: {prox}</b> : t.inter ? t.inter.texto : b.minutos ? "Tempo restante" : "Tempo livre"}</p>
         {s.umPorVez && <p style={{ marginTop: 10 }}><b>{ex.nome}</b><br /><span className={e.mut}>{s.exercicio + 1} de {b.exercicios.length}{ex.prescricao ? `, ${ex.prescricao}` : ""}</span></p>}
         {t.descanso > 0 && <div className={e.descanso}>Descanso<b data-descanso>{relogio(t.descanso)}</b></div>}
       </section>
@@ -101,6 +102,9 @@ export default function Controle({ inicial, agora: comeco }) {
           <legend>A TV mostra</legend>
           {MODOS.map(([v, nome]) => <label key={v} className={e.op}><input type="radio" name="modo" checked={modoDe(s) === v} onChange={() => modo(v)} />{nome}</label>)}
         </fieldset>
+        {blocos.length > 1 && (
+          <label className={e.op}><input type="checkbox" checked={!!s.auto} onChange={(ev) => { const v = ev.target.checked; setAula((a) => ({ ...a, estado: { ...a.estado, auto: v } })); mandar("auto", v); }} /><span className={e.quem} style={{ flexBasis: 0 }}><b>Avançar sozinha</b><span className={`${e.mut} ${e.peq}`}>{b.minutos ? "Próximo bloco 10 segundos depois do fim do tempo" : "Este bloco não tem minutos: avance você"}</span></span></label>
+        )}
         <div>
           {b.exercicios.map((x, i) => {
             const dentro = <><span>{x.nome}</span><span className={`${e.mut} ${e.peq}`}>{x.prescricao}</span></>;

@@ -46,6 +46,8 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 - **CON-15** Ao voltar, a TV tira o aviso e vai sozinha para o ponto atual da aula ou da programação.
 - **CON-16** "Tela cheia" abre a tela da TV em outra aba.
 - **CON-17** A gestão pode renomear e desconectar uma TV. A desconectada volta à tela de código. Se estiver em aula, pede confirmação e sai da aula; as outras TVs seguem. **[novo]**
+- **CON-26** Com a página aberta, a TV pede ao navegador para não apagar a tela. Onde o navegador não tem esse recurso, e nas Samsung e LG, roda também um vídeo preto e mudo. Em TVs aparece "Sem descanso de tela" quando o navegador aceita o pedido, e "A tela pode apagar", com o caminho para evitar, quando não aceita. O desligamento automático da própria TV só se tira nas configurações dela (CON-27).
+- **CON-27** "Preparar a TV", em TVs, é um passo a passo por marca: tomada e internet, não apagar sozinha, som, abrir, conectar e um teste de 30 minutos. As marcas de feito ficam no aparelho de quem instala.
 
 ## Critérios de aceite
 
@@ -59,3 +61,4 @@ Ligar uma televisão ao sistema em menos de 2 minutos, sem digitar senha no cont
 - 28/12/2026, Rafael: spec aprovada. A tela da TV é uma página leve, fora do React, para abrir em navegador antigo.
 - 26/12/2026, opções recomendadas, confirmadas na aprovação: navegador da TV e aparelho ligado a ela (CON-18); a aula segue sem internet, com aviso pequeno (CON-14, CON-20).
 - 28/12/2026, Rafael: as TVs da academia são recentes; não precisa de suporte extra além do aviso de incompatibilidade (CON-19).
+- 30/12/2026, Rafael: "Sim" à etapa 1, com a TV que não dorme e o passo a passo (CON-26 e 27). A LG diz que, no webOS 6 ou mais novo, só vídeo em tela cheia evita o protetor de tela: nessas, a saída segura é um TV box.

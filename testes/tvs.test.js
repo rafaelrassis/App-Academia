@@ -104,7 +104,7 @@ test("CON-12 e CON-13 professor vê a lista, e 60 segundos sem sinal é sem cone
   const lista = async (min) => (await listarTVs(banco, prof, { agora: em(min) }))[0];
   assert.equal((await lista(1.9)).conectada, true);
   assert.equal((await lista(2)).conectada, false);
-  assert.deepEqual(Object.keys(await lista(1)).sort(), ["ate", "aula", "comAds", "conectada", "conteudo", "depois", "envioId", "id", "manual", "motivo", "nome", "publico", "som", "treinoId", "treinoIds", "uso"]);
+  assert.deepEqual(Object.keys(await lista(1)).sort(), ["ate", "aula", "comAds", "conectada", "conteudo", "depois", "envioId", "id", "manual", "motivo", "nome", "publico", "som", "treinoId", "treinoIds", "uso", "vigilia"]);
 });
 
 test("CON-17 renomear aparece na TV; desconectar volta ao código com outra chave", async () => {
@@ -160,4 +160,11 @@ test("ALU-07 a TV que volta com o mesmo nome fica com o mesmo endereço", async 
   assert.equal(await banco.enderecoDeTV.count(), 0);
   for (let i = 0; i < 2; i++) { const tv = await banco.tV.findFirst({ where: { publico } }); assert.ok((await desconectarTV(banco, gestao, { id: tv.id })).ok); await tvPronta("Sala 1"); }
   assert.equal((await banco.tV.findFirst({ where: { nome: "Sala 1" } })).publico, publico);
+});
+
+test("CON-26 a TV conta se consegue ficar acordada; valor estranho e tela antiga não mudam", async () => {
+  const { chave, codigo } = await sinal(banco, {}, { agora: em(0) });
+  await conecta(codigo, "Sala");
+  const v = async (d) => { await sinal(banco, { chave, ...d }, { agora: em(1) }); return (await listarTVs(banco, gestao, { agora: em(1) }))[0].vigilia; };
+  assert.deepEqual([await v({}), await v({ vigilia: "video" }), await v({ vigilia: "x" }), await v({}), await v({ vigilia: "trava" })], [null, "video", "video", "video", "trava"]);
 });

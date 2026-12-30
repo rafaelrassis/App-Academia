@@ -144,14 +144,29 @@
   }
   function semSom() { return som === "FUNCIONANDO" || previa ? "" : botao("ativar", "Ativar o som", "canto"); }
 
+  // AUL-33: as mesmas contas de avancada() e passagem() em lib/aula.js. Aqui o estado muda no lugar.
+  function fimDe(c) {
+    var e = c.estado, m = c.blocos[e.bloco].minutos;
+    return e.auto && m && e.bloco < c.blocos.length - 1 ? e.desde + m * 60000 : null;
+  }
+  function avanca(c, agora) {
+    var e = c.estado, t = e.pausadaEm || agora, fim = fimDe(c);
+    while (fim !== null && t >= fim + 10000) { e.bloco++; e.exercicio = 0; e.desde = fim + 10000; e.descansoAte = null; fim = fimDe(c); }
+  }
+  function passagem(c, agora) {
+    var fim = fimDe(c), t = c.estado.pausadaEm || agora;
+    return fim !== null && t >= fim ? { resta: Math.ceil((fim + 10000 - t) / 1000), nome: c.blocos[c.estado.bloco + 1].nome } : null;
+  }
   // Aula: a mesma conta de lib/aula.js. A TV segue sozinha, mesmo sem internet (CON-14).
   function tempos(c) {
+    avanca(c, Date.now() + ajuste);
     var e = c.estado, agora = Date.now() + ajuste, t = e.pausadaEm || agora, minutos = c.blocos[e.bloco].minutos;
     var corrido = Math.max(0, t - e.desde), resta = minutos ? Math.max(0, minutos * 60000 - corrido) : null;
     return {
       falta: Math.max(0, Math.ceil((e.comecaEm - agora) / 1000)), pausada: !!e.pausadaEm, acabou: resta === 0,
       tempo: resta === null ? Math.floor(corrido / 1000) : Math.ceil(resta / 1000),
       descanso: e.descansoAte ? Math.max(0, Math.ceil((e.descansoAte - t) / 1000)) : 0,
+      passa: passagem(c, agora),
       inter: resta === 0 ? null : intervalo(c.blocos[e.bloco], corrido)
     };
   }
@@ -278,10 +293,11 @@
   }
   var descansava = 0; // o fim do descanso só toca se esta TV viu ele correr (AUL-17)
   var intervia = ""; // bloco e passo do EMOM ou Tabata que esta TV viu por último
+  var passava = ""; // bloco e segundos da passagem que esta TV mostrou por último (AUL-33)
   var faltava = ""; // passo e segundos do EMOM ou do descanso do Tabata que esta TV mostrou por último
   function anda() {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
-    if (!c || c.tipo !== "aula") { descansava = 0; intervia = faltava = ""; return; }
+    if (!c || c.tipo !== "aula") { descansava = 0; intervia = faltava = passava = ""; return; }
     var t = tempos(c), fim = c.estado.descansoAte;
     if (t.descanso) descansava = fim;
     else if (descansava) {
@@ -303,17 +319,26 @@
     var segundo = conta && !t.falta && !t.pausada ? agora + ":" : "";
     if (segundo && t.inter.resta <= 3 && faltava === segundo + (t.inter.resta + 1) && !previa && som !== "SEM_SOM") tocar(880, true);
     faltava = segundo && segundo + t.inter.resta;
+    // Passagem para o próximo bloco: três toques no fim, bipes em 3, 2 e 1 e o toque da largada. O fim do EMOM e do Tabata já tocou acima.
+    var ponto = t.pausada ? "" : c.estado.bloco + ":" + (t.passa ? t.passa.resta : t.acabou ? "fim" : "corre"), antes = passava.split(":"), nota = 0, tres = false;
+    if (ponto && ponto !== passava && antes[0] !== "") {
+      if (t.acabou && c.estado.auto && antes[1] === "corre" && antes[0] === String(c.estado.bloco)) tres = !/^(EMOM|Tabata)$/.test(c.blocos[c.estado.bloco].formato);
+      else if (t.passa && t.passa.resta <= 3 && Number(antes[1]) === t.passa.resta + 1) nota = 880;
+      else if (!t.passa && antes[1] === "1" && Number(antes[0]) + 1 === c.estado.bloco) nota = 1175;
+    }
+    if ((nota || tres) && !previa && som !== "SEM_SOM") { if (tres) tocar(); else tocar(nota, nota === 880); }
+    passava = ponto;
     mostra();
     escreve(c, t);
   }
   // Cobre só o título, com a letra que couber: o relógio e os exercícios não se mexem.
-  function avisaProximo(texto) {
+  function avisaProximo(texto, rotulo) {
     var aviso = document.getElementById("prox"), aula = tela.querySelector(".aula"), tit = tela.querySelector(".tit");
     if (!texto || !tit) { if (aviso) aviso.parentNode.removeChild(aviso); return; }
-    if (aviso && aviso.getAttribute("data-t") === texto) return;
+    if (aviso && aviso.getAttribute("data-t") === rotulo + texto) return;
     if (!aviso) { aviso = document.createElement("div"); aviso.id = "prox"; aula.appendChild(aviso); }
-    aviso.setAttribute("data-t", texto);
-    aviso.innerHTML = "<div><small>A seguir</small><b>" + esc(texto) + "</b></div>";
+    aviso.setAttribute("data-t", rotulo + texto);
+    aviso.innerHTML = "<div><small>" + rotulo + "</small><b>" + esc(texto) + "</b></div>";
     var r = tit.getBoundingClientRect(), dentro = aviso.firstChild, vw = window.innerWidth / 100;
     aviso.style.width = r.width + vw + "px"; // cabe a margem da esquerda
     aviso.style.height = Math.max(r.height, 9 * vw) + "px";
@@ -331,7 +356,8 @@
     if (painel && painel.className !== classe) painel.className = classe;
     // O exercício do minuto (AUL-28). Só muda a cor, então a tela não se mexe.
     var b = c.blocos[c.estado.bloco];
-    avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter));
+    if (t.passa && !t.pausada) avisaProximo(t.passa.nome, "Próximo bloco em " + t.passa.resta);
+    else avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter), "A seguir");
     var m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
     for (var i = 0; i < itens.length; i++) {
       var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.volta % m.total + 1 ? (base ? base + " " : "") + "vez" : base;
@@ -512,6 +538,41 @@
     if (a && acoes[a]) { acoes[a](); mostra(); setTimeout(sinal, 700); } // conta logo como ficou o som
   });
 
+  // A TV não dorme (CON-26). A trava do navegador resolve em TV box e computador; em TV antiga, e nos navegadores
+  // da Samsung e da LG, que não prometem respeitar, roda também um vídeo preto e mudo.
+  var vigilia = "", contada = "", trava = null, filme = null, NATIVA = /web0s|webos|tizen|smart-?tv/i.test(navigator.userAgent);
+  function contaVigilia(como) {
+    vigilia = como;
+    if (como !== contada && dados && dados.estado === "conectada") sinal();
+  }
+  function rodaFilme() {
+    if (!filme) {
+      filme = document.createElement("video");
+      filme.muted = true; filme.loop = true;
+      filme.setAttribute("muted", ""); filme.setAttribute("playsinline", ""); filme.setAttribute("aria-hidden", "true");
+      filme.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none";
+      filme.addEventListener("playing", function () { if (!trava || NATIVA) contaVigilia("video"); });
+      filme.src = "/sistema/tv-acordada.mp4";
+      document.body.appendChild(filme);
+    }
+    if (!filme.paused) return;
+    var p = filme.play();
+    if (p && p["catch"]) p["catch"](function () { if (!trava || NATIVA) contaVigilia("nao"); }); // tenta de novo no próximo toque ou minuto
+  }
+  function desperta() {
+    if (previa || document.visibilityState === "hidden") return;
+    if (NATIVA || !navigator.wakeLock) rodaFilme();
+    if (!navigator.wakeLock || trava) return;
+    navigator.wakeLock.request("screen").then(function (t) {
+      trava = t;
+      t.addEventListener("release", function () { if (trava === t) trava = null; });
+      if (!NATIVA) { contaVigilia("trava"); if (filme) filme.pause(); }
+    }, function () { trava = null; rodaFilme(); });
+  }
+  document.addEventListener("visibilitychange", desperta);
+  document.addEventListener("click", desperta);
+  setInterval(desperta, 60000);
+
   // A resposta mais rápida é a que melhor diz a hora do servidor.
   function acerta(servidor, saiu) {
     var volta = Date.now() - saiu, novo = servidor + volta / 2 - Date.now();
@@ -616,7 +677,8 @@
     };
     x.onerror = x.ontimeout = x.onabort = function () { acaba(false); };
     var tem = dados && dados.conteudo && dados.conteudo.envio;
-    x.send(JSON.stringify({ chave: le("chave"), som: som, tem: tem || "" }));
+    contada = vigilia;
+    x.send(JSON.stringify({ chave: le("chave"), som: som, tem: tem || "", vigilia: vigilia }));
   }
 
   // Prévia ao vivo: "Tela cheia" na lista de TVs.
@@ -650,6 +712,7 @@
     if (previa.viva) setTimeout(acompanha, 2000);
     return;
   }
+  desperta();
   window.addEventListener("online", function () { mostra(); sinal(); });
   window.addEventListener("offline", mostra);
   try { dados = JSON.parse(le("ultimo")); } catch (e) { dados = null; }

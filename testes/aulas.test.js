@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs";
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
-import { tempos, relogio } from "../lib/aula.js";
+import { tempos, relogio, avancada, passagem } from "../lib/aula.js";
 import { descansoDe, estadoTreino } from "../lib/treino.js";
 import { criarTreino, salvarTreino, lerTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { enviarTreino, ondeEsta, trocarConteudo } from "../lib/servidor/envios.js";
@@ -215,4 +216,42 @@ test("AUL-27: relógio grande, um exercício ou bloco inteiro, um de cada vez", 
   assert.equal(estado.grande, true);
   assert.deepEqual([await vai(true), await vai(false)], [[true, false], [false, false]], "celular com a tela antiga");
   for (const ruim of ["outro", null, 1]) assert.ok((await cmd(id, "modo", ruim, 30)).erro);
+});
+
+test("AUL-33: a aula avança sozinha 10 segundos depois do fim do bloco; a TV faz a mesma conta", () => {
+  const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), i = fonte.indexOf("function fimDe"), daTV = Function(`${fonte.slice(i, fonte.indexOf("  // Aula: a mesma conta", i))}; return { avanca, passagem };`)();
+  const blocos = [{ nome: "A", minutos: 1 }, { nome: "B", minutos: 2 }, { nome: "C", minutos: null }, { nome: "D", minutos: 1 }];
+  const e = (d) => ({ auto: true, bloco: 0, exercicio: 3, desde: 0, pausadaEm: null, descansoAte: 5, ...d });
+  const v = (estado, s) => {
+    const agora = s * 1000, a = avancada(estado, blocos, agora), p = passagem(a, blocos, agora), c = { estado: { ...estado }, blocos };
+    daTV.avanca(c, agora);
+    assert.deepEqual([c.estado, daTV.passagem(c, agora)], [a, p]);
+    return [a.bloco, a.desde / 1000, p && [p.resta, p.nome]];
+  };
+  assert.deepEqual([59, 60, 69.5, 70, 190, 200, 9999].map((s) => v(e(), s)), [[0, 0, null], [0, 0, [10, "B"]], [0, 0, [1, "B"]], [1, 70, null], [1, 70, [10, "C"]], [2, 200, null], [2, 200, null]]);
+  assert.deepEqual(v(e({ auto: false }), 9999), [0, 0, null]);
+  assert.deepEqual(v(e({ pausadaEm: 65_000 }), 9999), [0, 0, [5, "B"]], "pausar segura");
+  assert.deepEqual(v(e({ bloco: 3 }), 9999), [3, 0, null], "o último espera");
+  assert.deepEqual([avancada(e(), blocos, 70_000).exercicio, avancada(e(), blocos, 70_000).descansoAte], [0, null]);
+});
+
+test("AUL-33: comandos valem depois do que já avançou, e ligar com o tempo esgotado não pula blocos", async () => {
+  const { id } = await inicia({ contagem: 0, auto: true });
+  const { blocos } = await lerAula(banco, prof, id, { agora: T0 });
+  assert.ok(blocos[0].minutos && blocos.length > 1);
+  const fim = blocos[0].minutos * 60, s = fim + 40;
+  assert.equal((await lerAula(banco, prof, id, { agora: mais(s) })).estado.bloco, 0, "o banco não muda sozinho");
+  assert.equal((await listarAulas(banco, prof, { agora: mais(s) }))[0].bloco, blocos[1].nome);
+  let { estado } = await cmd(id, "pausar", null, s);
+  assert.deepEqual([estado.bloco, estado.desde, estado.pausadaEm], [1, mais(fim + 10).getTime(), mais(s).getTime()]);
+  await cmd(id, "encerrar", null, s);
+  await viva(mais(s));
+  const outra = await inicia({ contagem: 0 }, { agora: mais(s) });
+  assert.equal((await lerAula(banco, prof, outra.id, { agora: mais(s) })).estado.auto, false);
+  ({ estado } = await cmd(outra.id, "auto", true, s + fim + 600));
+  assert.deepEqual([estado.auto, estado.bloco, estado.desde], [true, 0, mais(s + 600).getTime()]);
+  assert.deepEqual(passagem(estado, blocos, mais(s + fim + 600).getTime()), { resta: 10, nome: blocos[1].nome });
+  ({ estado } = await cmd(outra.id, "auto", false, s + fim + 605));
+  assert.deepEqual([estado.auto, estado.bloco], [false, 0]);
+  assert.ok((await cmd(outra.id, "auto", "sim", s + fim + 606)).erro);
 });

@@ -33,6 +33,8 @@ export default async function TVs() {
       <Atualiza segundos={5} />
       <div className={`${e.cab} ${e.entre}`}>
         <div><h1>TVs</h1><p>{tvs.length ? `${on} de ${tvs.length} ${tvs.length === 1 ? "conectada" : "conectadas"}` : "Nenhuma TV ainda"}</p></div>
+        <div className={e.lin}>
+        <Link className={e.btn} href="/sistema/tvs/instalar">Preparar a TV</Link>
         {gestao && tvs.length < LIMITE_TVS && (
           <Dialogo
             acao="conectar" abrir="Conectar TV" classe="pri" titulo="Conectar TV" ok="Conectar"
@@ -40,6 +42,7 @@ export default async function TVs() {
             campos={[{ name: "codigo", rotulo: "Código", inputMode: "numeric", maxLength: 7, placeholder: "000 000" }, { ...nome, placeholder: "Sala 1" }]}
           />
         )}
+        </div>
       </div>
       {!tvs.length && <section className={e.cx}><p className={e.mut}>{gestao ? "Toque em Conectar TV para começar." : "A gestão conecta as TVs da academia."}</p></section>}
       {gestao && tvs.length >= LIMITE_TVS && <p className={`${e.mut} ${e.peq}`} style={{ marginBottom: 16 }}>A academia já usa as {LIMITE_TVS} TVs do limite. Para trocar uma, desconecte antes.</p>}
@@ -57,7 +60,9 @@ export default async function TVs() {
             <div className={e.lin}>
               <span className={t.conectada ? e.ok : e.ruim}>{t.conectada ? "Conectada" : "Sem conexão"}</span>
               {t.conectada && <span className={e[SOM[t.som][0]]}>{SOM[t.som][1]}</span>}
+              {t.conectada && t.vigilia && <span className={t.vigilia === "trava" ? e.ok : e.atento}>{t.vigilia === "trava" ? "Sem descanso de tela" : "A tela pode apagar"}</span>}
             </div>
+            {t.conectada && t.vigilia && t.vigilia !== "trava" && <p className={e.peq}>Esta TV pode apagar ou mostrar o descanso de tela no meio do dia. <Link className={e.lk} href="/sistema/tvs/instalar">Ver como evitar</Link></p>}
             {gestao ? <Uso id={t.id} nome={t.nome} uso={t.uso} /> : t.uso !== "tudo" && <p className={`${e.mut} ${e.peq}`}>{soAds(t) ? "Passa propaganda quando ninguém envia um treino ou inicia uma aula." : "Passa só treino."}</p>}
             <div className={e.lin}>
               {t.aula && <Link className={e.pri} href={`/sistema/aulas/${t.aula}`}>Controlar a aula</Link>}
