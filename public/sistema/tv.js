@@ -271,7 +271,7 @@
   }
   var descansava = 0; // o fim do descanso só toca se esta TV viu ele correr (AUL-17)
   var intervia = ""; // bloco e passo do EMOM ou Tabata que esta TV viu por último
-  var faltava = ""; // passo e segundos do EMOM que esta TV mostrou por último
+  var faltava = ""; // passo e segundos do EMOM ou do descanso do Tabata que esta TV mostrou por último
   function anda() {
     var c = dados && dados.estado === "conectada" && dados.conteudo;
     if (!c || c.tipo !== "aula") { descansava = 0; intervia = faltava = ""; return; }
@@ -291,7 +291,9 @@
       intervia = agora;
     }
     // AUL-30: um bipe em 3, 2 e 1, se esta TV viu o segundo anterior; quem entra no meio não ouve bipe solto.
-    var segundo = t.inter && !t.falta && !t.pausada && c.blocos[c.estado.bloco].formato === "EMOM" ? agora + ":" : "";
+    // No Tabata, só no descanso, e não no último: depois dele ninguém larga (AUL-31).
+    var atual = c.blocos[c.estado.bloco], conta = t.inter && (atual.formato === "EMOM" || (t.inter.descanso && !(atual.minutos && t.inter.passo + 1 >= atual.minutos * 4)));
+    var segundo = conta && !t.falta && !t.pausada ? agora + ":" : "";
     if (segundo && t.inter.resta <= 3 && faltava === segundo + (t.inter.resta + 1) && !previa && som !== "SEM_SOM") tocar(880, true);
     faltava = segundo && segundo + t.inter.resta;
     mostra();

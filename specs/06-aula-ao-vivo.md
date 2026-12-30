@@ -33,6 +33,7 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-25** No Tabata, conta 20 segundos de força e 10 de descanso e mostra "Força, série 3 de 8". O descanso aparece em outra cor.
 - **AUL-26** Só a TV toca: um toque agudo em cada minuto ou força, um grave no descanso do Tabata e três no fim do bloco. O exercício não troca sozinho.
 - **AUL-30** No EMOM, a TV dá um bipe curto em 3, 2 e 1 segundos do fim de cada minuto, em qualquer modo, com ou sem numeração. O toque da troca (AUL-26) vem logo depois. Pausada ou sem som, não toca.
+- **AUL-31** No Tabata, os mesmos bipes tocam nos 3 segundos finais de cada descanso, menos no último, que termina com o toque de fim do bloco. No fim da força não há bipe, só o toque grave (AUL-26).
 
 ### O que a TV mostra
 
@@ -77,3 +78,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 29/12/2026, Rafael: "Sim", sobre destacar sozinho o exercício do minuto no EMOM (AUL-28).
 - 29/12/2026, Rafael: "Sim", sobre avisar o próximo exercício nos 10 segundos finais (AUL-29).
 - 29/12/2026, Rafael: "Sim", sobre três bipes curtos nos 3 segundos finais do minuto (AUL-30).
+- 29/12/2026, Rafael: "Sim", sobre os bipes no fim do descanso do Tabata (AUL-31).
