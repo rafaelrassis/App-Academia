@@ -48,6 +48,8 @@ model Academia {
   rodizio       Int          @default(30)
   /// Segundos de cada bloco quando o treino mostra um por vez (ENV-23).
   porBloco      Int          @default(20)
+  /// Segundos antes do fim do minuto em que aparece "A seguir" no EMOM; 0 não mostra (AUL-34).
+  aSeguir       Int          @default(10)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
@@ -405,6 +407,8 @@ model BlocoSalvo {
   forca       Int?
   descanso    Int?
   exercicios  Json
+  /// Os últimos conteúdos trocados, para saber que treino ainda usa o antigo sem ajuste (BLO-18).
+  antes       Json      @default("[]")
   /// "base", "tudo" ou vazio (BLO-08).
   trava       String?
   porId       String

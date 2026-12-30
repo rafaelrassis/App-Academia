@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
-import { tempos, relogio, avancada, passagem } from "../lib/aula.js";
-import { descansoDe, estadoTreino } from "../lib/treino.js";
+import { aSeguir, tempos, relogio, avancada, passagem } from "../lib/aula.js";
+import { cadencia, descansoDe, estadoTreino } from "../lib/treino.js";
 import { criarTreino, salvarTreino, lerTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { enviarTreino, ondeEsta, trocarConteudo } from "../lib/servidor/envios.js";
 import { sinal, conectarTV, desconectarTV, listarTVs } from "../lib/servidor/tvs.js";
@@ -254,4 +254,33 @@ test("AUL-33: comandos valem depois do que já avançou, e ligar com o tempo esg
   ({ estado } = await cmd(outra.id, "auto", false, s + fim + 605));
   assert.deepEqual([estado.auto, estado.bloco], [false, 0]);
   assert.ok((await cmd(outra.id, "auto", "sim", s + fim + 606)).erro);
+});
+
+test("AUL-36: aula com um bloco só; bloco que saiu do treino não inicia nem envia", async () => {
+  assert.match((await inicia({ bloco: "zz" })).erro, /não está mais/);
+  assert.equal((await lerTreino(banco, g, A)).envioAtual, null);
+  assert.equal((await na()).tipo, "academia");
+  const { id } = await inicia({ bloco: "b" });
+  assert.deepEqual((await na()).blocos.map((b) => b.nome), ["Bloco b"]);
+  assert.equal((await lerAula(banco, prof, id, { agora: T0 })).blocos.length, 1);
+  assert.equal((await lerTreino(banco, g, A)).envioAtual.blocos.length, 2);
+  assert.match((await cmd(id, "bloco", 1)).erro, /desconhecido/);
+});
+
+test("AUL-34 e 35: o tempo do A seguir e a cadência, iguais na TV e no celular", () => {
+  const fonte = readFileSync(new URL("../public/sistema/tv.js", import.meta.url), "utf8"), pega = (de, ate) => fonte.slice(fonte.indexOf(de), fonte.indexOf(ate, fonte.indexOf(de)));
+  const daTV = Function(`${pega("function minutosDe", "  // AUL-35")}${pega("function cadencia", "  function relogio")}; return { cadencia, aSeguir };`)();
+  const xs = [{ nome: "MIN 1 - Remo", prescricao: "12" }, { nome: "MIN 2 - Prancha", prescricao: "" }];
+  for (const f of [aSeguir, daTV.aSeguir]) {
+    const em = (ate, antes, mais = {}) => f("EMOM", xs, { volta: 0, ate, descanso: false, ultima: false, ...mais }, antes);
+    assert.deepEqual([em(20, 20), em(21, 20), em(10, 5), em(5, 5), em(1, 0), em(20, 0, { descanso: true }), em(20, 5, { descanso: true })], ["Prancha", "", "", "Prancha", "", "", "Prancha"]);
+  }
+  for (const f of [cadencia, daTV.cadencia]) {
+    const c = (p) => { const r = f(p); return [r.cad, r.resto]; };
+    assert.deepEqual(c("4 × 10 · 90s · cad 2-1-2"), ["2-1-2", "4 × 10 · 90s"]);
+    assert.deepEqual(c("4 x 8, Cadência: 3-1-x-0, 60 kg"), ["3-1-X-0", "4 x 8, 60 kg"]);
+    assert.deepEqual(c("5 x 5 (tempo 3/1/1)"), ["3-1-1", "5 x 5"]);
+    for (const p of ["3-2-1", "21-15-9", "2-4-6-8", "cad 21-15-9", "tempo livre", ""]) assert.deepEqual(c(p), ["", p]);
+  }
+  assert.equal(descansoDe("4 × 10 · cad 2-1-2 · 45s"), 45);
 });

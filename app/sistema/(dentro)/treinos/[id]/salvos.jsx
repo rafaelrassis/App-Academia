@@ -10,7 +10,7 @@ import e from "../../../sistema.module.css";
 const SEM_RESPOSTA = "Sem resposta do servidor. Confira a internet e tente de novo.";
 
 // BLO-01, 03, 06 a 08 e 17
-export default function Salvos({ gestao, cabem, usar, fechar }) {
+export default function Salvos({ gestao, cabem, usar, atualizar, fechar }) {
   const [lista, setLista] = useState(null);
   const [fora, setFora] = useState([]); // removidos com a lista aberta, para desfazer
   const [marcados, setMarcados] = useState([]);
@@ -72,6 +72,7 @@ export default function Salvos({ gestao, cabem, usar, fechar }) {
               </label>
               {gestao && <button type="button" className={`${e.ico} ${b.trava ? e.travou : ""}`} aria-expanded={travando === b.id} aria-label={`O que o professor pode fazer com ${b.nome}`} onClick={() => setTravando(travando === b.id ? null : b.id)}><Icone nome={b.trava ? "cadeado" : "aberto"} /></button>}
               {b.pode && <button type="button" id={`s-tira-${b.id}`} className={e.ico} disabled={ocupado} aria-label={`Remover ${b.nome} dos blocos salvos`} onClick={() => pedir(removerSalvo, { id: b.id }, `s-volta-${b.id}`, () => setFora((l) => [...l, b.id]))}><Icone nome="tirar" /></button>}
+              {b.pode && b.mudou && <button type="button" className={e.btn} style={{ flexBasis: "100%" }} disabled={ocupado} onClick={() => { dlg.current.close(); atualizar(b); }} aria-label={`Atualizar ${b.nome} nos treinos que usam`}>Atualizar nos treinos que usam</button>}
               {travando === b.id && <EscolherTrava id={`s-trava-${b.id}`} nivel={b.trava} disabled={ocupado} mudar={(trava) => pedir(travarSalvo, { id: b.id, trava }, `s-trava-${b.id}`, (r) => setLista((l) => l.map((x) => (x.id === b.id ? { ...x, trava, quem: r.quem ?? x.quem } : x))))} />}
             </div>
           )))}

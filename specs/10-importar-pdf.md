@@ -46,6 +46,7 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - **PDF-33** "Usar de novo", em Importações feitas, repete um período: a pessoa diz quando começa e cada treino vai para o mesmo dia da semana. São cópias do jeito que os treinos estão hoje, com a mesma conferência, a programação das TVs e o Desfazer. Treino que cai antes do começo fica de fora, dia que já tem treino vem desmarcado, e treino já conferido não pede para conferir de novo.
 - **PDF-34** "Conferir em sequência" mostra um treino importado por vez, do dia mais próximo para o mais distante, com a tela da TV, o que foi lido e o texto do arquivo. "Está certo" confere e abre o próximo, "Corrigir" abre o editor e "Pular" deixa para depois. Não há "aprovar todos": a conferência existe para alguém olhar cada um.
 - **PDF-35** No quadro da semana, "40 on 20 off" vira os tempos do bloco (TRE-25). No EMOM, só quando fecha o minuto; sem formato escrito, o bloco vira Tabata com esses tempos.
+- **PDF-36** Ao importar meses ou usar de novo, a tela lista os feriados do período. O que está marcado no Calendário já vem pulado: o treino vai para o próximo dia de treino e os seguintes andam junto, até haver um dia vazio. Os nacionais não marcados aparecem para a pessoa escolher. Se o arquivo traz a data escrita, nada vem pulado.
 
 ## Critérios de aceite
 
@@ -68,3 +69,4 @@ Aproveitar treinos que já existem em PDF sem digitar tudo de novo.
 - 29/12/2026, Rafael: "sim", sobre usar de novo um mês importado (PDF-33).
 - 29/12/2026, Rafael: "ja olhei, pode prosseguir", com a conferência em sequência (PDF-34).
 - 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (PDF-35).
+- 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. Entra a importação que pula feriados (PDF-36).

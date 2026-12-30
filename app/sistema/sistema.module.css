@@ -202,7 +202,8 @@ button.passo { cursor: pointer; }
 .preso { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); align-items: center; padding-top: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .preso > * { grid-column: auto !important; }
 .preso > .era { grid-column: 1 / -1 !important; }
-.salvos { display: grid; gap: 8px; max-height: 50dvh; overflow-y: auto; }
+.salvos > * { flex: none; }
+.salvos { display: flex; flex-direction: column; gap: 8px; max-height: 50dvh; overflow-y: auto; }
 .salvo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 48px; }
 .salvo .op { flex: 1; min-width: 0; }
 .salvo .trava { flex-basis: 100%; padding: 4px 2px 8px; }

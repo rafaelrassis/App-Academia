@@ -199,9 +199,15 @@
     }
     return total > 1 ? { minutos: l, total: total } : null;
   }
-  // AUL-29: a mesma conta de aSeguir() em lib/aula.js.
-  function aSeguir(formato, xs, inter) {
-    var m = formato === "EMOM" && inter && (inter.descanso || inter.ate <= 10) && !inter.ultima ? minutosDe(xs) : null, l = [];
+  // AUL-35: a mesma conta de cadencia() em lib/treino.js.
+  function cadencia(p) {
+    var m = /(?:^|[\s·,;|(]+)(?:cad[êe]ncia|cad\.?|tempo)\s*:?\s*([\dx](?:[-/][\dx]){2,3})(?![-/\d])\)?/i.exec(p);
+    return m ? { cad: m[1].replace(/\//g, "-").toUpperCase(), resto: (p.slice(0, m.index) + p.slice(m.index + m[0].length)).replace(/^[\s·,;|]+|[\s·,;|]+$/g, "") } : { cad: "", resto: p };
+  }
+  // AUL-29 e 34: a mesma conta de aSeguir() em lib/aula.js.
+  function aSeguir(formato, xs, inter, antes) {
+    if (antes === undefined) antes = 10;
+    var m = formato === "EMOM" && inter && antes > 0 && (inter.descanso || inter.ate <= antes) && !inter.ultima ? minutosDe(xs) : null, l = [];
     for (var i = 0; m && i < xs.length; i++) {
       if (m.minutos[i] === (inter.volta + 1) % m.total + 1) l.push((xs[i].nome.replace(/^min(?:uto)?\.?\s*\d+[\s\-–:.)]*/i, "") || xs[i].nome) + (xs[i].prescricao ? " " + xs[i].prescricao : ""));
     }
@@ -229,11 +235,12 @@
     var seguintes = b.exercicios.slice(e.exercicio + 1, e.exercicio + 4), prox = c.blocos[e.bloco + 1], pe = "";
     for (i = 0; i < seguintes.length; i++) pe += (i ? '<span class="sep">·</span>' : "") + esc(seguintes[i].nome);
     pe = pe ? "<small>A seguir</small>" + pe : prox ? "<small>Próximo bloco</small>" + esc(prox.nome) : "<small>Último exercício</small>";
+    var ritmo = cadencia(x.prescricao);
     // IMG-03 e 06
     var foto = x.foto ? '<div class="figura"><img alt="" src="' + daImagem(x.foto) + '" onerror="tvSemFigura(this)"></div>' : "";
     return h + foto + '<div id="cabe" data-max="9" data-min="2" class="um' + (t.descanso ? " com" : "") + (foto ? " fig" : "") + '">'
       + (t.descanso ? '<div class="desc"><small>' + (t.pausada ? "Descanso pausado" : "Descanso") + '</small><div id="desc"></div></div>' : "")
-      + '<div class="nome">' + icone(x.ic) + esc(x.nome) + '</div><div class="carga">' + esc(x.prescricao) + '</div></div><div class="pe">' + pe + "</div>" + recado() + "</div>";
+      + '<div class="nome">' + icone(x.ic) + esc(x.nome) + '</div><div class="carga">' + esc(ritmo.resto) + "</div>" + (ritmo.cad ? '<div class="cad"><small>Cadência</small>' + esc(ritmo.cad) + "</div>" : "") + '</div><div class="pe">' + pe + "</div>" + recado() + "</div>";
   }
   // Relógio grande (AUL-27): o tempo ocupa a largura toda e os exercícios ficam em cartões embaixo.
   function htmlGrande(c, t, rotulo) {
@@ -357,7 +364,7 @@
     // O exercício do minuto (AUL-28). Só muda a cor, então a tela não se mexe.
     var b = c.blocos[c.estado.bloco];
     if (t.passa && !t.pausada) avisaProximo(t.passa.nome, "Próximo bloco em " + t.passa.resta);
-    else avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter), "A seguir");
+    else avisaProximo(t.falta || t.pausada || c.estado.umPorVez ? "" : aSeguir(b.formato, b.exercicios, t.inter, cara().aSeguir), "A seguir");
     var m = t.inter && b.formato === "EMOM" ? minutosDe(b.exercicios) : null, itens = tela.querySelectorAll("#cabe [data-ex]");
     for (var i = 0; i < itens.length; i++) {
       var base = itens[i].className.replace(/ ?\bvez\b/, ""), quer = m && m.minutos[Number(itens[i].getAttribute("data-ex"))] === t.inter.volta % m.total + 1 ? (base ? base + " " : "") + "vez" : base;

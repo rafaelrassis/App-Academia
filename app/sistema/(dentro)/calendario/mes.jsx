@@ -53,11 +53,14 @@ export default function Mes({ dias, hoje, treinos, gestao }) {
           return (
             <section
               key={d.data} aria-label={`${dataCurta(d.data)}${d.data === hoje ? ", hoje" : ""}`}
-              className={[e.casaDia, d.fora && e.outroMes, passou && e.passou, d.data === hoje && e.hoje, !d.treinos.length && !d.feriado && e.vazio, sobre === d.data && e.sobre].filter(Boolean).join(" ")}
+              className={[e.casaDia, d.fora && e.outroMes, passou && e.passou, d.data === hoje && e.hoje, !d.treinos.length && !d.feriado && !d.nacional && e.vazio, sobre === d.data && e.sobre].filter(Boolean).join(" ")}
               onDragOver={(ev) => { if (!passou && arrasta.current) { ev.preventDefault(); setSobre(d.data); } }} onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setSobre(null); }} onDrop={(ev) => { ev.preventDefault(); soltar(d.data); }}
             >
               <h3><span className={e.num}>{Number(d.data.slice(8))}</span><span className={e.extenso}>{d.data === hoje ? "Hoje, " : ""}{dataCurta(d.data)}</span></h3>
-              {d.feriado && (gestao && !passou ? <button type="button" className={`${e.ficha} ${e.livre}`} onClick={() => abrir({ livre: true, data: d.data, marcado: true, mudou: d.mudou })}>Feriado</button> : <span className={`${e.mut} ${e.peq}`}>Feriado</span>)}
+              {d.feriado && (gestao && !passou ? <button type="button" className={`${e.ficha} ${e.livre}`} onClick={() => abrir({ livre: true, data: d.data, marcado: true, mudou: d.mudou })}>Feriado{d.nacional && <span>{d.nacional.nome}</span>}</button> : <span className={`${e.mut} ${e.peq}`}>Feriado{d.nacional && `, ${d.nacional.nome}`}</span>)}
+              {!d.feriado && d.nacional && (gestao && !passou
+                ? <button type="button" className={`${e.ficha} ${e.livre}`} aria-label={`Marcar ${d.nacional.nome}, ${dataCurta(d.data)}, como feriado`} onClick={() => abrir({ livre: true, data: d.data })}>{d.nacional.nome}<span>{d.nacional.facultativo ? "Facultativo. Marcar feriado" : "Marcar feriado"}</span></button>
+                : <span className={`${e.mut} ${e.peq}`}>{d.nacional.nome}</span>)}
               {d.treinos.map((t) => (
                 <button
                   key={t.id} type="button" className={e.ficha} draggable={!passou} disabled={indo}

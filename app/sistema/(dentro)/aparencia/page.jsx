@@ -8,7 +8,7 @@ export default async function Aparencia() {
   return (
     <>
       <div className={e.cab}><h1>Aparência</h1><p>Muda em todas as TVs na hora</p></div>
-      <Painel inicial={{ nome: a.nome, recado: a.recado, cor: a.cor, relogio: a.relogio, fundo: a.fundo, arranjo: a.arranjo, titulo: a.titulo, logoPlaca: a.logoPlaca, qrTreino: a.qrTreino, porBloco: a.porBloco }} qr={qrDaTV("exemplo")} logoInicial={a.logoId} />
+      <Painel inicial={{ nome: a.nome, recado: a.recado, cor: a.cor, relogio: a.relogio, fundo: a.fundo, arranjo: a.arranjo, titulo: a.titulo, logoPlaca: a.logoPlaca, qrTreino: a.qrTreino, porBloco: a.porBloco, aSeguir: a.aSeguir }} qr={qrDaTV("exemplo")} logoInicial={a.logoId} />
     </>
   );
 }

@@ -19,6 +19,7 @@ Ver o mês de treinos de uma vez e mudar o dia de um, como em feriado.
 - **CAL-09** A gestão marca um dia como feriado. O treino dele vai para o próximo dia de treino, e cada um dos seguintes anda junto, até haver um dia vazio. Antes de confirmar, a tela diz quantos mudam e onde fica o último.
 - **CAL-10** Dia de treino é o dia da semana que se repete no calendário. Um sábado especial não recebe treino, e outro feriado também não.
 - **CAL-11** Dá para desmarcar o feriado e trazer os treinos de volta, se ninguém mudou esses dias depois. Se mudou, só desmarca.
+- **CAL-12** O calendário mostra os feriados nacionais, e o Carnaval e o Corpus Christi como facultativos. São só sugestão: nada muda até a gestão tocar e confirmar (CAL-09). Feriado da cidade ou do estado é marcado à mão.
 
 ## Critérios de aceite
 
@@ -30,8 +31,4 @@ Ver o mês de treinos de uma vez e mudar o dia de um, como em feriado.
 
 - 29/12/2026, Rafael: "vamos avançar", com o calendário recomendado. As regras são proposta do Claude.
 - 29/12/2026, Rafael: "pode fazer tudo", com o feriado (CAL-09 a 11). As regras são proposta do Claude.
-
-## Fica para depois
-
-- Sugerir os feriados nacionais.
-- Importar meses pular os feriados marcados.
+- 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. Entram os feriados sugeridos (CAL-12) e a importação que pula feriados (PDF-36).

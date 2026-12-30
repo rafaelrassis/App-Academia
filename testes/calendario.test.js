@@ -2,6 +2,8 @@ import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, comGestao, limpar, migrar } from "./apoio.js";
 import { desmarcarFeriado, lerMes, marcarFeriado, moverDia, nomeNaData, porNoDia, tirarDoDia } from "../lib/servidor/calendario.js";
+import { feriadosDe } from "../lib/feriados.js";
+import { pularDias } from "../lib/meses.js";
 import { importarMeses } from "../lib/servidor/meses.js";
 import { agendarTreino } from "../lib/servidor/programacao.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
@@ -147,4 +149,22 @@ test("CAL-09: treino repetido em vários dias, dia vazio, conflito na TV e permi
   assert.equal((await mapa())[11], "B");
   const outra = await banco.academia.create({ data: { nome: "Outra" } });
   assert.match((await desmarcarFeriado(banco, { ...g, academiaId: outra.id }, { data: SEG }, em)).erro, /não está mais/);
+});
+
+test("CAL-12: os feriados de 2026 e 2027 batem com a lista oficial", async () => {
+  const de = (ano) => feriadosDe(ano).map((f) => `${f.data.slice(5)}${f.facultativo ? "*" : ""}`).join(" ");
+  assert.equal(de(2026), "01-01 02-16* 02-17* 04-03 04-21 05-01 06-04* 09-07 10-12 11-02 11-15 11-20 12-25");
+  assert.equal(de(2027), "01-01 02-08* 02-09* 03-26 04-21 05-01 05-27* 09-07 10-12 11-02 11-15 11-20 12-25");
+  const mes = await lerMes(banco, prof, "2027-04");
+  assert.equal(mes.find((d) => d.data === "2027-04-21").nacional.nome, "Tiradentes");
+  assert.equal(mes.find((d) => d.data === "2027-04-21").feriado, false);
+});
+
+test("PDF-36: pular empurra até haver um dia vazio, sem cair no fim de semana", () => {
+  const s = (...l) => l.map((d) => [`2027-04-${d}`]), pula = (l, ...dias) => pularDias(l, new Set(dias.map((d) => `2027-04-${d}`)));
+  assert.deepEqual(pula(s(19, 20, 21, 22, 23, 26), 21), s(19, 20, 22, 23, 26, 27));
+  assert.deepEqual(pula(s(19, 21, 23, 28), 21), s(19, 23, 26, 28)); // seg, qua e sex: segunda 26 estava vazia
+  assert.deepEqual(pula([["2027-04-21", "2027-04-22"], ["2027-04-21"]], 21), [["2027-04-22", "2027-04-28"], ["2027-04-22"]]);
+  assert.deepEqual(pula(s(21), 21), s(28));
+  assert.deepEqual(pula(s(19, 20), 21), s(19, 20));
 });

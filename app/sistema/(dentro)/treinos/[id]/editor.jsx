@@ -4,13 +4,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ajustar, completo, contarMudancas, explicaRitmo, FORMATOS, frase, LIMITE, mesmoConteudo, mudouEstrutura, novoBloco, novoExercicio, paraConferir, problema, resumoBloco, RITMO, semMarca, travar, usarSalvos } from "../../../../../lib/treino.js";
-import { arquivar, desfazer, enviar, salvarBloco } from "../acoes";
+import { arquivar, desfazer, enviar, salvarBloco, usosDoBloco } from "../acoes";
 import { equipamento, nomeEquip } from "../../../../../lib/equipamento.js";
 import { chaveFoto } from "../../../../../lib/foto.js";
 import Icone from "../icone";
 import IconeEquip from "../equip";
 import EscolherIcone from "./escolher-icone";
 import Salvos from "./salvos";
+import Usos from "./usos";
 import { Cadeado, Era, EscolherTrava } from "./travas";
 import { useSalvamento } from "./salvamento";
 import Passos from "../../passos";
@@ -23,6 +24,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   const [fotos, setFotos] = useState(fotosIniciais); // chave do nome → id da imagem (spec 13)
   const { doc, mudar: mudarDoc, status, mudou, escolher, tentarJa, versao } = useSalvamento(inicial, contaId, mudouInicial);
   const router = useRouter();
+  const [so, setSo] = useState(null); // iniciar só este bloco, depois de salvar (AUL-36)
   const [indo, setIndo] = useState(false); // clicou em enviar ou revisar: espera salvar e segue
   const [feito, setFeito] = useState(null); // último envio direto, para o Desfazer (ENV-13)
   const [arq, acaoArquivar, arquivando] = useActionState(arquivar, null);
@@ -41,6 +43,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   const [guardando, setGuardando] = useState(false);
   const [troca, setTroca] = useState(null); // bloco salvo com o mesmo nome, à espera do sim
   const dlgTroca = useRef(null);
+  const [usos, setUsos] = useState(null); // bloco salvo a atualizar nos treinos: { bloco, lista? } (BLO-18)
   const emConflito = status.tipo === "conflito";
   const naTV = enviado && tvs.length > 0;
   const antiga = naTV && !mesmoConteudo(doc, enviado); // ENV-10
@@ -49,6 +52,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
 
   // ENV-11, 12 e 14: direto só se a TV já mostra o treino e mudaram apenas textos.
   async function seguir() {
+    if (so) return router.push(`/sistema/aulas/nova?treino=${inicial.id}&bloco=${encodeURIComponent(so)}`);
     if (!antiga || mudouEstrutura(doc.blocos, enviado.blocos)) return router.push(`/sistema/treinos/${inicial.id}/revisar`);
     let r;
     try { r = await enviar({ id: inicial.id, versao: versao(), tvs: [] }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
@@ -67,7 +71,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
   useEffect(() => {
     if (!indo) { espera.current = false; return; }
     if (status.tipo === "salvando" || espera.current) return;
-    if (status.tipo !== "salvo") { setIndo(false); return; }
+    if (status.tipo !== "salvo") { setIndo(false); setSo(null); return; }
     espera.current = true; // uma vez por clique
     seguir();
   });
@@ -102,6 +106,10 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
     try { r = await salvarBloco({ bloco: b, substituir }); } catch { r = { erro: "Sem resposta do servidor. Confira a internet e tente de novo." }; }
     setGuardando(false);
     if (r.existe) { setTroca({ ...r.existe, bloco: b }); dlgTroca.current.showModal(); return; }
+    if (r.trocou) try {
+      const u = await usosDoBloco({ id: r.id, menos: inicial.id });
+      if (u.usos?.length) setUsos({ bloco: { id: r.id, nome: b.nome.trim() }, lista: u.usos });
+    } catch { /* dá para abrir depois, em Usar bloco salvo */ }
     setAviso(r.erro ? { texto: r.erro } : { ok: true, texto: r.trocou ? "Bloco salvo atualizado." : "Bloco salvo. Ele aparece em Usar bloco salvo, para toda a equipe." });
   }
   function mudarTrava(b, nivel) {
@@ -128,6 +136,11 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
     dlgTirar.current.close();
   }
   // TRE-14 e TRE-15
+  function soEste(b) {
+    const p = problema(doc);
+    if (p) return apontar(p);
+    setAviso(null); tentarJa(); setSo(b.id); setIndo(true);
+  }
   function revisar() {
     const p = problema(doc);
     if (!p) { setAviso(null); tentarJa(); setIndo(true); return; }
@@ -209,6 +222,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                     <Era x={x} voltar={b.trava === "base" ? () => voltarEra(b, x) : null} />
                   </div>
                 ))}
+                <div className={e.lin}><button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button></div>
               </div>
             )}
             {ab && !preso && (
@@ -232,6 +246,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                     <p className={`${e.mut} ${e.peq}`}>{explicaRitmo(b)}</p>
                   </>
                 )}
+                <p className={`${e.mut} ${e.peq}`}>Para mostrar a cadência na TV, escreva cad 2-1-2 depois das repetições.</p>
                 {b.formato === "EMOM" && <p className={`${e.mut} ${e.peq}`}>Comece cada exercício com MIN 1, MIN 2… e a TV destaca o do minuto.</p>}
                 {b.exercicios.map((x, k) => (
                   <div key={x.id} className={e.ex} role="group" aria-label={`Exercício ${k + 1}`}>
@@ -251,6 +266,7 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
                   onClick={() => { const x = novoExercicio(); focar.current = [`nome-${x.id}`]; mudarExs(b.id, (l) => [...l, x]); }}
                 >Adicionar exercício</button>
                 <button type="button" className={e.btn} disabled={guardando} onClick={() => guardarBloco(b)}>{guardando ? "Aguarde…" : "Salvar bloco"}</button>
+                <button type="button" className={e.btn} disabled={emConflito || indo} onClick={() => soEste(b)}>Iniciar só este bloco</button>
                 </div>
                 {gestao && <EscolherTrava id={`trava-${b.id}`} nivel={b.trava} mudar={(v) => mudarTrava(b, v)} />}
               </div>
@@ -283,11 +299,12 @@ export default function Editor({ inicial, contaId, gestao, mudouInicial, enviado
         escolher={(eq) => mudarExs(icone.b, (l) => mudarEm(l, icone.x, { eq }))}
         fechar={() => { focar.current = [`eq-${icone.x}`]; setIcone(null); }}
       />}
-      {usando && <Salvos gestao={gestao} cabem={LIMITE.blocos - usarSalvos(doc.blocos, []).length} usar={usar} fechar={() => setUsando(false)} />}
+      {usando && <Salvos gestao={gestao} cabem={LIMITE.blocos - usarSalvos(doc.blocos, []).length} usar={usar} atualizar={(bloco) => setUsos({ bloco })} fechar={() => setUsando(false)} />}
+      {usos && <Usos key={usos.bloco.id} {...usos} menos={inicial.id} fechar={() => setUsos(null)} />}
       <dialog ref={dlgTroca} className={e.dlg} aria-labelledby="troca-t">
         <form method="dialog">
           <h2 id="troca-t">Substituir o bloco salvo?</h2>
-          <p className={e.mut}>Já existe o bloco {troca?.nome}, salvo por {troca?.por}. Os treinos que usam esse bloco não mudam.</p>
+          <p className={e.mut}>Já existe o bloco {troca?.nome}, salvo por {troca?.por}. Depois você escolhe em quais treinos ele também muda.</p>
           <div className={e.lin}><button className={e.btn}>Cancelar</button><button type="button" className={e.pri} onClick={() => { dlgTroca.current.close(); guardarBloco(troca.bloco, troca.id); }}>Substituir</button></div>
         </form>
       </dialog>

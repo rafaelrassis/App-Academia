@@ -87,11 +87,22 @@ export async function recuperar(form) {
 // Blocos salvos (spec 8)
 export async function blocosSalvos() {
   const l = await blocos.listarBlocos(obterBanco(), await exigirConta());
-  return l.map(({ por, salvoEm, mudou, ...b }) => ({ ...b, quem: `Salvo por ${por} ${quando(salvoEm)}${mudou ? `. ${quandoMudou(mudou.por, mudou.em)}` : ""}` })); // BLO-17
+  return l.map(({ por, salvoEm, mudou, ...b }) => ({ ...b, mudou: !!mudou, quem: `Salvo por ${por} ${quando(salvoEm)}${mudou ? `. ${quandoMudou(mudou.por, mudou.em)}` : ""}` })); // BLO-17
 }
 
 export async function salvarBloco(dados) {
   return blocos.salvarBloco(obterBanco(), await exigirConta(), dados);
+}
+
+// BLO-18 a 20
+export async function usosDoBloco(dados) {
+  return blocos.usosDoBloco(obterBanco(), await exigirConta(), dados ?? {});
+}
+export async function atualizarUsos(dados) {
+  const ator = await exigirConta();
+  const r = await blocos.atualizarUsos(obterBanco(), ator, dados ?? {});
+  if (r.ok) { if (r.enviados) after(() => avisarTVs(obterBanco(), ator.academiaId)); atualizar(); }
+  return r;
 }
 
 export async function travarSalvo(dados) {

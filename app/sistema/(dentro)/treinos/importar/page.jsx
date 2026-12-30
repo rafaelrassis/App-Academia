@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { diasOcupados, lerParaRepetir, listarImportacoes } from "../../../../../lib/servidor/meses.js";
+import { feriadosMarcados } from "../../../../../lib/servidor/calendario.js";
 import { listarDocumentos } from "../../../../../lib/servidor/documentos.js";
 import { casaDa } from "../../../../../lib/servidor/noar.js";
 import { listarModalidades } from "../../../../../lib/servidor/treinos.js";
@@ -17,10 +18,11 @@ export default async function Pagina({ searchParams }) {
   const banco = obterBanco();
   const casa = await casaDa(banco, conta.academiaId);
   const hoje = noFuso(new Date(), casa.fuso).data;
-  const [reuso, docs, ocupados, feitas, modalidades, tvs] = await Promise.all([
+  const [reuso, docs, ocupados, feitas, modalidades, tvs, feriados] = await Promise.all([
     de ? lerParaRepetir(banco, conta, de) : null,
     listarDocumentos(banco, conta), diasOcupados(banco, conta, hoje), listarImportacoes(banco, conta), listarModalidades(banco, conta),
     conta.papel === "GESTAO" ? banco.tV.findMany({ where: { academiaId: conta.academiaId }, select: { id: true, nome: true }, orderBy: { nome: "asc" } }) : [],
+    feriadosMarcados(banco, conta, hoje),
   ]);
   const abertos = (casa.funcionamento ?? []).filter(Boolean);
   const horario = abertos.length ? [Math.min(...abertos.map((d) => d.ini)), Math.max(...abertos.map((d) => d.fim))].map(texto) : ["06:00", "22:00"];
@@ -29,7 +31,7 @@ export default async function Pagina({ searchParams }) {
       <p style={{ marginBottom: 12 }}><Link className={e.lk} href="/sistema/treinos">Voltar para Treinos</Link></p>
       <div className={e.cab}><h1>Importar meses</h1><p>Um PDF ou uma planilha com vários dias vira um treino para cada dia</p></div>
       <div className={e.pilha}>
-        <Importar key={reuso ? de : ""} reuso={reuso} hoje={hoje} ocupados={ocupados} tvs={tvs} modalidades={modalidades} horario={horario} />
+        <Importar key={reuso ? de : ""} reuso={reuso} hoje={hoje} ocupados={ocupados} tvs={tvs} modalidades={modalidades} horario={horario} feriados={feriados} />
         {docs.length > 0 && (
           <section className={e.cx}>
             <h2>Documentos enviados</h2>

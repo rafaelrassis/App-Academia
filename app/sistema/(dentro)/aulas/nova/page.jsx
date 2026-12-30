@@ -15,7 +15,7 @@ import e from "../../../sistema.module.css";
 export default async function NovaAula({ searchParams }) {
   const conta = await exigirConta();
   const banco = obterBanco();
-  const t = await lerTreino(banco, conta, (await searchParams).treino);
+  const q = await searchParams, t = await lerTreino(banco, conta, q.treino);
   if (!t) notFound();
   if (t.arquivadoEm) redirect(`/sistema/treinos/${t.id}`);
   const blocos = limparBlocos(t.blocos);
@@ -29,7 +29,7 @@ export default async function NovaAula({ searchParams }) {
       <p><Link className={e.lk} href={`/sistema/treinos/${t.id}`}>Ver ou editar o treino</Link></p>
       <div className={e.cab}><h1>Iniciar aula</h1><p>{t.nome.trim()}</p></div>
       <Nova
-        key={t.id} treino={t.id} versao={t.versao} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")}
+        key={t.id} treino={t.id} so={blocos.some((b) => b.id === q.bloco) ? q.bloco : ""} versao={t.versao} gestao={conta.papel === "GESTAO"} endereco={(await headers()).get("host")}
         tvs={await tvsParaAula(banco, conta, lista, t.id)}
         enviar={mudou ? (t.envioAtual ? "mudancas" : "primeiro") : null}
         mostram={mudou ? lista.filter((v) => !v.aula && v.treinoIds.includes(t.id)).map((v) => v.nome) : []}

@@ -36,6 +36,9 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - **AUL-31** No Tabata, os mesmos bipes tocam nos 3 segundos finais de cada descanso, menos no último, que termina com o toque de fim do bloco. No fim da força não há bipe, só o toque grave (AUL-26).
 - **AUL-32** Os tempos do bloco (TRE-25) mandam no relógio, na cor do descanso, nos toques e nos bipes. EMOM com descanso funciona como o Tabata: toque grave no fim da força e bipes no fim do descanso, e "A seguir" (AUL-29) fica o descanso inteiro.
 - **AUL-33** "Avançar sozinha", desligado por padrão, ao iniciar ou durante a aula: quando o tempo do bloco acaba, a TV toca três toques, mostra "Próximo bloco em 10" com o nome dele, dá bipes em 3, 2 e 1 e começa o bloco com um toque. Bloco sem minutos e o último bloco esperam o professor. Pausar segura a passagem, e trocar de bloco à mão vale sempre. Ligar com o tempo já encerrado começa a contagem na hora. Funciona com o celular fechado e com a TV sem internet.
+- **AUL-34** A gestão escolhe em Aparência quantos segundos antes o "A seguir" aparece: 5, 10 (padrão), 15, 20, 30 ou não mostrar.
+- **AUL-35** "cad 2-1-2" (ou "cadência", ou "tempo") na prescrição vira uma linha própria, "Cadência 2-1-2", quando a TV mostra um exercício por vez. A palavra é obrigatória, porque "3-2-1" pode ser repetição.
+- **AUL-36** Dá para iniciar a aula com um bloco só, pela tela Iniciar aula ou pelo próprio bloco no treino. A TV mostra só ele, com o relógio, e volta para a programação quando a aula encerra.
 
 ### O que a TV mostra
 
@@ -83,3 +86,4 @@ O professor conduz a aula pelo celular e a turma acompanha exercício, tempo e d
 - 29/12/2026, Rafael: "Sim", sobre os bipes no fim do descanso do Tabata (AUL-31).
 - 29/12/2026, Rafael: "Sim", sobre tempos de força e descanso ajustáveis no bloco (AUL-32).
 - 30/12/2026, Rafael: "Sim" à etapa 1, com a aula que avança sozinha (AUL-33). Os 10 segundos são proposta do Claude.
+- 30/12/2026, Rafael: "Testei funcionou, iniciei o 2", com a etapa 2. As regras AUL-34 a 36 são proposta do Claude.

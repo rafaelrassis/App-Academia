@@ -119,6 +119,8 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 #prox b { display: block; color: #0c0d10; font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
 #cabe { column-gap: 3vw; }
 .nome { font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
+.cad { margin-top: .3em; font-size: .52em; font-weight: 700; line-height: 1; }
+.cad small { margin-right: .5em; font-size: .5em; font-weight: 600; opacity: .7; }
 .carga { margin-top: .25em; font-size: .52em; font-weight: 600; line-height: 1.15; word-wrap: break-word; }
 .um.com { padding-right: 36vw; position: relative; }
 .um.fig { padding-right: 42vw; }

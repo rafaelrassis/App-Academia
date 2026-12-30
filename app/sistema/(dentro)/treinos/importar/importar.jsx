@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { datar, LIMITE_MESES, repetirEm, segundaDe } from "../../../../../lib/meses.js";
+import { datar, LIMITE_MESES, pularDias, repetirEm, segundaDe } from "../../../../../lib/meses.js";
 import { lerMeses, lerPaginas } from "../../../../../lib/pdf.js";
 import { dataCurta, DIAS, diaDaData } from "../../../../../lib/horario.js";
+import { feriadosEntre } from "../../../../../lib/feriados.js";
 import { LIMITE, resumoBloco } from "../../../../../lib/treino.js";
 import { importar } from "../acoes";
 import { TIPOS_DOC } from "../../../../../lib/documento.js";
@@ -17,7 +18,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const depois = (data, n) => new Date(Date.parse(`${data}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const proximaSegunda = (data) => (diaDaData(data) === 0 ? data : depois(segundaDe(data), 7));
 
-export default function Importar({ hoje, ocupados, tvs, modalidades, horario, reuso = null }) {
+export default function Importar({ hoje, ocupados, tvs, modalidades, horario, feriados = [], reuso = null }) {
   const [lido, setLido] = useState(reuso && { ...reuso, tipo: "reuso", treinos: reuso.treinos.map((t) => ({ ...t, dia: diaDaData(t.datas[0]) })) });
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState("");
@@ -25,6 +26,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
   const [op, setOp] = useState({ inicio: reuso ? proximaSegunda(hoje) : "", ate: "", treinaEm: [0, 1, 2, 3, 4] });
   const [trocas, setTrocas] = useState({}); // data escolhida à mão, por posição
   const [marcas, setMarcas] = useState({}); // marcado ou não à mão, por posição
+  const [pulos, setPulos] = useState({}); // feriado pulado ou não à mão, por data (PDF-36)
   const [mod, setMod] = useState(reuso?.modalidade ?? "");
   const [nasTVs, setNasTVs] = useState([]);
   const [[ini, fim], setHoras] = useState(horario);
@@ -37,7 +39,7 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
   const ler = async (arquivo) => {
     if (!arquivo) return;
     const minha = ++vez.current;
-    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setAntigos(false); setLendo(true); setDoc(null);
+    setLido(null); setErro(""); setFeito(null); setTrocas({}); setMarcas({}); setPulos({}); setAntigos(false); setLendo(true); setDoc(null);
     const p = await lerPaginas(arquivo, () => minha !== vez.current, hoje);
     if (minha !== vez.current) return;
     const r = p.erro ? p : lerMeses(p.linhas, hoje);
@@ -50,7 +52,24 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
   useEffect(() => { const a = passagem.arquivo; passagem.arquivo = null; if (a) ler(a); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const deNovo = lido?.tipo === "reuso";
-  const datas = deNovo ? repetirEm(lido.treinos, op.inicio) : lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
+  const escritas = deNovo ? repetirEm(lido.treinos, op.inicio) : lido ? datar({ tipo: lido.tipo, dias: lido.treinos }, op) : [];
+  // Os marcados no Calendário já vêm pulados, menos quando o arquivo traz a data escrita. Os nacionais só entram se a pessoa quiser.
+  const futuras = escritas.flat().filter((d) => d >= hoje).sort(), treina = new Set(futuras.map(diaDaData));
+  const pula = (d) => pulos[d] ?? (feriados.includes(d) && lido?.tipo !== "datas");
+  const feriadosAte = (ate) => {
+    const nomes = new Map(feriadosEntre(futuras[0], ate).map((f) => [f.data, f.nome]));
+    return [...new Set([...feriados, ...nomes.keys()])].filter((d) => d >= futuras[0] && d <= ate && treina.has(diaDaData(d))).sort().map((data) => ({ data, nome: nomes.get(data) ?? "Feriado", marcado: feriados.includes(data) }));
+  };
+  // Pular empurra o fim, que pode alcançar outro feriado.
+  let folgas = [], datas = escritas;
+  for (let ate = futuras.at(-1), antes = ""; ate && ate !== antes;) {
+    antes = ate;
+    folgas = feriadosAte(ate);
+    datas = pularDias(escritas.map((l) => l.filter((d) => d >= hoje)), new Set(folgas.map((f) => f.data).filter(pula)));
+    ate = datas.flat().sort().at(-1);
+  }
+  const pulou = folgas.some((f) => pula(f.data)), noFim = (l) => l.filter((d) => !op.ate || d <= op.ate || l.length === 1); // o ciclo respeita o "Repetir até"
+  datas = pulou ? escritas.map((l, i) => [...l.filter((d) => d < hoje), ...noFim(datas[i])]) : escritas;
   const linhas = (lido?.treinos ?? []).map((t, i) => {
     const todas = trocas[i] ? [trocas[i]] : datas[i], vale = todas.filter((d) => d >= hoje);
     const passou = !vale.length && todas.length > 0, uma = vale.length === 1 || (passou && todas.length === 1), dia = vale[0] ?? todas[0];
@@ -119,6 +138,13 @@ export default function Importar({ hoje, ocupados, tvs, modalidades, horario, re
                   </fieldset>
                 )}
               </>
+            )}
+            {folgas.length > 0 && (
+              <fieldset className={e.quando}>
+                <legend>Pular feriados</legend>
+                {folgas.map((f) => <label key={f.data} className={e.op} style={{ gridColumn: "1 / -1" }}><input type="checkbox" checked={pula(f.data)} onChange={(ev) => { const sim = ev.target.checked; setTrocas({}); setMarcas({}); setPulos((p) => ({ ...p, [f.data]: sim })); }} /><span className={e.quem} style={{ flexBasis: 0 }}><b>{f.nome}</b><span className={`${e.mut} ${e.peq}`}>{dataCurta(f.data)}{f.marcado ? ", marcado no Calendário" : ""}</span></span></label>)}
+                <p className={`${e.mut} ${e.peq}`} style={{ gridColumn: "1 / -1" }}>O treino desse dia vai para o próximo dia de treino, e os seguintes andam junto.</p>
+              </fieldset>
             )}
             <label className={e.campo}>Modalidade<input className={e.fld} list="imp-mods" maxLength={LIMITE.modalidade} autoComplete="off" placeholder="Geral" value={mod} onChange={(ev) => setMod(ev.target.value)} /></label>
             <datalist id="imp-mods">{modalidades.map((m) => <option key={m} value={m} />)}</datalist>

@@ -1,7 +1,7 @@
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
-import { listarBlocos, removerBloco, restaurarBloco, salvarBloco, travarBloco } from "../lib/servidor/blocos.js";
+import { atualizarUsos, listarBlocos, removerBloco, restaurarBloco, salvarBloco, travarBloco, usosDoBloco } from "../lib/servidor/blocos.js";
 import { criarTreino, lerTreino, salvarTreino } from "../lib/servidor/treinos.js";
 import { ajustar, blocosIniciais, contarMudancas, limparBlocos, mesmoConteudo, mesmoDocumento, novoBloco, travar, usarSalvos } from "../lib/treino.js";
 
@@ -158,4 +158,57 @@ test("travar não conta como mudança não enviada, mas é salvo", () => {
   const b = { ...a, blocos: [travar(bl("A"), "base")] };
   assert.equal(mesmoConteudo(a, b), true);
   assert.equal(mesmoDocumento(a, b), false);
+});
+
+const doSalvo = async (nome) => (await listarBlocos(banco, gestao)).find((b) => b.nome === nome);
+const usos = async (ator, id, menos) => (await usosDoBloco(banco, ator, { id, menos })).usos;
+async function comBlocoAntigo() {
+  await salvar(marina, bl("Força"));
+  const antigo = await doSalvo("Força");
+  const igual = await treinoCom([bl("Outro"), ...usarSalvos([], [antigo])]);
+  const ajustado = await treinoCom(usarSalvos([], [antigo]).map((b) => ({ ...b, exercicios: b.exercicios.map((x, i) => (i ? x : { ...x, prescricao: "5 × 5 · 90 kg" })) })));
+  const nome = await treinoCom([bl("FORÇA", { exercicios: [ex("Terra")] })]);
+  await treinoCom([bl("Aeróbico")]);
+  await salvar(marina, bl("Força", { minutos: 12, exercicios: [ex("Agachamento", "3 × 8")] }), antigo.id);
+  return { id: antigo.id, igual, ajustado, nome };
+}
+
+test("BLO-18 e 19: lista quem tem a versão antiga, e só o sem ajuste vem marcado", async () => {
+  const { id, igual, ajustado, nome } = await comBlocoAntigo();
+  const l = await usos(marina, id);
+  assert.deepEqual(l.map((u) => [u.id, u.igual, u.ligado]).sort(), [[igual.id, true, true], [ajustado.id, false, true], [nome.id, false, false]].sort());
+  assert.equal((await usos(marina, id, igual.id)).length, 2);
+  assert.match((await usosDoBloco(banco, lucas, { id })).erro, /Só quem salvou/);
+  const r = await atualizarUsos(banco, marina, { id, treinos: [{ id: igual.id, versao: igual.versao }, { id: ajustado.id, versao: 0 }], enviar: true });
+  assert.deepEqual([r.mudou, r.enviados, r.pulados.length], [1, 0, 1]);
+  const [outro, b] = await doBanco(igual);
+  assert.deepEqual([outro.nome, b.id, b.salvo, b.minutos, b.exercicios.map((x) => x.prescricao)], ["Outro", (await limparBlocos(igual.blocos))[1].id, id, 12, ["3 × 8"]]);
+  assert.equal((await doBanco(ajustado))[0].exercicios[0].prescricao, "5 × 5 · 90 kg");
+  assert.equal((await usos(marina, id)).length, 2);
+  const { id: academiaId } = await banco.academia.create({ data: { nome: "Outra" } });
+  assert.match((await atualizarUsos(banco, { ...gestao, academiaId }, { id, treinos: [{ id: igual.id, versao: 3 }] })).erro, /não está/);
+});
+
+test("BLO-18: duas trocas seguidas ainda reconhecem a primeira versão, e nome mudado no treino não vem marcado", async () => {
+  const { id, igual } = await comBlocoAntigo();
+  await salvar(marina, bl("Força", { minutos: 15 }), id);
+  assert.equal((await usos(marina, id)).find((u) => u.id === igual.id).igual, true);
+  await grava(await ler(igual), gestao, (await doBanco(igual)).map((b, i) => (i ? { ...b, nome: "Força leve" } : b)));
+  assert.equal((await usos(marina, id)).find((u) => u.id === igual.id).igual, false);
+});
+
+test("BLO-20: envia só quem não tinha outra mudança, e professor não troca bloco travado", async () => {
+  const { id, igual, ajustado, nome } = await comBlocoAntigo();
+  const { gravarEnvio, travarTreino } = await import("../lib/servidor/envios.js");
+  for (const t of [igual, ajustado]) await banco.$transaction(async (tx) => gravarEnvio(tx, gestao, await travarTreino(tx, gestao, t.id), { versao: t.versao }, T0));
+  const antes = await doBanco(ajustado);
+  await grava(await ler(ajustado), gestao, [...antes, bl("Novo")]);
+  await grava(await ler(nome), gestao, (await doBanco(nome)).map((b) => travar(b, "tudo")));
+  assert.equal((await usos(marina, id)).some((u) => u.id === nome.id), false);
+  assert.equal((await usos(gestao, id)).some((u) => u.id === nome.id), true);
+  const vistos = (await usos(marina, id)).map(({ id: i, versao }) => ({ id: i, versao }));
+  const r = await atualizarUsos(banco, marina, { id, treinos: vistos, enviar: true });
+  assert.deepEqual([r.mudou, r.enviados], [2, 1]);
+  assert.equal(mesmoConteudo(await ler(igual), (await ler(igual)).envioAtual), true);
+  assert.equal(mesmoConteudo(await ler(ajustado), (await ler(ajustado)).envioAtual), false);
 });
