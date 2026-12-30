@@ -2,12 +2,13 @@ import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { banco, migrar, comGestao, MIN } from "./apoio.js";
 import { sinal, conectarTV, listarTVs, mudarUso, treinoNoCelular } from "../lib/servidor/tvs.js";
-import { mudarAparencia, mudarEquipamentos, mudarTempoDoTreino } from "../lib/servidor/casa.js";
+import { apagarFundo, listarFundos, listarLayouts, mudarAparencia, mudarCaraDaTV, mudarEquipamentos, mudarTempoDoTreino, salvarFundo, salvarLayout } from "../lib/servidor/casa.js";
 import { ativarAnuncio, listarAnuncios, imagemDoAnuncio, moverAnuncio, removerAnuncio, salvarAnuncio } from "../lib/servidor/anuncios.js";
 import { adicionarHorario, agendarTreino, conteudoDe, copiarDia, lerGrade, mudarHorario, mudarPadrao } from "../lib/servidor/programacao.js";
 import { enviarTreino, trocarConteudo, voltarProgramacao } from "../lib/servidor/envios.js";
 import { criarTreino, lerTreino, salvarTreino, arquivarTreino } from "../lib/servidor/treinos.js";
 import { fotoDoExercicio, lerFotos, listarExercicios, salvarFoto } from "../lib/servidor/fotos.js";
+import { cobertas, contraste, fundoDe, hexDa, limparPartes, partesIniciais, tintaDe } from "../lib/aparencia.js";
 import { lerLink, LIMITE_VIDEO } from "../lib/anuncio.js";
 import { comecarVideo, lerPedaco, mandarPedaco } from "../lib/servidor/videos.js";
 import { comandarAula, iniciarAula } from "../lib/servidor/aulas.js";
@@ -55,6 +56,46 @@ test("APA-08 a 10: fundo, blocos e nome do treino, só com as opções da lista"
   assert.ok((await mudarAparencia(banco, g, VISUAL)).ok); // o que não vem fica
   const { cara } = await naTV();
   assert.deepEqual([cara.fundo[0], cara.arranjo, cara.titulo], ["#0a1628", "faixas", "centro"]);
+});
+
+test("APA-15 e 16: cor exata e fundo claro sempre deixam a letra legível", async () => {
+  const passos = ["00", "44", "80", "bb", "ff"], cores = passos.flatMap((a) => passos.flatMap((b) => passos.map((c) => `#${a}${b}${c}`)));
+  for (const fundo of [...cores, "claro"]) for (const cor of cores) {
+    const t = tintaDe(cor, fundo);
+    for (const atras of fundoDe(fundo).slice(0, 2)) assert.ok(contraste(t.texto, atras) >= 4.5 && contraste(t.mudo, atras) >= 4.5 && contraste(t.letra, atras) >= 3.5, `${cor} ${fundo}`);
+    assert.ok(contraste(t.sobre, hexDa(cor)) >= 4.4, cor);
+  }
+  assert.equal(tintaDe("azul", "vinho"), null);
+  assert.ok((await mudarAparencia(banco, g, { ...VISUAL, cor: "#7a1fa2", fundo: "claro" })).ok);
+  const { cara } = await naTV();
+  assert.deepEqual([cara.cor, cara.fundo[0], cara.tinta.letra], ["#7a1fa2", "#eef0f3", "#7a1fa2"]);
+});
+
+test("APA-17 a 20: imagem, aparência de uma TV, posições e layouts", async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]).toString("base64");
+  assert.match((await salvarFundo(banco, prof, jpg)).erro, /gestão/);
+  const { id } = await salvarFundo(banco, g, jpg);
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, imagemId: "outra" })).erro, /imagem/);
+  assert.match((await mudarAparencia(banco, g, { ...VISUAL, imagemId: id, veu: 10 })).erro, /50 a 95/);
+  const proprio = { cor: "rosa", fundo: "vinho", imagemId: id, veu: 80, arranjo: "faixas", titulo: "centro", relogio: true, partes: partesIniciais() };
+  assert.match((await mudarCaraDaTV(banco, prof, { tv: tv.id, visual: proprio })).erro, /gestão/);
+  assert.ok((await mudarCaraDaTV(banco, g, { tv: tv.id, visual: proprio })).ok);
+  assert.ok((await mudarAparencia(banco, g, VISUAL)).ok); // a academia muda; a TV fica com a dela, mas segue o nome e o recado
+  let r = await naTV();
+  assert.deepEqual([r.cara.cor, r.cara.foto, r.cara.veu, r.cara.recado, r.academia, r.cara.partes.blocos], ["#ff5a7a", id, 80, VISUAL.recado, "Academia Dois", [2, 24, 96, 67]]);
+  assert.ok((await salvarLayout(banco, g, { nome: "Verão", visual: proprio })).ok);
+  assert.equal((await salvarLayout(banco, g, { nome: "verão", visual: { ...proprio, cor: "azul" } })).trocou, true);
+  assert.deepEqual((await listarLayouts(banco, g)).map((l) => [l.nome, l.dados.cor]), [["verão", "azul"]]);
+  assert.ok((await apagarFundo(banco, g, id)).ok);
+  assert.deepEqual([await listarFundos(banco, g), (await naTV()).cara.foto], [[], undefined]);
+  assert.ok((await mudarCaraDaTV(banco, g, { tv: tv.id })).ok);
+  r = await naTV();
+  assert.deepEqual([r.cara.cor, r.cara.partes], ["#38bdf8", undefined]);
+  assert.deepEqual(limparPartes({ ...partesIniciais(), marca: [-9, 200, 1, 300] }).marca, [0, 0, 4, 100]);
+  assert.equal(limparPartes({ marca: [1, 2, 3, 4] }), null);
+  const todas = { marca: 1, relogio: 1, titulo: 1, blocos: 1, recado: 1, qr: 1 };
+  assert.equal(cobertas(partesIniciais(), todas), null);
+  assert.deepEqual(cobertas({ ...partesIniciais(), relogio: [2, 3, 14, 8] }, todas), ["Logo ou nome", "Relógio"]);
 });
 
 test("APA critério 1: trocar a cor na aula não mexe no cronômetro", async () => {

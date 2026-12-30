@@ -1,10 +1,10 @@
 # 18. Unidades e novas academias
 
-**Status:** Rascunho (30/12/2026)
+**Status:** Aprovada (30/12/2026)
 
 ## Objetivo
 
-O sistema atende mais de uma academia, e uma pessoa cuida de várias unidades com o mesmo login. É a base da cobrança, que fica para outra spec.
+O sistema atende mais de uma academia, e uma pessoa cuida de várias unidades com o mesmo login. É a base da [cobrança](21-plano-e-cobranca.md).
 
 ## Histórias
 
@@ -16,27 +16,27 @@ O sistema atende mais de uma academia, e uma pessoa cuida de várias unidades co
 
 ### Unidade
 
-- **UNI-01** Cada unidade é uma academia completa: TVs, treinos, blocos, calendário, programação, propaganda, aparência, equipamentos e relatório são só dela. O limite de 2 TVs (CON-23) vale por unidade. **[novo]**
-- **UNI-02** Nenhuma tela, busca ou relatório mistura unidades (GER-07). A permissão na unidade é conferida no servidor a cada pedido. **[novo]**
-- **UNI-03** Na chegada desta spec, tudo o que existe fica na unidade atual. Ninguém entra de novo, e as TVs seguem conectadas. **[novo]**
+- **UNI-01** Cada unidade é uma academia completa: TVs, treinos, blocos, calendário, programação, propaganda, aparência, equipamentos e relatório são só dela. O limite de TVs (CON-23 e COB-02) vale por unidade.
+- **UNI-02** Nenhuma tela, busca ou relatório mistura unidades (GER-07). A permissão na unidade é conferida no servidor a cada pedido.
+- **UNI-03** Na chegada desta spec, tudo o que existe fica na unidade atual. Ninguém entra de novo, e as TVs seguem conectadas.
 
 ### Pessoas
 
-- **UNI-04** A pessoa tem um login só. O papel é por unidade: pode ser gestão em uma, professor em outra e só editar em uma terceira. Nome, foto, CREF e senha são os mesmos em todas. **[novo]**
-- **UNI-05** Quem tem mais de uma unidade vê o nome da atual no topo e troca pelo menu. Cada aparelho lembra a última. Quem tem uma só não vê nada diferente. **[novo]**
-- **UNI-06** O convite (ACE-25) serve também para quem já tem conta: a pessoa entra com o login dela e ganha acesso à unidade, sem criar outra conta. **[novo]**
-- **UNI-07** Com mais de uma academia, "Criar conta" no login não sabe para onde mandar o pedido. Cada unidade passa a ter o próprio link de cadastro, em Contas, e o login orienta a pedir esse link. **[novo]**
-- **UNI-08** Desativar tira o acesso só daquela unidade. Cada unidade mantém pelo menos uma gestão ativa (ACE-11). **[novo]**
-- **UNI-09** A gestão só gera link de nova senha (ACE-26) para quem está apenas nas unidades que ela também gerencia. Sem isso, a gestão de uma unidade entraria em outra pela conta de um professor. Nos outros casos, quem gera o link é a equipe. **[novo]**
+- **UNI-04** A pessoa tem um login só. O papel é por unidade: pode ser gestão em uma, professor em outra e só editar em uma terceira. Nome, foto, CREF e senha são os mesmos em todas.
+- **UNI-05** Quem tem mais de uma unidade vê o nome da atual no topo e troca pelo menu. Cada aparelho lembra a última. Quem tem uma só não vê nada diferente.
+- **UNI-06** O convite (ACE-25) serve também para quem já tem conta: a pessoa entra com o login dela e ganha acesso à unidade, sem criar outra conta.
+- **UNI-07** Com mais de uma academia, "Criar conta" no login não sabe para onde mandar o pedido. Cada unidade passa a ter o próprio link de cadastro, em Contas, e o login orienta a pedir esse link.
+- **UNI-08** Desativar tira o acesso só daquela unidade. Cada unidade mantém pelo menos uma gestão ativa (ACE-11).
+- **UNI-09** A gestão só gera link de nova senha (ACE-26) para quem está apenas nas unidades que ela também gerencia. Sem isso, a gestão de uma unidade entraria em outra pela conta de um professor. Nos outros casos, quem gera o link é a equipe.
 
 ### Treinos entre unidades
 
-- **UNI-10** "Copiar para outra unidade" leva um treino para uma unidade em que a pessoa também pode editar. A cópia é independente: mudar uma não muda a outra. **[novo]**
+- **UNI-10** "Copiar para outra unidade" leva um treino para uma unidade em que a pessoa também pode editar. A cópia é independente: mudar uma não muda a outra.
 
 ### Academia nova
 
-- **UNI-11** A equipe abre uma academia com o nome e recebe um link de gestão, que vale 7 dias e uma única vez. Para mais uma unidade da mesma rede, o dono abre esse link com o login que já tem. **[novo]**
-- **UNI-12** A equipe vê a lista das academias com nome, TVs conectadas, número de contas e data da última aula. Não vê treinos, anúncios nem contas por dentro. **[novo]**
+- **UNI-11** A equipe abre uma academia com o nome e recebe um link de gestão, que vale 7 dias e uma única vez. Para mais uma unidade da mesma rede, o dono abre esse link com o login que já tem.
+- **UNI-12** A equipe vê a lista das academias com nome, TVs conectadas, número de contas e data da última aula. Não vê treinos, anúncios nem contas por dentro.
 
 ## Critérios de aceite
 
@@ -47,19 +47,13 @@ O sistema atende mais de uma academia, e uma pessoa cuida de várias unidades co
 
 ## Fora desta spec
 
-Cobrança, plano, relatório somando unidades, propaganda única para a rede e cadastro de academia pelo site, sem a equipe.
-
-## Em aberto
-
-1. **Quem abre uma academia nova?** Recomendo só a equipe por enquanto (UNI-11). Cadastro livre pelo site fica para depois da cobrança, para não encher o banco com testes.
-2. **Os treinos são separados por unidade?** Recomendo separados, com cópia (UNI-01 e UNI-10). Biblioteca única para a rede faz a mudança de uma unidade aparecer na TV da outra.
-3. **O limite de TVs é por unidade?** Recomendo 2 por unidade (UNI-01).
+Relatório somando unidades, propaganda única para a rede e cadastro de academia pelo site, sem a equipe.
 
 ## Riscos
 
-- Mexe no login e em toda consulta ao banco. É a maior mudança desde a spec 1, com migração dos dados reais. Antes de publicar, convém uma cópia do banco.
+- Mexe no login. Para não tocar nos dados reais, a conta guarda a unidade de origem como hoje, e as outras unidades ficam em uma tabela nova.
 - Cada unidade soma 2 TVs ao consumo dos planos grátis.
 
 ## Decisões
 
-- 30/12/2026, Rafael: "Sim" a escrever esta spec. As regras ainda esperam a aprovação dele.
+- 30/12/2026, Rafael: "Sim" a escrever esta spec. Depois, "Faz as telas do protótipo de 1 a 7 sem perguntar": valem as três recomendações (só a equipe abre academia, treinos separados com cópia, limite de TVs por unidade).

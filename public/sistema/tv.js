@@ -69,12 +69,28 @@
   document.getElementsByTagName("head")[0].appendChild(folha);
   function cara() { return (dados && dados.cara) || {}; }
   function pinta() {
-    var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], quer = c + f.join() + cara().titulo;
+    var c = /^#[0-9a-f]{6}$/i.test(cara().cor) ? cara().cor : "#ff5c1a", f = cara().fundo || [], t = cara().tinta, foto = cara().foto, quer = JSON.stringify([c, f, cara().titulo, t, foto, cara().veu]);
     if (quer === pintada) return;
     pintada = quer;
     folha.textContent = ".cod,.treino h1,.aula h1,.num,.ic{color:" + c + "}.conta h1{color:#f5f6f7}.desc,.ad,.painel,.selo,#fina .vez,.aula .vez,button.pri{background:" + c + "}.aula .lin.vez{border-color:" + c + ";box-shadow:-.8vw 0 0 " + c + ",.8vw 0 0 " + c + "}"
-      + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,.ct i,li{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
+      + (/^(#[0-9a-f]{6},?){3}$/i.test(f.join()) ? "html,body,.pe{background:" + f[0] + "}.bl,.recado,.ct i,li,#fina span,.solto .p-recado{background:" + f[1] + "}.ex,.lin{border-color:" + f[2] + "}" : "")
+      + (t ? tintas(c, f, t) : "") + (foto ? retrato(f[0], foto) : "")
       + (cara().titulo === "centro" ? ".treino h1{text-align:center}" : "");
+  }
+  // Cor exata ou fundo claro (APA-15 e 16): as letras vêm prontas do servidor, já com contraste.
+  function tintas(c, f, t) {
+    return "html,body,.recado,.p-recado,.ex b,.conta p,.conta h1,button.canto{color:" + t.texto + "}.treino .casa,.solto h1 small,#fina b,.bl small,.aula small,.ct strong,.pe .sep,.meio p{color:" + t.mudo + "}"
+      + ".treino h1,.aula h1,.num,.ic{color:" + t.letra + "}.aula.conta h1{color:" + t.texto + "}button.canto{background:" + f[1] + "}"
+      + ".ad,.ad h1,.ad p,.ad small,.selo,button.pri,.desc,.aula .desc small,#fina .vez,#fina .vez b,.aula .vez,.aula .vez b,.aula .vez .ic,.aula .painel #rel,.aula .painel small{color:" + t.sobre + "}#fina .vez{background:" + c + "}"
+      + ".fechada p{color:#4a4e57}.aula .painel.parado #rel,.aula .painel.parado small,.aula .painel.alivio #rel,.aula .painel.alivio small{color:#0c0d10}"
+      + (t.clara ? "" : "#rel.alivio,.alivio + small{color:#0b5f8f}.parado #rel,.parado small{color:#8a4b00}#prox{background:#14161a}#prox b{color:#fff}#prox small{color:#c9ced6}");
+  }
+  // Imagem de fundo (APA-17), coberta pela cor do fundo.
+  function retrato(tela, foto) {
+    var n = [1, 3, 5], v = Math.min(95, Math.max(50, Number(cara().veu) || 70)) / 100;
+    for (var i = 0; i < 3; i++) n[i] = parseInt(tela.slice(n[i], n[i] + 2), 16);
+    var cor = "rgba(" + n.join() + "," + v + ")";
+    return "body{background:" + tela + " linear-gradient(" + cor + "," + cor + ") center/cover no-repeat;background-image:linear-gradient(" + cor + "," + cor + "),url(" + daImagem(foto) + ")}";
   }
   function poeHora() {
     var alvo = document.getElementById("hora"), d = new Date(Date.now() + ajuste + (cara().fuso || 0)), h = d.getUTCHours(), m = d.getUTCMinutes();
@@ -88,7 +104,7 @@
     var c = cara();
     return c.logo ? '<img class="logo' + (c.placa ? " placa" : "") + '" alt="" src="' + daImagem(c.logo) + '" onerror="tvSemLogo(this)">' : esc(dados.academia);
   }
-  window.tvSemLogo = function (img) { img.parentNode.replaceChild(document.createTextNode(dados.academia), img); };
+  window.tvSemLogo = function (img) { img.parentNode.replaceChild(document.createTextNode(dados.academia), img); if (cara().partes) ajusta(); };
   // ALU-01
   function qrTreino() {
     var q = cara().qr;
@@ -511,7 +527,29 @@
   setInterval(function () { var c = dados && dados.conteudo; if (c && c.vezes && vezDe(c) !== vez) mostra(); }, 250);
   function htmlTreino(c) {
     if (juntos(c)) return htmlLados(c);
+    if (cara().partes) return htmlSolto(c);
     return '<div class="treino' + (cara().qr ? " comqrt" : "") + '">' + qrTreino() + '<div class="casa' + (cara().logo ? " com" : "") + '">' + (cara().relogio ? '<span id="hora"></span>' : "") + '<span id="qual"></span>' + casa() + "</div><h1>" + esc(c.nome) + '</h1><div id="fina"></div><div id="blocos"></div>' + recado() + "</div>";
+  }
+  // Partes soltas (APA-19): cada uma na sua caixa, em porcentagem da tela.
+  function parte(id, h) {
+    var p = cara().partes[id];
+    return p && h ? '<div class="parte p-' + id + '" style="left:' + Number(p[0]) + "%;top:" + Number(p[1]) + "%;width:" + Number(p[2]) + "%;height:" + Number(p[3]) + '%"><div>' + h + "</div></div>" : "";
+  }
+  function htmlSolto(c) {
+    return '<div class="treino solto">' + parte("marca", '<div class="casa">' + casa() + "</div>") + parte("relogio", cara().relogio ? '<span id="hora"></span>' : "") + parte("titulo", "<h1>" + esc(c.nome) + ' <small id="qual"></small></h1>')
+      + parte("blocos", '<div id="fina"></div><div id="blocos"></div>') + parte("recado", cara().recado ? esc(cara().recado) : "") + parte("qr", qrTreino()) + "</div>";
+  }
+  function caixaDos(alvo) { return cara().partes && !document.getElementById("lados") ? alvo.parentNode.parentNode : null; }
+  function encaixa() {
+    var l = tela.querySelectorAll(".p-marca,.p-relogio,.p-titulo,.p-recado");
+    for (var i = 0; i < l.length; i++) {
+      var dentro = l[i].firstChild;
+      if (dentro.querySelector("img")) continue;
+      for (var letra = l[i].clientHeight; letra > 8; letra *= 0.94) {
+        dentro.style.fontSize = letra + "px";
+        if (dentro.offsetHeight <= l[i].clientHeight + 1 && dentro.scrollWidth <= l[i].clientWidth + 1) break;
+      }
+    }
   }
   // Bloco que só repete o título, como Aquecimento, não ganha cartão: vai para a faixa fina (APA-13).
   function soTitulo(b) {
@@ -546,7 +584,7 @@
   }
   // A maior letra que cabe, em vw; 0 se nem a menor cabe.
   function tenta(alvo, bs, arranjo, teto) {
-    var largura = window.innerWidth, sobra = window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
+    var largura = window.innerWidth, solta = caixaDos(alvo), sobra = solta ? solta.clientHeight - alvo.offsetTop : window.innerHeight - alvo.offsetTop - largura * 0.012 - altoRecado();
     var melhor = { letra: 0, porFila: Math.min(6, bs.length), classe: "junto", duplo: false }, longo = false;
     for (var n = 0; n < bs.length; n++) longo = longo || (arranjo !== "faixas" && comprido(bs[n]));
     var primeira = arranjo === "faixas" ? bs.length : 1, ultima = arranjo === "colunas" ? 1 : arranjo ? bs.length : Math.min(4, bs.length);
@@ -601,6 +639,7 @@
     alvo.innerHTML = htmlFilas(partes[n], medidas[n].porFila, medidas[n].duplo);
     alvo.style.fontSize = ((um ? medidas[n].letra : letra) || 1) + "vw"; // a mesma nas duas telas
     document.getElementById("qual").innerHTML = (dados.conteudo.vezes ? "Treino " + (vez + 1) + " de " + dados.conteudo.vezes.length : "") + (partes.length > 1 ? (c.vezes ? ", " + (um ? "bloco " : "tela ") : um ? "Bloco " : "") + (n + 1) + " de " + partes.length : "");
+    if (caixaDos(alvo)) encaixa();
     if (previa && window.parent !== window) window.parent.postMessage({ tvLetra: letra }, location.origin);
   }
   setInterval(function () {
@@ -613,7 +652,7 @@
     var teste = !previa && dados && dados.estado === "conectada" && !le("som");
     var h = !dados ? "<p>Carregando…</p>" : dados.estado === "codigo" ? htmlCodigo() : teste ? htmlSom() : htmlConteudo();
     // Mudança só nos blocos não aparece em h: o envio entra na comparação.
-    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio + (dados.conteudo.vezes ? "/" + vez : "") : "") + cara().arranjo + cara().titulo;
+    var chaveTela = h + (dados && dados.conteudo ? dados.conteudo.envio + (dados.conteudo.vezes ? "/" + vez : "") : "") + cara().arranjo + cara().titulo + (cara().tinta ? 1 : 0);
     if (chaveTela !== ultimoHtml) {
       ultimoHtml = chaveTela;
       tela.innerHTML = '<div class="meio">' + h + "</div>";

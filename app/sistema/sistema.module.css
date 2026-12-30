@@ -284,3 +284,15 @@ button.passo { cursor: pointer; }
 .revezar[open] summary::after { content: "−"; }
 .revezar[open] { padding-bottom: 14px; }
 .revezar .opcoes { max-height: 260px; overflow: auto; margin-top: 10px; }
+
+/* Aparência: cor exata, imagem e partes soltas (APA-15 a 19) */
+.cor input[type=color] { padding: 0; }
+.marcada { border-color: var(--text); background: var(--s3); }
+.retratinho { padding: 0; overflow: hidden; }
+.retratinho img { display: block; width: 88px; height: 50px; object-fit: cover; }
+.palco { position: relative; }
+.partes { position: absolute; inset: 1px; overflow: hidden; border-radius: 9px; touch-action: none; }
+.solta { position: absolute; min-width: 0; padding: 0; border: 1px dashed #fff; outline: 1px solid rgba(0, 0, 0, 0.6); border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: #fff; cursor: move; touch-action: none; }
+.solta span { position: absolute; left: 0; top: 0; padding: 1px 5px; background: #0c0d10; font: 600 11px/1.4 Inter, sans-serif; white-space: nowrap; border-radius: 0 0 4px 0; }
+.solta i { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; max-width: 60%; max-height: 80%; border-right: 5px solid var(--acc); border-bottom: 5px solid var(--acc); cursor: nwse-resize; touch-action: none; }
+.solta:hover, .solta:focus-visible { background: rgba(255, 255, 255, 0.16); z-index: 1; }

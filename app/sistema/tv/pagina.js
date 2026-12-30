@@ -66,6 +66,25 @@ html.previa, html.previa body { font-size: 1.7vw; overflow: hidden; }
 .treino > .qrt { position: absolute; top: 1.2vw; right: 2.4vw; }
 .comqrt .casa, .comqrt h1 { padding-right: 10.4vw; }
 .lqr { display: table-cell; width: 10vw; vertical-align: top; }
+/* Partes soltas (APA-19) */
+.parte { position: absolute; overflow: hidden; }
+.parte > div { position: relative; width: 100%; font: 700 1em/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; word-wrap: break-word; }
+.p-blocos > div { height: 100%; font: 400 1em/1.4 Inter, Arial, sans-serif; }
+.p-marca > div, .p-qr > div { height: 100%; }
+.p-relogio > div { text-align: right; }
+.solto .casa { height: 100%; font-size: 1em; }
+.solto .casa .logo { width: 100%; height: 100%; max-width: none; }
+.solto .casa .logo.placa { width: auto; max-width: 100%; }
+.solto h1 { margin: 0; font-size: 1em; line-height: 1; }
+.solto h1 small { font-size: .5em; color: #a3a9b2; }
+.solto .p-recado { background: #15171c; }
+.solto .p-recado > div { padding: .3em .8em; line-height: 1.1; }
+.solto .fila { margin: 0; width: 100%; border-spacing: 0; }
+.solto .bl + .bl { border-left: 1vw solid transparent; background-clip: padding-box; }
+.solto .fila + .fila { margin-top: 1vw; }
+.solto #fina span { margin: 0 1vw 1vw 0; }
+.solto .qrt { width: 100%; height: 100%; }
+.solto .qrt svg { height: 82%; }
 /* Propaganda */
 .ad { display: table; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ff5c1a; color: #0c0d10; text-align: center; }
 .ad.foto { background: #000; }

@@ -29,7 +29,10 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 15 | [Relatório de uso](15-relatorio.md) | REL | Aprovada |
 | 16 | [Recado na hora](16-recado-na-hora.md) | REC | Aprovada |
 | 17 | [Treino no celular do aluno](17-treino-no-celular.md) | ALU | Aprovada |
-| 18 | [Unidades e novas academias](18-unidades.md) | UNI | Rascunho |
+| 18 | [Unidades e novas academias](18-unidades.md) | UNI | Aprovada |
+| 19 | [Alunos](19-alunos.md) | ALN | Aprovada |
+| 20 | [Site da academia](20-site-da-academia.md) | SIT | Aprovada |
+| 21 | [Plano e cobrança](21-plano-e-cobranca.md) | COB | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
@@ -64,8 +67,8 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 - **GER-04** A TV reflete uma ação em até 2 segundos, com conexão normal e o aviso às TVs ligado (CON-24). Sem ele, em até 5 segundos. **[novo]**
 - **GER-05** As telas de operação funcionam bem em celular de 360 px, com teclado e com leitor de tela.
 - **GER-06** A tela da TV funciona no navegador da smart TV e em um aparelho ligado a ela, como um TV box. O modelo mínimo está em aberto na [spec 2](02-conexao-da-tv.md).
-- **GER-07** Os dados de uma academia nunca aparecem para outra. O lançamento atende uma só.
+- **GER-07** Os dados de uma academia nunca aparecem para outra.
 
 ## Fora do escopo por enquanto
 
-Aplicativo ou área do aluno, pagamento, layout livre da TV e tela apagada por horário.
+Login do aluno, cartão, baixa automática de pagamento e tela apagada por horário.

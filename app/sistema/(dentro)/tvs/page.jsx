@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import Link from "next/link";
+import { visualDe } from "../../../../lib/servidor/casa.js";
 import { headers } from "next/headers";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
@@ -25,8 +27,8 @@ export default async function TVs() {
   const enviados = todos.filter((t) => t.envioAtual).map((t) => ({ id: t.id, nome: t.envioAtual.nome }));
   const endereco = (await headers()).get("host");
   const gestao = conta.papel === "GESTAO", envia = !soEdita(conta);
-  const { cor, recado, relogio, nome: casa, logoId, logoPlaca, recadoHora } = conta.academia;
-  const cara = encodeURIComponent(JSON.stringify([casa, cor, recado, relogio, logoId, logoPlaca, recadoHora, conta.academia.qrTreino])); // a prévia refaz quando a Aparência muda
+  const { recado, nome: casa, logoId, logoPlaca, recadoHora } = conta.academia;
+  const cara = (t) => encodeURIComponent(createHash("sha256").update(JSON.stringify([casa, recado, logoId, logoPlaca, recadoHora, conta.academia.qrTreino, t.cara ?? visualDe(conta.academia)])).digest("hex").slice(0, 12)); // a prévia refaz quando a Aparência muda
   const on = tvs.filter((t) => t.conectada).length;
   const nome = { name: "nome", rotulo: "Nome da TV", maxLength: 40 };
   return (
@@ -52,7 +54,7 @@ export default async function TVs() {
         {tvs.map((t) => (
           <section key={t.id} className={`${e.cx} ${e.pilha}`} style={{ gap: 14 }}>
             {t.envioId
-              ? <div className={e.quadro} aria-hidden="true"><iframe key={t.envioId} tabIndex={-1} title={`Tela da ${t.nome}`} src={`/sistema/tv/previa?tv=${t.id}&v=${t.envioId}&c=${cara}`} /></div>
+              ? <div className={e.quadro} aria-hidden="true"><iframe key={t.envioId} tabIndex={-1} title={`Tela da ${t.nome}`} src={`/sistema/tv/previa?tv=${t.id}&v=${t.envioId}&c=${cara(t)}`} /></div>
               : <div className={e.previa} aria-hidden="true"><b>{conta.academia.nome}</b></div>}
             <div>
               <h2>{t.nome}</h2>

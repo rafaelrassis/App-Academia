@@ -1,0 +1,29 @@
+# 20. Site da academia
+
+**Status:** Aprovada (30/12/2026)
+
+## Objetivo
+
+A academia tem uma página simples na internet, com o que ela já cadastrou no sistema.
+
+## Regras
+
+- **SIT-01** A gestão preenche: endereço da página, frase, texto sobre a academia, endereço físico, WhatsApp e Instagram. Só o endereço da página é obrigatório.
+- **SIT-02** O endereço é `/s/nome-da-academia`: letras minúsculas, números e hífen, de 3 a 40, único no sistema.
+- **SIT-03** A página usa o nome, o logo e a cor da Aparência. A foto de capa é uma das imagens de fundo (APA-17).
+- **SIT-04** A gestão escolhe se aparecem o horário de funcionamento, o treino de hoje e os professores. Para professores, escolhe quais: aparecem nome, foto e CREF. Tudo isso começa desligado.
+- **SIT-05** O site começa fora do ar. A gestão vê a prévia antes de colocar no ar e pode tirar quando quiser. Fora do ar, o endereço não mostra nada.
+- **SIT-06** Conta desativada some do site na hora.
+
+## Critérios de aceite
+
+1. Dado o site fora do ar, quando alguém abre o endereço, então não vê nada da academia.
+2. Dado um professor não escolhido, então nem o nome nem a foto dele abrem pelo site.
+
+## Fora desta spec
+
+Domínio próprio, várias páginas, matrícula pelo site e formulário de contato.
+
+## Decisões
+
+- 30/12/2026, Rafael: "Faz as telas do protótipo de 1 a 7 sem perguntar". As regras abaixo do que o protótipo mostra são escolha do Claude, para ele rever depois de usar.

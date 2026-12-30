@@ -22,42 +22,60 @@ model Academia {
   enderecos     EnderecoDeTV[]
   videos        VideoAnuncio[]
   /// Feriados nacionais em que ela abre: não avisa mais (CAL-13).
-  abreEm        String[]     @default([])
-  id            String       @id @default(uuid())
+  abreEm        String[]        @default([])
+  id            String          @id @default(uuid())
   nome          String
-  fuso          String       @default("America/Sao_Paulo")
+  fuso          String          @default("America/Sao_Paulo")
   /// Sete dias a partir de segunda: { ini, fim } em minutos, ou null se fecha (PRO-15). Vazio: sempre aberta.
   funcionamento Json?
   /// Aparência das TVs (spec 12). `cor` é uma de lib/aparencia.js.
-  cor           String       @default("laranja")
-  recado        String       @default("")
-  relogio       Boolean      @default(true)
+  cor           String          @default("laranja")
+  recado        String          @default("")
+  relogio       Boolean         @default(true)
   /// Layout das telas (APA-08 a 10), com valores de lib/aparencia.js.
-  fundo         String       @default("preto")
-  arranjo       String       @default("auto")
-  titulo        String       @default("esquerda")
+  fundo         String          @default("preto")
+  arranjo       String          @default("auto")
+  titulo        String          @default("esquerda")
+  /// Imagem de fundo (APA-17), id em Fundo, e quanto a cor do fundo cobre dela, em %.
+  imagemId      String?
+  veu           Int             @default(70)
+  /// Posição de cada parte da tela do treino (APA-19). Vazio: automático.
+  partes        Json?
+  /// Parte do link de cadastro da unidade (UNI-07).
+  publico       String          @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 16)"))
+  /// Plano e cobrança (spec 21). `cobraDesde` é o mês da primeira mensalidade, AAAA-MM.
+  planoId       String?
+  plano         Plano?          @relation(fields: [planoId], references: [id], onDelete: Restrict)
+  venceDia      Int             @default(10)
+  cobraDesde    String?
+  mensalidades  Mensalidade[]
+  fundos        Fundo[]
+  layouts       Layout[]
+  vinculos      Vinculo[]
+  alunos        Aluno[]
+  site          Site?
   /// Logo nas TVs (APA-11): id em Logo. `logoPlaca` põe um fundo branco atrás dele.
   logoId        String?
-  logoPlaca     Boolean      @default(false)
+  logoPlaca     Boolean         @default(false)
   /// QR code do treino nas TVs (ALU-01).
-  qrTreino      Boolean      @default(false)
+  qrTreino      Boolean         @default(false)
   /// Recado na hora (spec 16): vale até recadoAte, no lugar do fixo.
-  recadoHora    String       @default("")
+  recadoHora    String          @default("")
   recadoAte     DateTime?
-  recadoPor     String       @default("")
+  recadoPor     String          @default("")
   /// Segundos de treino entre um anúncio e outro (ADS-13).
-  treinoNaTela  Int          @default(40)
+  treinoNaTela  Int             @default(40)
   /// Segundos de cada treino quando vários revezam (PRO-21).
-  rodizio       Int          @default(30)
+  rodizio       Int             @default(30)
   /// Segundos de cada bloco quando o treino mostra um por vez (ENV-23).
-  porBloco      Int          @default(20)
+  porBloco      Int             @default(20)
   /// Segundos antes do fim do minuto em que aparece "A seguir" no EMOM; 0 não mostra (AUL-34).
-  aSeguir       Int          @default(10)
+  aSeguir       Int             @default(10)
   /// Quantos de cada a academia tem, como { barra: 8 } (EQP-12). Opcional.
   equipamentos  Json?
   anuncios      Anuncio[]
   fotos         FotoExercicio[]
-  criadaEm      DateTime     @default(now())
+  criadaEm      DateTime        @default(now())
   contas        Conta[]
   cadastros     Cadastro[]
   tvs           TV[]
@@ -73,29 +91,33 @@ model Academia {
 }
 
 model Conta {
-  id            String       @id @default(uuid())
+  id            String          @id @default(uuid())
   academiaId    String
-  academia      Academia     @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  academia      Academia        @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   nome          String
-  email         String       @unique
+  email         String          @unique
   senhaHash     String
-  papel         Papel        @default(PROFESSOR)
-  situacao      Situacao     @default(AGUARDANDO)
-  criadaEm      DateTime     @default(now())
+  papel         Papel           @default(PROFESSOR)
+  situacao      Situacao        @default(AGUARDANDO)
+  criadaEm      DateTime        @default(now())
   sessoes       Sessao[]
   novaSenhas    NovaSenha[]
   treinos       Treino[]
   envios        Envio[]
   aulas         Aula[]
-  salvos        BlocoSalvo[] @relation("salvou")
-  salvosMudados BlocoSalvo[] @relation("mudou")
+  salvos        BlocoSalvo[]    @relation("salvou")
+  salvosMudados BlocoSalvo[]    @relation("mudou")
   importacoes   Importacao[]
   documentos    DocumentoNovo[]
   /// Equipe do Treino na TV: vê os documentos de todas as academias (PDF-23). Só se liga pelo banco.
-  equipe        Boolean      @default(false)
+  equipe        Boolean         @default(false)
   /// Monta treinos, mas não envia, não troca a TV e não dá aula (ACE-27). Só vale para professor.
-  soEdita       Boolean      @default(false)
-  cref          String       @default("")
+  soEdita       Boolean         @default(false)
+  cref          String          @default("")
+  /// academiaId, papel, situacao e soEdita são da unidade de origem; as outras ficam aqui (UNI-04).
+  vinculos      Vinculo[]
+  /// Onde ela estava por último: a próxima entrada começa ali (UNI-05).
+  ultimaId      String?
   foto          FotoDeConta?
   aparelhos     Aparelho[]
 
@@ -145,12 +167,132 @@ model Exibicao {
 }
 
 model Sessao {
-  hash     String   @id
-  contaId  String
-  conta    Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
-  expiraEm DateTime
+  hash       String   @id
+  contaId    String
+  conta      Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  expiraEm   DateTime
+  /// Unidade aberta neste aparelho (UNI-05). Vazio: a de origem.
+  academiaId String?
 
   @@index([contaId])
+}
+
+/// Acesso de uma conta a mais uma unidade (UNI-04). Só lib/servidor/unidades.js junta isto com a Conta.
+model Vinculo {
+  contaId    String
+  conta      Conta    @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  papel      Papel    @default(PROFESSOR)
+  situacao   Situacao @default(ATIVA)
+  soEdita    Boolean  @default(false)
+  criadoEm   DateTime @default(now())
+
+  @@id([contaId, academiaId])
+  @@index([academiaId, situacao])
+}
+
+/// Imagens de fundo da academia (APA-17). Sempre JPEG.
+model Fundo {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  dados      Bytes
+  criadoEm   DateTime @default(now())
+
+  @@index([academiaId])
+}
+
+/// Aparência guardada com nome (APA-20). `dados`: os campos visuais de lib/servidor/casa.js.
+model Layout {
+  id         String   @id @default(uuid())
+  academiaId String
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  nome       String
+  dados      Json
+
+  @@unique([academiaId, nome])
+}
+
+/// Aluno sem login (spec 19). `publico` é o endereço da ficha dele.
+model Aluno {
+  id          String          @id @default(uuid())
+  academiaId  String
+  academia    Academia        @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  nome        String
+  telefone    String          @default("")
+  nota        String          @default("")
+  publico     String          @unique
+  arquivadoEm DateTime?
+  criadoEm    DateTime        @default(now())
+  treinos     TreinoDoAluno[]
+
+  @@index([academiaId, arquivadoEm])
+}
+
+model TreinoDoAluno {
+  alunoId  String
+  aluno    Aluno  @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  treinoId String
+  treino   Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+  ordem    Int
+
+  @@id([alunoId, treinoId])
+  @@index([treinoId])
+}
+
+/// Site da academia (spec 20).
+model Site {
+  academiaId  String   @id
+  academia    Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  endereco    String   @unique
+  noAr        Boolean  @default(false)
+  frase       String   @default("")
+  sobre       String   @default("")
+  onde        String   @default("")
+  whatsapp    String   @default("")
+  instagram   String   @default("")
+  capaId      String?
+  horario     Boolean  @default(false)
+  treino      Boolean  @default(false)
+  /// Contas escolhidas para aparecer (SIT-04).
+  professores String[] @default([])
+}
+
+/// Planos da equipe (COB-01). `professores` vazio é sem limite.
+model Plano {
+  id          String     @id @default(uuid())
+  nome        String
+  centavos    Int
+  tvs         Int
+  professores Int?
+  arquivadoEm DateTime?
+  criadoEm    DateTime   @default(now())
+  academias   Academia[]
+}
+
+/// Uma por mês (COB-04). Guarda o nome e o valor da época.
+model Mensalidade {
+  id         String    @id @default(uuid())
+  academiaId String
+  academia   Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  /// AAAA-MM
+  mes        String
+  venceEm    String
+  plano      String
+  centavos   Int
+  pagaEm     DateTime?
+
+  @@unique([academiaId, mes])
+  @@index([pagaEm, venceEm])
+}
+
+/// Quem recebe o Pix (COB-06). Uma linha só.
+model Recebedor {
+  id     Int    @id @default(1)
+  chave  String
+  nome   String
+  cidade String
 }
 
 /// Cadastro ainda sem e-mail confirmado. Só vira Conta pelo link.
@@ -172,6 +314,8 @@ model Convite {
   hash       String   @id
   academiaId String
   academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  /// GESTAO só no link que a equipe gera (UNI-11).
+  papel      Papel    @default(PROFESSOR)
   criadoEm   DateTime @default(now())
   expiraEm   DateTime
 
@@ -234,9 +378,11 @@ model TV {
   criadaEm   DateTime  @default(now())
 
   /// O que ela passa (ADS-16): "tudo", "treino" ou "propaganda".
-  uso        String    @default("tudo")
+  uso    String  @default("tudo")
+  /// Aparência própria (APA-18). Vazia: a da academia.
+  cara   Json?
   /// Vários treinos lado a lado, e não um de cada vez (PRO-22).
-  juntos     Boolean   @default(false)
+  juntos Boolean @default(false)
 
   /// Envio ou troca manual: vale até manualAte. Com manualTreinoId vazio, é a Tela da academia.
   manualAte        DateTime?
@@ -301,17 +447,17 @@ model Aula {
 /// Um horário da programação: toda semana (`dia`, 0 é segunda) ou só em uma data (`data`, AAAA-MM-DD).
 /// Minutos do dia no fuso da academia; `fim` vai até 1440. Sem treino, é a Tela da academia.
 model Horario {
-  id         String  @id @default(uuid())
+  id         String   @id @default(uuid())
   tvId       String
-  tv         TV      @relation(fields: [tvId], references: [id], onDelete: Cascade)
+  tv         TV       @relation(fields: [tvId], references: [id], onDelete: Cascade)
   dia        Int?
   data       String?
   ini        Int
   fim        Int
   treinoId   String?
-  treino     Treino? @relation(fields: [treinoId], references: [id], onDelete: SetNull)
+  treino     Treino?  @relation(fields: [treinoId], references: [id], onDelete: SetNull)
   /// Mostra os anúncios. Sem treino e sem isto, é a Tela da academia.
-  propaganda Boolean @default(false)
+  propaganda Boolean  @default(false)
   mais       String[] @default([])
 
   @@index([tvId, dia])
@@ -349,19 +495,20 @@ model Treino {
   pdfTexto  String?
 
   /// A versão que as TVs mostram (ENV-01).
-  envioAtualId String?   @unique
-  envioAtual   Envio?    @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
-  envios       Envio[]   @relation("historico")
-  tvs          TV[]      @relation("manual")
-  tvsPadrao    TV[]      @relation("padrao")
-  horarios     Horario[]
-  aulas        Aula[]
+  envioAtualId  String?         @unique
+  envioAtual    Envio?          @relation("atual", fields: [envioAtualId], references: [id], onDelete: SetNull)
+  envios        Envio[]         @relation("historico")
+  tvs           TV[]            @relation("manual")
+  tvsPadrao     TV[]            @relation("padrao")
+  horarios      Horario[]
+  aulas         Aula[]
+  alunos        TreinoDoAluno[]
   /// Os dias em que este treino é o da academia (PDF-17).
-  dias         DiaDeTreino[]
-  importacaoId String?
+  dias          DiaDeTreino[]
+  importacaoId  String?
   /// As datas que vieram na importação, para usar o período de novo (PDF-33). O calendário pode mudar os dias depois.
-  diasNoArquivo String[] @default([])
-  importacao   Importacao?   @relation(fields: [importacaoId], references: [id], onDelete: SetNull)
+  diasNoArquivo String[]        @default([])
+  importacao    Importacao?     @relation(fields: [importacaoId], references: [id], onDelete: SetNull)
 
   @@index([importacaoId])
   @@index([academiaId, arquivadoEm])
@@ -377,6 +524,7 @@ model Logo {
 
   @@index([academiaId])
 }
+
 /// Dia sem treino (CAL-09). `mudancas`: [{ treino, de, para }], para poder trazer de volta (CAL-11).
 model Feriado {
   academiaId String
@@ -386,6 +534,7 @@ model Feriado {
 
   @@id([academiaId, data])
 }
+
 model DiaDeTreino {
   treinoId String
   treino   Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)
@@ -413,19 +562,19 @@ model Importacao {
 
 /// Documento que o leitor não entendeu, enviado para a equipe (PDF-22).
 model DocumentoNovo {
-  id          String    @id @default(uuid())
-  academiaId  String
-  academia    Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
-  porId       String
-  por         Conta     @relation(fields: [porId], references: [id], onDelete: Cascade)
-  arquivo     String
-  tamanho     Int
+  id         String    @id @default(uuid())
+  academiaId String
+  academia   Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  porId      String
+  por        Conta     @relation(fields: [porId], references: [id], onDelete: Cascade)
+  arquivo    String
+  tamanho    Int
   /// sha256 do arquivo, para o mesmo não entrar duas vezes.
-  hash        String
+  hash       String
   /// Some quando a equipe libera.
-  dados       Bytes?
-  em          DateTime
-  liberadoEm  DateTime?
+  dados      Bytes?
+  em         DateTime
+  liberadoEm DateTime?
 
   @@unique([academiaId, hash])
   @@index([liberadoEm, em])
@@ -481,23 +630,23 @@ model BlocoSalvo {
 
 /// Propaganda (spec 11). Muda na TV na hora.
 model Anuncio {
-  id         String   @id @default(uuid())
+  id         String         @id @default(uuid())
   academiaId String
-  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  academia   Academia       @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   titulo     String
-  texto      String   @default("")
+  texto      String         @default("")
   /// Quem paga o anúncio (ADS-23). Vazio: a própria academia.
-  anunciante String   @default("")
+  anunciante String         @default("")
   /// Endereço do QR code (ADS-15). Vazio: sem QR code.
-  link       String   @default("")
-  segundos   Int      @default(8)
-  ativo      Boolean  @default(true)
+  link       String         @default("")
+  segundos   Int            @default(8)
+  ativo      Boolean        @default(true)
   ordem      Int
   /// TVs em que ele não passa (ADS-19). Vazio: passa em todas, e uma TV nova já entra.
-  menosTvs   String[] @default([])
+  menosTvs   String[]       @default([])
   /// Último dia em que aparece, como "2026-12-31".
   validade   String?
-  criadoEm   DateTime @default(now())
+  criadoEm   DateTime       @default(now())
   imagem     ImagemAnuncio?
   video      VideoAnuncio?
 
@@ -535,6 +684,7 @@ model VideoAnuncio {
 
   @@index([academiaId])
 }
+
 model PedacoDeVideo {
   videoId String
   video   VideoAnuncio @relation(fields: [videoId], references: [id], onDelete: Cascade)
