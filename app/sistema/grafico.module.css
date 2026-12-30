@@ -1,0 +1,10 @@
+.gr { min-width: 0; }
+.leitura { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 14px; color: #a3a9b2; }
+.leitura b { font-size: 17px; color: #f5f6f7; }
+.gr svg { display: block; width: 100%; height: 130px; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+.gr svg:focus-visible { outline: 2px solid var(--acc, #ff5c1a); outline-offset: 4px; border-radius: 6px; }
+.eixo { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: #a3a9b2; }
+.gr details { margin-top: 6px; font-size: 14px; color: #a3a9b2; }
+.gr summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.gr ul { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.gr li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #2b2e35; }

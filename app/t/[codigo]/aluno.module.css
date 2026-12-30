@@ -24,3 +24,23 @@
 .carga input::placeholder { color: #6d737d; font-weight: 400; }
 .carga input:focus { outline: 2px solid var(--acc); }
 .falha { color: #ff8a80; font-size: 14px; }
+.ver { min-height: 44px; padding: 0; border: 0; background: none; color: #f5f6f7; font: 600 14px Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.evolucao { flex-basis: 100%; padding-right: 8px; }
+.pri { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--acc); color: var(--letra, #0c0d10); font: 700 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.pri:disabled, .zerar:disabled { opacity: .6; }
+.fim { display: grid; gap: 10px; }
+.zerar { padding: 0 16px; cursor: pointer; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topo form { margin: 0; }
+.abas a { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #2b2e35; border-radius: 10px; background: #15171c; color: inherit; font: 600 15px Inter, sans-serif; text-decoration: none; }
+.abas a[aria-current] { border-color: var(--acc); }
+.bloco h3 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+.bloco > * + * { margin-top: 12px; }
+.par { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 12px 0; border-top: 1px solid #2b2e35; }
+.par > :first-child { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.campo { display: grid; gap: 6px; font-size: 14px; color: #a3a9b2; }
+.campo input, .campo select { min-height: 48px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #2b2e35; border-radius: 10px; background: #15171c; color: #f5f6f7; font: 16px Inter, sans-serif; }
+.form { display: grid; gap: 14px; }
+.qr { display: block; width: min(240px, 100%); margin: 0 auto; border-radius: 12px; }
+.valor { font: 700 44px/1 "Barlow Condensed", Arial, sans-serif; }
+.todas { flex-wrap: wrap; }

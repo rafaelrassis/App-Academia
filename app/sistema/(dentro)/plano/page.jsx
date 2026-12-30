@@ -2,11 +2,12 @@ import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { lerCobranca } from "../../../../lib/servidor/cobranca.js";
 import { dataBR, nomeDoMes, reais } from "../../../../lib/cobranca.js";
-import Pagar from "./pagar";
+import Pagar, { Online, Volta } from "./pagar";
 import e from "../../sistema.module.css";
 
 // COB-05
-export default async function Plano() {
+export default async function Plano({ searchParams }) {
+  const q = await searchParams;
   const c = await lerCobranca(obterBanco(), await exigirGestao());
   const uso = (n, limite) => `${n}${limite ? ` de ${limite}` : ", sem limite"}`;
   return (
@@ -20,16 +21,18 @@ export default async function Plano() {
         </section>
         <section className={e.cx}>
           <h2>Mensalidades</h2>
+          {typeof q.pago === "string" && c.mensalidades.some((m) => m.id === q.pago && !m.paga) && <Volta id={q.pago} pagamento={String(q.payment_id ?? "")} />}
           {c.mensalidades.map((m) => (
             <div key={m.id} className={e.linha}>
               <div className={e.quem}><b>{nomeDoMes(m.mes)}</b><span className={`${e.mut} ${e.peq}`}>{reais(m.centavos)}, plano {m.plano}</span></div>
               <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.paga ? "Paga" : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
+              {c.online && !m.paga && <Online id={m.id} mes={nomeDoMes(m.mes)} />}
               {m.pix && <Pagar mes={nomeDoMes(m.mes)} valor={reais(m.centavos)} pix={m.pix} qr={m.qr} />}
             </div>
           ))}
           {!c.mensalidades.length && <p className={e.mut} style={{ marginTop: 8 }}>{c.plano ? "A primeira aparece aqui no começo do mês em que vence." : "Nenhuma mensalidade."}</p>}
         </section>
-        {c.plano && <p className={`${e.mut} ${e.peq}`}>{c.temPix ? "Depois do Pix, a equipe confere e marca como paga. Isso não é na hora. " : "Para pagar, fale com a equipe do Treino na TV. "}Se atrasar, o sistema avisa, mas as TVs continuam funcionando.</p>}
+        {c.plano && <p className={`${e.mut} ${e.peq}`}>{c.temPix ? "Depois do Pix, a equipe confere e marca como paga. Isso não é na hora. " : c.online ? "O pagamento online se confirma sozinho. " : "Para pagar, fale com a equipe do Treino na TV. "}Se atrasar, o sistema avisa, mas as TVs continuam funcionando.</p>}
       </div>
     </>
   );

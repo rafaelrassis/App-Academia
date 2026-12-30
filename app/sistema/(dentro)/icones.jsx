@@ -15,6 +15,7 @@ const DESENHO = {
   "/sistema/alunos": "M5 4h14v17H5zM9 2h6v4H9zM8.500 11h7M8.500 15h7",
   "/sistema/site": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
   "/sistema/interessados": "M4 5h16v12H9l-5 4zM8 9h8M8 13h5",
+  "/sistema/mensalidades": "M4 6h16v12H4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7 9v0M17 15v0",
   "/sistema/plano": "M3 6h18v13H3zM3 10h18M7 15h4",
   "/sistema/equipe/academias": "M4 21V5l8-3v19M12 9h8v12M3 21h18M8 8v0M8 12v0M8 16v0M16 13v0M16 17v0",
   "/sistema/equipe/planos": "M12 3v18M16.500 7c-.5-1.500-2-2.500-4.500-2.500S7.500 6 7.500 8s1.500 3 4.500 3.700 4.500 1.700 4.500 3.800-2 3.500-4.500 3.500S7.800 18 7.300 16.300",

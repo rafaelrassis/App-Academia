@@ -33,6 +33,9 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 19 | [Alunos](19-alunos.md) | ALN | Aprovada |
 | 20 | [Site da academia](20-site-da-academia.md) | SIT | Aprovada |
 | 21 | [Plano e cobrança](21-plano-e-cobranca.md) | COB | Aprovada |
+| 22 | [Matrícula e mensalidade do aluno](22-mensalidade-do-aluno.md) | MEN | Aprovada |
+| 23 | [Área do aluno](23-area-do-aluno.md) | ARE | Aprovada |
+| 24 | [Pagamento que se confirma sozinho](24-pagamento-online.md) | PAG | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
@@ -71,4 +74,4 @@ As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 
 ## Fora do escopo por enquanto
 
-Login do aluno, cartão, baixa automática de pagamento e tela apagada por horário.
+Cobrança recorrente no cartão, nota fiscal e tela apagada por horário.

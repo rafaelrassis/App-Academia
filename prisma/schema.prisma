@@ -53,6 +53,8 @@ model Academia {
   layouts       Layout[]
   vinculos      Vinculo[]
   alunos        Aluno[]
+  planosDeAluno PlanoDeAluno[]
+  pix           PixDaAcademia?
   site          Site?
   /// Logo nas TVs (APA-11): id em Logo. `logoPlaca` põe um fundo branco atrás dele.
   logoId        String?
@@ -219,19 +221,132 @@ model Layout {
 
 /// Aluno sem login (spec 19). `publico` é o endereço da ficha dele.
 model Aluno {
-  id          String          @id @default(uuid())
+  id          String           @id @default(uuid())
   academiaId  String
-  academia    Academia        @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  academia    Academia         @relation(fields: [academiaId], references: [id], onDelete: Cascade)
   nome        String
-  telefone    String          @default("")
-  nota        String          @default("")
-  publico     String          @unique
+  telefone    String           @default("")
+  nota        String           @default("")
+  publico     String           @unique
   arquivadoEm DateTime?
-  criadoEm    DateTime        @default(now())
+  criadoEm    DateTime         @default(now())
   treinos     TreinoDoAluno[]
   cargas      Carga[]
+  /// Matrícula (spec 22). `cobraDesde` é o mês da primeira cobrança, AAAA-MM.
+  planoId     String?
+  plano       PlanoDeAluno?    @relation(fields: [planoId], references: [id], onDelete: Restrict)
+  venceDia    Int              @default(10)
+  cobraDesde  String?
+  parcelas    Parcela[]
+  /// Área do aluno (spec 23).
+  email       String?
+  senhaHash   String?
+  /// Quando ele autorizou guardar as medidas (ARE-08).
+  medidasEm   DateTime?
+  convites    ConviteDeAluno[]
+  sessoes     SessaoDeAluno[]
+  feitos      TreinoFeito[]
+  medidas     Medida[]
 
+  @@unique([academiaId, email])
   @@index([academiaId, arquivadoEm])
+  @@index([email])
+}
+
+/// MEN-02
+model PlanoDeAluno {
+  id          String    @id @default(uuid())
+  academiaId  String
+  academia    Academia  @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  nome        String
+  centavos    Int
+  arquivadoEm DateTime?
+  alunos      Aluno[]
+
+  @@index([academiaId])
+}
+
+/// Cobrança do aluno (MEN-04). O id é o código do link de pagamento.
+model Parcela {
+  id           String    @id @default(uuid())
+  alunoId      String
+  aluno        Aluno     @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  /// AAAA-MM. Vazio na taxa de matrícula.
+  mes          String?
+  titulo       String
+  venceEm      String
+  centavos     Int
+  pagaEm       DateTime?
+  /// pix, dinheiro, cartao ou online
+  forma        String?
+  /// Número do pagamento no Mercado Pago (PAG-04).
+  pagamento    String?
+  dispensadaEm DateTime?
+
+  @@unique([alunoId, mes])
+}
+
+/// MEN-07
+model PixDaAcademia {
+  academiaId String   @id
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  chave      String
+  nome       String
+  cidade     String
+}
+
+/// PAG-01 e 03. `dono` é o id da academia, ou "equipe". A chave fica cifrada.
+model ContaMP {
+  dono  String @id
+  chave String
+  nome  String
+}
+
+/// ARE-01
+model ConviteDeAluno {
+  hash     String   @id
+  alunoId  String
+  aluno    Aluno    @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  expiraEm DateTime
+
+  @@index([alunoId])
+}
+
+model SessaoDeAluno {
+  hash     String   @id
+  alunoId  String
+  aluno    Aluno    @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  expiraEm DateTime
+
+  @@index([alunoId])
+}
+
+/// ARE-06
+model TreinoFeito {
+  alunoId  String
+  aluno    Aluno  @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  dia      String
+  treinoId String
+  nome     String
+
+  @@id([alunoId, dia, treinoId])
+}
+
+/// ARE-09. Tudo em décimos: 72,5 kg é 725.
+model Medida {
+  alunoId String
+  aluno   Aluno  @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  dia     String
+  peso    Int?
+  altura  Int?
+  gordura Int?
+  peito   Int?
+  cintura Int?
+  quadril Int?
+  braco   Int?
+  coxa    Int?
+
+  @@id([alunoId, dia])
 }
 
 model TreinoDoAluno {
@@ -289,6 +404,10 @@ model Site {
   treino      Boolean  @default(false)
   /// "Quero treinar aqui" (SIT-07).
   interesse   Boolean  @default(false)
+  /// Domínio próprio (SIT-09 e 10).
+  dominio     String?  @unique
+  dominioNoAr Boolean  @default(false)
+  dominioDns  String   @default("")
   /// Contas escolhidas para aparecer (SIT-04).
   professores String[] @default([])
 }
@@ -316,6 +435,9 @@ model Mensalidade {
   plano      String
   centavos   Int
   pagaEm     DateTime?
+  /// "online" quando veio do Mercado Pago (PAG-04).
+  forma      String?
+  pagamento  String?
 
   @@unique([academiaId, mes])
   @@index([pagaEm, venceEm])

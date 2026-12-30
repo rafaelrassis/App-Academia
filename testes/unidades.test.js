@@ -5,7 +5,8 @@ import { cadastrarSemEmail, entrar, lerSessao, pedirNovaSenha, trocarSenha } fro
 import { aceitarConvite, convidar, desativar, lerConvite, linkDeSenha, listarContas, mudarPapel, reativar, responderPedido } from "../lib/servidor/contas.js";
 import { aceitarComConta, copiarParaUnidade, trocarUnidade } from "../lib/servidor/unidades.js";
 import { abrirAcademia, linkDeGestao, linkDeSenhaPelaEquipe, listarAcademias } from "../lib/servidor/equipe.js";
-import { contarAtrasadas, escolherPlano, lerCobranca, lerPlanos, lerReais, marcarPaga, salvarPlano, salvarRecebedor, tirarPlano, vagaDeProfessor } from "../lib/servidor/cobranca.js";
+import { lerReais } from "../lib/cobranca.js";
+import { contarAtrasadas, escolherPlano, lerCobranca, lerPlanos, marcarPaga, salvarPlano, salvarRecebedor, tirarPlano, vagaDeProfessor } from "../lib/servidor/cobranca.js";
 import { cartaPix, limparPix } from "../lib/cobranca.js";
 import { apagarAluno, arquivarAluno, fichaDoAluno, listarAlunos, salvarAluno, trocarLink } from "../lib/servidor/alunos.js";
 import { abrirSite, fotoNoSite, salvarSite } from "../lib/servidor/site.js";

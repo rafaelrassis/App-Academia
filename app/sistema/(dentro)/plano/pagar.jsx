@@ -1,6 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePedido } from "../pedido";
+import { conferir, pagar } from "./acoes";
 import e from "../../sistema.module.css";
 
 export default function Pagar({ mes, valor, pix, qr }) {
@@ -25,4 +28,15 @@ export default function Pagar({ mes, valor, pix, qr }) {
       </dialog>
     </>
   );
+}
+
+// PAG-01 e 05
+export function Online({ id, mes }) {
+  const { pede, erro, indo } = usePedido();
+  return <><button type="button" className={e.btn} disabled={indo} aria-label={`Pagar online: ${mes}`} onClick={() => pede(() => pagar(id), (r) => location.assign(r.url))}>{indo ? "Abrindo…" : "Pix ou cartão online"}</button>{erro && <p className={e.erro} role="alert">{erro}</p>}</>;
+}
+export function Volta({ id, pagamento }) {
+  const { pede, erro, indo } = usePedido(), router = useRouter(), uma = useRef(false);
+  useEffect(() => { if (uma.current) return; uma.current = true; pede(() => conferir(id, pagamento), () => router.refresh()); });
+  return <p role={erro ? "alert" : "status"} className={erro ? e.erro : e.mut}>{erro || (indo ? "Conferindo o pagamento…" : "Se você acabou de pagar, a confirmação pode levar alguns minutos. Não pague de novo.")}</p>;
 }

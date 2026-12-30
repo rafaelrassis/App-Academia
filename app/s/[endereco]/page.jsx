@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { obterBanco } from "../../../lib/servidor/banco.js";
 import { contaAtual } from "../../../lib/servidor/sessao.js";
 import { abrirSite } from "../../../lib/servidor/site.js";
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }) {
 // Spec 20. Aberta a todos quando está no ar.
 export default async function Site({ params }) {
   const { endereco } = await params, s = await ler(endereco);
+  if (!s && endereco.includes(".")) redirect("/sistema"); // domínio que não é de site: abre o sistema
   if (!s) notFound();
   const zap = s.whatsapp && `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(`Olá! Vi o site da ${s.nome} e quero saber mais.`)}`;
   const mapa = s.onde && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.onde)}`;
@@ -54,7 +55,7 @@ export default async function Site({ params }) {
             <ul className={p.gente}>{s.professores.map((c) => <li key={c.id}>{c.foto ? <img src={s.noAr ? `/s/foto/${c.foto.id}` : `/sistema/foto/${c.foto.id}`} alt="" /> : <span aria-hidden="true">{iniciais(c.nome)}</span>}<div><b>{c.nome}</b>{c.cref && <small>CREF {c.cref}</small>}</div></li>)}</ul>
           </section>
         )}
-        {s.interesse && <Interesse endereco={endereco} academia={s.nome} noAr={s.noAr} />}
+        {s.interesse && <Interesse endereco={s.endereco} academia={s.nome} noAr={s.noAr} />}
       </main>
       <footer className={p.pe}>
         <b>{s.nome}</b>

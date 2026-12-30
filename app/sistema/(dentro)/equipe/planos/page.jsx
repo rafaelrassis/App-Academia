@@ -3,6 +3,9 @@ import { obterBanco } from "../../../../../lib/servidor/banco.js";
 import { lerPlanos } from "../../../../../lib/servidor/cobranca.js";
 import { exigirConta } from "../../../../../lib/servidor/sessao.js";
 import { dataBR, nomeDoMes, reais } from "../../../../../lib/cobranca.js";
+import { temCofre } from "../../../../../lib/servidor/pagamento.js";
+import ContaMP from "../../contamp";
+import { guardarConta } from "../acoes";
 import { Apagar, EditarPlano, Marcar, Recebedor } from "./partes";
 import e from "../../../sistema.module.css";
 
@@ -13,7 +16,7 @@ export default async function Planos() {
   const abertas = r.mensalidades.filter((m) => !m.paga), pagas = r.mensalidades.filter((m) => m.paga).reverse();
   const linha = (m) => (
     <div key={m.id} className={e.linha}>
-      <div className={e.quem}><b>{m.academia}</b><span className={`${e.mut} ${e.peq}`}>{nomeDoMes(m.mes)}, {reais(m.centavos)}, plano {m.plano}</span></div>
+      <div className={e.quem}><b>{m.academia}</b><span className={`${e.mut} ${e.peq}`}>{nomeDoMes(m.mes)}, {reais(m.centavos)}, plano {m.plano}{m.forma === "online" && ", pelo Mercado Pago"}{m.dobro && <><br /><b className={e.ruim}>Também há um pagamento no Mercado Pago. Confira se pagou duas vezes.</b></>}</span></div>
       <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.paga ? "Paga" : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
       <Marcar id={m.id} paga={m.paga} nome={`${m.academia}, ${nomeDoMes(m.mes)}`} />
     </div>
@@ -35,6 +38,7 @@ export default async function Planos() {
         <section className={e.cx}><h2>Em aberto</h2>{abertas.map(linha)}{!abertas.length && <p className={e.mut} style={{ marginTop: 8 }}>Nenhuma mensalidade em aberto.</p>}</section>
         {pagas.length > 0 && <section className={e.cx}><h2>Pagas nos últimos 40 dias</h2>{pagas.map(linha)}</section>}
         <Recebedor atual={r.recebedor && { chave: r.recebedor.chave, nome: r.recebedor.nome, cidade: r.recebedor.cidade }} />
+        <ContaMP conta={r.mp} cofre={temCofre()} guardar={guardarConta} quem="do Treino na TV" />
       </div>
     </>
   );

@@ -5,12 +5,13 @@ import IconeEquip from "../../sistema/(dentro)/treinos/equip";
 import { rotuloFormato } from "../../../lib/treino.js";
 import { mostraPeso } from "../../../lib/aluno.js";
 import Carga from "../../a/[codigo]/carga";
+import Terminei from "../../a/[codigo]/terminei";
 import a from "./aluno.module.css";
 
 const CHAVE = "treino-feitos";
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) ?? {}; } catch { return {}; } };
 
-export default function Treino({ academia, treinos, limpar, publico, cargas = {}, rodape = "As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar." }) {
+export default function Treino({ academia, treinos, limpar, publico, cargas = {}, feitosHoje, rodape = "As marcas ficam só neste celular. Se a TV mudar de treino, este continua aqui até você recarregar." }) {
   const [qual, setQual] = useState(treinos[0].id);
   const [feitos, setFeitos] = useState({}); // ALU-05: só neste aparelho, e só do treino aberto
   const [pesos, setPesos] = useState(() => Object.fromEntries(Object.entries(cargas).map(([k, c]) => [k, c.hoje ? mostraPeso(c.hoje) : ""])));
@@ -43,11 +44,12 @@ export default function Treino({ academia, treinos, limpar, publico, cargas = {}
               <span className={a.nome}>{x.nome}{x.prescricao && <b>{x.prescricao}</b>}</span>
               {x.foto ? <img src={`/sistema/tv/imagem/${x.foto}`} alt="" loading="lazy" /> : x.ic && <i><IconeEquip k={x.ic} /></i>}
             </label>
-            {publico && x.carga && <Carga publico={publico} chave={x.carga} nome={x.nome} valor={pesos[x.carga] ?? ""} mudar={(v) => setPesos((p) => ({ ...p, [x.carga]: v }))} ultima={cargas[x.carga]?.ultima} />}
+            {publico && x.carga && <Carga publico={publico} chave={x.carga} nome={x.nome} valor={pesos[x.carga] ?? ""} mudar={(v) => setPesos((p) => ({ ...p, [x.carga]: v }))} ultima={cargas[x.carga]?.ultima} pontos={cargas[x.carga]?.pontos} />}
             </div>
           ))}
         </section>
       ))}
+      {feitosHoje && <Terminei key={t.id} publico={publico} treino={t.id} feitos={feitosHoje} />}
       {limpar && (feitos[t.id] ?? []).length > 0 && <button type="button" className={a.zerar} onClick={zerar}>Desmarcar tudo</button>}
       <p className={a.mut}>{rodape}</p>
     </>

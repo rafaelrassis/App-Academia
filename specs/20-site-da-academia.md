@@ -16,6 +16,8 @@ A academia tem uma página simples na internet, com o que ela já cadastrou no s
 - **SIT-06** Conta desativada some do site na hora.
 - **SIT-07** A gestão pode ligar "Quero treinar aqui" no site: nome, WhatsApp e uma mensagem opcional. A página diz para que os dados servem. O mesmo WhatsApp sem resposta não entra duas vezes, e há um limite por dia contra abuso.
 - **SIT-08** Os pedidos chegam em Interessados, só para a gestão: chamar no WhatsApp, marcar como respondido, virar aluno ou apagar. O celular com avisos ligados é avisado. Pedido respondido some sozinho depois de 180 dias.
+- **SIT-09** A gestão informa um domínio que já comprou, como `www.suaacademia.com.br`. A equipe liga o domínio na hospedagem e escreve os registros de DNS, que aparecem para a gestão.
+- **SIT-10** Com o domínio marcado como no ar pela equipe, ele abre o site da academia. O endereço `/s/…` continua valendo. Cada domínio é de uma academia só, e trocar o domínio pede nova liberação.
 
 ## Critérios de aceite
 
@@ -24,9 +26,10 @@ A academia tem uma página simples na internet, com o que ela já cadastrou no s
 
 ## Fora desta spec
 
-Domínio próprio, várias páginas, matrícula pelo site.
+Compra do domínio, várias páginas, matrícula pelo site.
 
 ## Decisões
 
 - 30/12/2026, Rafael: "Faz as telas do protótipo de 1 a 7 sem perguntar". As regras abaixo do que o protótipo mostra são escolha do Claude, para ele rever depois de usar.
 - 30/12/2026, Rafael: "Faça todas as pequenas e médias". Entra o formulário de interessados (SIT-07 e 08). Os detalhes são proposta do Claude.
+- 30/12/2026, Rafael: "Agora faça todas as ideias". Entra o domínio próprio (SIT-09 e 10). Os detalhes são proposta do Claude.

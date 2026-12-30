@@ -59,9 +59,9 @@ test("ALN-09 a 11: carga pelo link, só de exercício da ficha, com a última ve
   assert.match((await anota("supino reto", "muito")).erro, /número/);
   assert.match((await anota("supino reto", "50", T0, "f".repeat(24))).erro, /não vale/);
   const f = await fichaDoAluno(banco, publico, { agora: depois(7) });
-  assert.deepEqual(f.cargas, { "supino reto": { hoje: 425, ultima: { peso: 400, dia: "2026-12-30" } } });
+  assert.deepEqual(f.cargas, { "supino reto": { pontos: [["2026-12-30", 400], ["2027-01-06", 425]], hoje: 425, ultima: { peso: 400, dia: "2026-12-30" } } });
   assert.deepEqual(f.treinos.map((x) => x.blocos[0].exercicios.map((y) => y.carga)), [["supino reto", undefined], ["supino reto"]]);
-  assert.deepEqual((await cargasDoAluno(banco, gestao, { id })).cargas, [{ nome: "Supino reto", ultima: 425, dia: "2027-01-06", maior: 425, vezes: 2 }]);
+  assert.deepEqual((await cargasDoAluno(banco, gestao, { id })).cargas, [{ nome: "Supino reto", ultima: 425, dia: "2027-01-06", maior: 425, vezes: 2, pontos: [["2026-12-30", 400], ["2027-01-06", 425]] }]);
   assert.deepEqual((await cargasDoAluno(banco, { ...gestao, academiaId: B }, { id })).cargas, []);
   assert.ok((await anota("supino reto", "", depois(7))).ok);
   assert.equal(await banco.carga.count(), 1);

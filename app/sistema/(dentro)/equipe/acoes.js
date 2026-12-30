@@ -5,6 +5,8 @@ import { obterBanco } from "../../../../lib/servidor/banco.js";
 import * as cobranca from "../../../../lib/servidor/cobranca.js";
 import * as equipe from "../../../../lib/servidor/equipe.js";
 import { liberarDocumento } from "../../../../lib/servidor/documentos.js";
+import { contaDaEquipe } from "../../../../lib/servidor/pagamento.js";
+import { ligarDominio } from "../../../../lib/servidor/site.js";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 
 export async function liberar(dados) {
@@ -26,3 +28,5 @@ export async function guardarPlano(dados) { return faz(cobranca.salvarPlano, dad
 export async function apagarPlano(dados) { return faz(cobranca.tirarPlano, dados); }
 export async function guardarRecebedor(dados) { return faz(cobranca.salvarRecebedor, dados); }
 export async function marcar(dados) { return faz(cobranca.marcarPaga, dados); }
+export async function guardarConta(dados) { return faz(contaDaEquipe, dados); }
+export async function guardarDominio(dados) { return faz(ligarDominio, dados); }

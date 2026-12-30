@@ -38,7 +38,7 @@ function Ficha({ t, aluno, treinos, gestao, pronto, fechar }) {
     return (
       <form onSubmit={(ev) => { ev.preventDefault(); pede(() => apagar({ id: aluno.id }), pronto); }}>
         <h2 id={t}>Apagar {aluno.nome} de vez?</h2>
-        <p className={e.mut}>Nome, telefone, anotação, cargas e link somem e não voltam. Se for só uma pausa, use Arquivar.</p>
+        <p className={e.mut}>Nome, telefone, anotação, cargas, medidas, login, link e todas as mensalidades dele, até as pagas, somem e não voltam. Se for só uma pausa, use Arquivar.</p>
         <p className={e.erro} role="alert">{erro}</p>
         <div className={e.lin}><button type="button" className={e.btn} onClick={() => setCerteza(false)}>Cancelar</button><button className={e.perigo} disabled={indo}>Apagar</button></div>
       </form>

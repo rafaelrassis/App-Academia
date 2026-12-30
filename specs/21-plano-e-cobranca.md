@@ -25,7 +25,7 @@ A equipe do Treino na TV cobra cada unidade por mês, e a gestão vê o plano, o
 
 ## Fora desta spec
 
-Cartão, cobrança automática, nota fiscal e baixa automática do Pix. Dependem de conta em um serviço de pagamento.
+Cobrança automática todo mês e nota fiscal. Cartão e baixa automática estão na [spec 24](24-pagamento-online.md).
 
 ## Decisões
 

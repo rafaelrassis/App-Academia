@@ -6,6 +6,7 @@ import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { lerSite } from "../../../../lib/servidor/site.js";
 import { mostraTelefone } from "../../../../lib/aluno.js";
 import { sugerirEndereco } from "../../../../lib/site.js";
+import Dominio from "./dominio";
 import Formulario from "./formulario";
 import e from "../../sistema.module.css";
 
@@ -18,6 +19,7 @@ export default async function Site() {
     <>
       <div className={e.cab}><h1>Site da academia</h1><p>Uma página aberta, com o nome, o logo e a cor da Aparência</p></div>
       <Formulario inicial={inicial} existe={!!s} base={endereco()} fundos={fundos} semHorario={!conta.academia.funcionamento} contas={contas.filter((c) => c.situacao === "ATIVA").map(({ id, nome }) => ({ id, nome }))} />
+      {s && <div style={{ marginTop: 16 }}><Dominio atual={s.dominio ?? ""} noAr={s.dominioNoAr} dns={s.dominioDns} /></div>}
     </>
   );
 }
