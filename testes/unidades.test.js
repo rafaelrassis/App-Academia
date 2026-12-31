@@ -148,7 +148,7 @@ test("COB-01 a 03: plano limita TVs e professores novos, sem tirar ninguém", as
 test("COB-04 a 08: mensalidade nasce no mês, guarda o valor, e só a equipe marca como paga", async () => {
   await salvarPlano(banco, equipe, { nome: "Básico", valor: "100", tvs: "2" });
   const { planos: [p] } = await lerPlanos(banco, equipe);
-  await banco.academia.update({ where: { id: B }, data: { testeAte: null } }); // isenta: não há teste para esperar
+  await banco.academia.update({ where: { id: B }, data: { testeAte: null, testeDias: null } }); // isenta: não há teste para esperar
   await escolherPlano(banco, equipe, { academia: B, plano: p.id, dia: "10" }, { agora: T0 }); // 30/12: a primeira é a de janeiro
   assert.deepEqual((await lerCobranca(banco, donaB, { agora: T0 })).mensalidades, []);
   const jan = new Date("2027-01-09T12:00:00Z"), depois = new Date("2027-02-11T12:00:00Z");
@@ -177,14 +177,14 @@ const casa = (id) => banco.academia.findUnique({ where: { id } });
 
 test("COB-09 a 11: academia nova começa em teste, com prazo ajustável; isenção é escolha da equipe", async () => {
   const abre = async (d) => { const r = await abrirAcademia(banco, equipe, d, { agora: T0 }); return r.erro ?? (await banco.academia.findFirst({ where: { nome: d.nome } })).testeAte; };
-  assert.equal(await abre({ nome: "Padrão" }), "2027-01-13");
-  assert.equal(await abre({ nome: "Curta", dias: "3" }), "2027-01-02");
+  assert.equal(await abre({ nome: "Padrão" }), "2027-02-12"); // COB-15: 30 dias de espera pela TV, mais 14
+  assert.equal(await abre({ nome: "Curta", dias: "3" }), "2027-02-01");
   assert.equal(await abre({ nome: "Amiga", plano: "isenta" }), null);
   for (const dias of ["", "0", "1.5", "400"]) assert.match(await abre({ nome: "Erro", dias }), /1 a 365/);
   assert.match((await salvarRegra(banco, donaB, { dias: "5", tolerancia: "1" })).erro, /equipe/);
   for (const mau of [{ dias: "" }, { dias: "0" }, { tolerancia: "-1" }, { tolerancia: "x" }]) assert.ok((await salvarRegra(banco, equipe, { dias: "5", tolerancia: "1", ...mau })).erro);
   assert.ok((await salvarRegra(banco, equipe, { dias: "30", tolerancia: "" })).ok);
-  assert.equal(await abre({ nome: "Longa" }), "2027-01-29");
+  assert.equal(await abre({ nome: "Longa" }), "2027-02-28");
   assert.equal(await estaPausada(banco, await casa(B), { agora: new Date("2030-01-01T12:00:00Z") }), false); // vazio só avisa
   const muda = (d) => escolherPlano(banco, equipe, { academia: B, ...d }, { agora: T0 });
   assert.match((await muda({ plano: "" })).erro, /Escolha/);
@@ -196,11 +196,11 @@ test("COB-09 a 11: academia nova começa em teste, com prazo ajustável; isenç�
 });
 
 test("COB-12 e 14: avisa, e pausa só depois da tolerância, nunca no meio da aula", async () => {
-  await banco.academia.update({ where: { id: B }, data: { testeAte: "2027-01-10", qrTreino: true, recado: "Oi" } });
+  await banco.academia.update({ where: { id: B }, data: { testeAte: "2027-01-10", testeDias: null, qrTreino: true, recado: "Oi" } });
   donaB = await quem(await logar("b@dois.com"));
   assert.equal(await avisoDeTeste(banco, donaB, "2027-01-04"), null);
   assert.equal((await avisoDeTeste(banco, donaB, "2027-01-05")).faltam, 5);
-  assert.deepEqual(await avisoDeTeste(banco, donaB, "2027-01-11"), { tipo: "acabou", ate: "2027-01-10", faltam: -1, pausaEm: "2027-01-18" });
+  assert.deepEqual(await avisoDeTeste(banco, donaB, "2027-01-11"), { tipo: "acabou", ate: "2027-01-10", faltam: -1, pausaEm: "2027-01-18", espera: null });
   assert.equal(await avisoDeTeste(banco, equipe, "2027-01-11"), null); // critério 6
   assert.deepEqual((await testesNoFim(banco, equipe, { agora: dia("01-20") })).map((t) => [t.nome, t.tipo]), [["Academia Dois", "pausada"]]);
   assert.deepEqual([await testesNoFim(banco, equipe, { agora: dia("01-04") }), await testesNoFim(banco, donaB, { agora: dia("01-20") })], [[], []]);
@@ -226,7 +226,7 @@ test("COB-13: a gestão contrata e só paga depois do teste; a pausa acaba na ho
   for (const [nome, tvs] of [["Mini", "1"], ["Normal", "2"]]) await salvarPlano(banco, equipe, { nome, valor: "100", tvs });
   const { planos } = await lerPlanos(banco, equipe), id = (n) => planos.find((p) => p.nome === n).id;
   for (const nome of ["Um", "Dois"]) { const c = await sinal(banco, {}); assert.ok((await conectarTV(banco, donaB, { nome, codigo: c.codigo })).ok); }
-  await banco.academia.update({ where: { id: B }, data: { testeAte: "2027-01-10" } });
+  await banco.academia.update({ where: { id: B }, data: { testeAte: "2027-01-10", testeDias: null } });
   const vai = (d, agora, ator = donaB) => contratar(banco, ator, d, { agora });
   assert.match((await vai({ plano: id("Mini"), dia: "5" }, T0)).erro, /menor do que o seu uso: 2 TVs/);
   for (const plano of ["isenta", "teste", "", "x"]) assert.ok((await vai({ plano, dia: "5", ate: "2027-06-01" }, T0)).erro);
@@ -237,7 +237,7 @@ test("COB-13: a gestão contrata e só paga depois do teste; a pausa acaba na ho
   assert.deepEqual([(await casa(B)).cobraDesde, (await casa(B)).testeAte], ["2027-02", null]); // 05/01 ainda é teste
   assert.match((await vai({ plano: id("Mini"), dia: "5" }, T0)).erro, /fale com a equipe/);
   assert.deepEqual((await lerCobranca(banco, donaB, { agora: dia("02-01") })).mensalidades.map((m) => m.venceEm), ["2027-02-05"]);
-  await banco.academia.update({ where: { id: B }, data: { planoId: null, cobraDesde: null, testeAte: "2027-01-10" } });
+  await banco.academia.update({ where: { id: B }, data: { planoId: null, cobraDesde: null, testeAte: "2027-01-10", testeDias: null } });
   assert.equal(await estaPausada(banco, await casa(B), { agora: dia("03-01") }), true);
   assert.ok((await vai({ plano: id("Normal"), dia: "5" }, dia("03-01"))).ok);
   assert.deepEqual([await estaPausada(banco, await casa(B), { agora: dia("03-01") }), (await casa(B)).cobraDesde], [false, "2027-03"]); // critério 5

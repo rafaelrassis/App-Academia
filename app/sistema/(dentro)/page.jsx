@@ -10,8 +10,9 @@ import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { feriadoPerto } from "../../../lib/servidor/calendario.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
-import { avisoDeTeste, contarAtrasadas, testesNoFim } from "../../../lib/servidor/cobranca.js";
-import { contarAlunosAtrasados } from "../../../lib/servidor/mensalidades.js";
+import { aVencer, avisoDeTeste, contarAtrasadas, contarAVencer, testesNoFim } from "../../../lib/servidor/cobranca.js";
+import { contarPedidosDeTeste } from "../../../lib/servidor/vendas.js";
+import { contarAlunosAtrasados, contarAlunosAVencer } from "../../../lib/servidor/mensalidades.js";
 import { listarDominios } from "../../../lib/servidor/site.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
 import { lerBackups } from "../../../lib/servidor/backup.js";
@@ -22,7 +23,7 @@ import { contarInteressados } from "../../../lib/servidor/interessados.js";
 import { pertoDoFim, soAds } from "../../../lib/anuncio.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
-import { dataBR, fimDoTeste } from "../../../lib/cobranca.js";
+import { dataBR, fimDoTeste, reais } from "../../../lib/cobranca.js";
 import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { papelDe } from "../papeis";
@@ -44,7 +45,7 @@ export default async function Inicio({ searchParams }) {
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
   const [dominios, devendo, interessados, anuncios, atrasadas, feriado, novos, doDia, proximo] = await Promise.all([listarDominios(banco, conta), contarAlunosAtrasados(banco, conta, dataDeHoje), contarInteressados(banco, conta), gestao ? listarAnuncios(banco, conta) : [], contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const [semBackup, falhas] = conta.equipe ? [(await lerBackups(banco, conta)).atrasado, (await lerErros(banco, conta)).length] : [false, 0];
-  const [teste, testes] = await Promise.all([avisoDeTeste(banco, conta, dataDeHoje), testesNoFim(banco, conta)]);
+  const [vence, vencem, vencendo, pedidosDeTeste, enviou, teste, testes] = await Promise.all([aVencer(banco, conta, dataDeHoje), contarAVencer(banco, conta, dataDeHoje), contarAlunosAVencer(banco, conta, dataDeHoje), contarPedidosDeTeste(banco, conta), gestao ? banco.envio.findFirst({ where: { treino: { academiaId: conta.academiaId } }, select: { id: true } }) : true, avisoDeTeste(banco, conta, dataDeHoje), testesNoFim(banco, conta)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -64,8 +65,12 @@ export default async function Inicio({ searchParams }) {
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     ...(atrasadas ? [{ chave: "plano", titulo: atrasadas === 1 ? "1 mensalidade vencida" : `${atrasadas} mensalidades vencidas`, texto: "O sistema continua funcionando. Veja como pagar", href: "/sistema/plano" }] : []), // COB-08
     ...(teste ? [{ chave: "teste", titulo: teste.tipo === "teste" ? fimDoTeste(teste.faltam) : "O teste grátis acabou", texto: teste.pausaEm ? `Escolha um plano. Sem ele, o sistema pausa em ${dataBR(teste.pausaEm)}` : "Escolha um plano para continuar", href: "/sistema/plano" }] : []), // COB-12
+    ...(vence ? [{ chave: "vence", titulo: `Mensalidade vence ${vence.venceEm === dataDeHoje ? "hoje" : `em ${dataBR(vence.venceEm)}`}`, texto: `${reais(vence.centavos)}. Veja como pagar`, href: "/sistema/plano" }] : []), // COB-17
+    ...(pedidosDeTeste ? [{ chave: "pedidos-teste", titulo: pedidosDeTeste === 1 ? "1 academia quer testar" : `${pedidosDeTeste} academias querem testar`, texto: "Pedido pela página de venda, esperando resposta", href: "/sistema/equipe/vendas" }] : []), // VEN-04
+    ...(vencem ? [{ chave: "vencem", titulo: vencem === 1 ? "1 academia com mensalidade para vencer" : `${vencem} academias com mensalidade para vencer`, texto: "Nos próximos 3 dias. Avise pelo WhatsApp", href: "/sistema/equipe/planos" }] : []), // COB-17
     ...testes.map((t) => ({ chave: `t-${t.id}`, titulo: `Teste da ${t.nome}`, texto: t.tipo === "teste" ? `Acaba em ${dataBR(t.ate)}. Boa hora para falar com a gestão` : t.tipo === "pausada" ? `Pausada desde ${dataBR(t.pausaEm)}, sem plano` : `Acabou em ${dataBR(t.ate)}${t.pausaEm ? `. Pausa em ${dataBR(t.pausaEm)}` : ""}`, href: "/sistema/equipe/academias" })),
     ...(devendo ? [{ chave: "alunos", titulo: devendo === 1 ? "1 aluno com mensalidade vencida" : `${devendo} alunos com mensalidade vencida`, texto: "Veja quem é e mande o link para pagar", href: "/sistema/mensalidades" }] : []), // MEN-08
+    ...(vencendo ? [{ chave: "vencendo", titulo: vencendo === 1 ? "1 aluno com mensalidade para vencer" : `${vencendo} alunos com mensalidade para vencer`, texto: "Nos próximos 3 dias. Mande o lembrete", href: "/sistema/mensalidades" }] : []), // MEN-10
     ...(interessados ? [{ chave: "site", titulo: interessados === 1 ? "1 pessoa quer treinar aqui" : `${interessados} pessoas querem treinar aqui`, texto: "Pedido pelo site, esperando resposta", href: "/sistema/interessados" }] : []), // SIT-08
     ...anuncios.map((a) => [a, a.ativo ? pertoDoFim(a, dataDeHoje) : null]).filter(([, n]) => n !== null).slice(0, 3).map(([a, n]) => ({ chave: `a-${a.id}`, titulo: `Anúncio ${a.anunciante || a.titulo}`, texto: `${n < 0 ? `Venceu ${n === -1 ? "ontem" : `há ${-n} dias`}` : n === 0 ? "Último dia hoje" : n === 1 ? "Vence amanhã" : `Vence em ${n} dias`}. Mande o comprovante e combine a renovação`, href: "/sistema/propaganda" })), // INI-13
     ...dominios.filter((s) => !s.dominioNoAr && !s.dominioDns).map((s) => ({ chave: `d-${s.academiaId}`, titulo: `Domínio ${s.dominio}`, texto: `A ${s.academia.nome} pediu para ligar`, href: "/sistema/equipe/academias" })), // SIT-09
@@ -83,6 +88,12 @@ export default async function Inicio({ searchParams }) {
     ...deTreino("Mudanças não enviadas", "Mudanças não enviadas para a TV", (t) => !t.conferir),
     ...deTreino("Rascunho", (t) => (t.de ? `Feito por ${t.de.split(" ")[0]}, que só edita. Falta enviar` : "Rascunho seu, ainda não enviado"), (t) => t.meu || t.de),
   ];
+  // INI-14: some sozinho no primeiro envio.
+  const passos = !enviou && [
+    ["Conectar a TV", "Abra o endereço na televisão e digite o código que aparecer.", "/sistema/tvs", tvs.length > 0],
+    ["Criar um treino", "Monte do zero ou importe um PDF.", "/sistema/treinos?novo=1", todos.length > 0],
+    ["Enviar para a TV", "Abra o treino, confira a prévia e envie.", todos[0] ? `/sistema/treinos/${todos[0].id}/revisar` : "/sistema/treinos", false],
+  ];
   const agora = new Date();
   const h = Number(agora.toLocaleString("en-US", { ...FUSO, hour: "numeric", hourCycle: "h23" }));
   return (
@@ -94,7 +105,18 @@ export default async function Inicio({ searchParams }) {
         <p>{agora.toLocaleDateString("pt-BR", { ...FUSO, weekday: "long", day: "numeric", month: "long" })}<br />{papelDe(conta)}, {conta.academia.nome}</p>
       </div>
       <div className={e.pilha}>
-        <section className={`${e.cx} ${e.destaque}`}>
+        {passos && (
+          <section className={`${e.cx} ${e.destaque}`} aria-labelledby="passos-t">
+            <div className={e.quem}>
+              <h2 id="passos-t">Primeiros passos</h2>
+              {passos.map(([nome, texto, href, feito], i) => {
+                const vez = i === passos.findIndex((x) => !x[3]);
+                return <div key={nome} className={e.linha}><div className={e.quem}><b>{i + 1}. {nome}</b><span className={`${e.mut} ${e.peq}`}>{texto}</span></div>{feito ? <span className={e.ok}>Feito</span> : <Link className={vez ? e.pri : e.btn} href={href} aria-label={`Fazer: ${nome}`}>Fazer</Link>}</div>;
+              })}
+            </div>
+          </section>
+        )}
+        <section className={`${e.cx} ${passos ? "" : e.destaque}`}>
           <div className={e.quem}>
           <div>
             {aula ? <><span className={e.ok}>Em aula{aula.minha ? "" : `, com ${aula.por.split(" ")[0]}`}</span><h2>{aula.nome}</h2><p className={e.mut}>{aula.bloco}{aula.tvs.length ? `, ${juntar(aula.tvs)}` : ""}</p></>

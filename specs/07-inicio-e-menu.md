@@ -25,6 +25,7 @@ Ao abrir o app, a pessoa vê a aula de agora e começa em dois toques.
 
 - **INI-11** O Início lista os 5 treinos mudados por último, com "Abrir" e "Enviar para a TV", e "Novo treino", para professor e gestão. Mostra também o papel da pessoa.
 - **INI-13** O Início da gestão avisa 7 dias antes de um anúncio ativo vencer, e por 7 dias depois, com o caminho para o comprovante (ADS-24). Interessados do site ainda sem resposta também aparecem (SIT-08).
+- **INI-14** A gestão de academia nova vê Primeiros passos no alto do Início: conectar a TV, criar um treino e enviar. Cada passo se marca sozinho, e o quadro some no primeiro envio.
 
 ## Critérios de aceite
 

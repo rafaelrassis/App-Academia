@@ -3,10 +3,32 @@
 import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { abrirPagamento, conferirPagamento } from "../../../../lib/servidor/pagamento.js";
-import { contratar } from "../../../../lib/servidor/cobranca.js";
+import { assinar, conferirCartao, desligarCartao } from "../../../../lib/servidor/assinatura.js";
+import { contratar, salvarDados } from "../../../../lib/servidor/cobranca.js";
 import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { contaAtual, exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { after } from "next/server";
+
+// PAG-08 a 11
+export async function ligarCartao(dados) { return assinar(obterBanco(), await exigirGestao(), dados ?? {}); }
+export async function tirarCartao() {
+  const r = await desligarCartao(obterBanco(), await exigirGestao());
+  if (r.ok) revalidatePath("/sistema/plano");
+  return r;
+}
+export async function olharCartao() {
+  const { academiaId } = await exigirGestao();
+  try { await conferirCartao(obterBanco(), academiaId); } catch { return { erro: "O Mercado Pago não respondeu. Atualize a página em instantes." }; }
+  revalidatePath("/sistema/plano");
+  return { ok: true };
+}
+// COB-18
+export async function guardarDados(dados) {
+  const { academia, ...d } = dados ?? {};
+  const r = await salvarDados(obterBanco(), await exigirGestao(), d);
+  if (r.ok) revalidatePath("/sistema/plano");
+  return r;
+}
 
 // COB-13. Sem exigirGestao, porque vale também com a academia pausada.
 export async function contratarPlano(dados) {

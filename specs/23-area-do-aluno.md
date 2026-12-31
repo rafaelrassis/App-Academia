@@ -18,6 +18,7 @@ O aluno entra com e-mail e senha e vê ficha, histórico, medidas e mensalidades
 - **ARE-08** Medidas do corpo são dado sensível na LGPD. Só podem ser anotadas depois que o aluno autoriza, dentro da área dele. Se ele retira a autorização, todas são apagadas.
 - **ARE-09** Professor e gestão anotam as medidas por data: peso, altura, gordura e circunferências. Sem campo de texto livre. O link da ficha nunca mostra medidas nem mensalidades.
 - **ARE-10** Arquivar ou apagar o aluno fecha o acesso na hora.
+- **ARE-11** Com o envio de e-mail ligado, o aluno pede o link de nova senha na entrada. Vale 1 hora e uma vez. A resposta é a mesma para e-mail sem conta. Sem envio de e-mail, vale a ARE-02.
 
 ## Critérios de aceite
 
@@ -27,7 +28,7 @@ O aluno entra com e-mail e senha e vê ficha, histórico, medidas e mensalidades
 
 ## Fora desta spec
 
-Recuperar senha por e-mail, foto de antes e depois, app nas lojas.
+Foto de antes e depois, app nas lojas.
 
 ## Decisões
 

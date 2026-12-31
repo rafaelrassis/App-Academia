@@ -16,6 +16,13 @@ Quem paga usa Pix ou cartão na página do Mercado Pago, e a cobrança vira "Pag
 - **PAG-06** Devolução ou contestação reabre a cobrança que o Mercado Pago tinha pago. A marcada à mão não muda.
 - **PAG-07** O Pix direto (chave e copia e cola) continua disponível, com baixa à mão. Sem conta ligada, é o único.
 
+### Cartão automático da academia
+
+- **PAG-08** A gestão liga o cartão em Plano e cobrança e digita o número só na página do Mercado Pago. A primeira cobrança é a da próxima mensalidade em aberto. A academia nunca tem dois cartões ligados ao mesmo tempo.
+- **PAG-09** O sistema confere todo dia, e também quando a gestão abre a tela com mensalidade vencendo. Só o pagamento confirmado pelo Mercado Pago baixa a mensalidade. Se o mês já foi pago por fora, a equipe vê o aviso de pagamento em dobro.
+- **PAG-10** O valor do cartão acompanha o da próxima mensalidade. Com o cartão em dia, os avisos de atraso esperam 3 dias. Cartão recusado aparece para a gestão e para a equipe.
+- **PAG-11** A gestão desliga quando quiser. Passar a academia para teste ou isenta cancela o cartão antes; se o Mercado Pago não confirmar, a mudança não acontece. Com o cartão ligado, o dia do vencimento não muda.
+
 ## Critérios de aceite
 
 1. Dado um aviso falso com o código de uma cobrança, quando chega, então nada é marcado.
@@ -23,7 +30,7 @@ Quem paga usa Pix ou cartão na página do Mercado Pago, e a cobrança vira "Pag
 
 ## Fora desta spec
 
-Cobrança automática todo mês no cartão, divisão do dinheiro e boleto à parte.
+Cartão automático para o aluno, divisão do dinheiro e boleto à parte.
 
 ## Decisões
 

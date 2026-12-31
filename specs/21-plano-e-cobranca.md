@@ -20,11 +20,15 @@ A equipe do Treino na TV cobra cada unidade por mês, e a gestão vê o plano, o
 ### Teste e isenção
 
 - **COB-09** Isenção é escolha da equipe, academia por academia. A isenta e a que está em teste têm 2 TVs, professores sem limite e nada a pagar. As academias que já existiam sem plano ficaram isentas.
-- **COB-10** Academia nova começa em teste, em um plano ou isenta. O teste tem um último dia, e a equipe pode mudar essa data em cada academia.
+- **COB-10** Academia nova começa em teste, em um plano ou isenta. Quando os dias contam está em COB-15. O teste tem um último dia, e a equipe pode mudar essa data em cada academia.
 - **COB-11** A equipe ajusta quantos dias dura o teste (padrão 14) e quantos dias depois dele o sistema pausa (padrão 7; vazio só avisa). Os dias do teste valem para os próximos; o prazo da pausa vale para todos.
 - **COB-12** O Início avisa a gestão nos 5 últimos dias do teste e depois dele, com a data da pausa. A equipe também é avisada, até 30 dias depois do fim.
 - **COB-13** Em teste ou depois dele, a gestão escolhe o plano e o dia de vencimento em Plano e cobrança. O plano precisa caber no uso atual. A primeira mensalidade é a do primeiro vencimento depois do fim do teste.
 - **COB-14** Pausada, a academia não entra nas telas do sistema: a gestão vê a escolha de plano, e o professor, o pedido para falar com ela. A TV mostra só o nome da academia, e o treino no celular some. Nada é apagado, e tudo volta quando ela escolhe um plano ou a equipe muda a data. Com uma aula em andamento, a pausa espera a aula acabar. Site e área do aluno continuam.
+- **COB-15** Os dias do teste contam da primeira TV conectada. Sem TV em 30 dias, começam sozinhos. Quando a equipe escolhe a data à mão, vale a data.
+- **COB-16** Um plano pode ser reservado para uma academia. Só ela vê e contrata, e ele não aparece na página de venda.
+- **COB-17** O Início avisa a gestão e a equipe nos 3 dias antes do vencimento. A equipe tem a mensagem pronta de WhatsApp para cada mensalidade em aberto e para cada teste no fim, acabado ou em pausa.
+- **COB-18** A gestão ou a equipe preenche os dados da contratação: WhatsApp, CPF ou CNPJ, nome e e-mail da nota. São opcionais, mas a nota fiscal depende deles.
 
 ## Critérios de aceite
 
@@ -37,9 +41,10 @@ A equipe do Treino na TV cobra cada unidade por mês, e a gestão vê o plano, o
 
 ## Fora desta spec
 
-Cobrança automática todo mês e nota fiscal. Cartão e baixa automática estão na [spec 24](24-pagamento-online.md).
+Cartão automático está na [spec 24](24-pagamento-online.md) e nota fiscal, na [28](28-nota-fiscal.md).
 
 ## Decisões
 
+- 31/12/2026, Rafael: "Faça todas sem perguntar", sobre a lista de 10 ideias. Entram COB-15 a 18. Os 30 dias de espera pela TV são proposta do Claude, para uma academia não usar o resto do sistema de graça sem conectar TV.
 - 31/12/2026, Rafael: sem plano grátis, com isenção para academias escolhidas e teste com prazo ajustável. Escolheu "Pausar após 7 dias" quando o teste acaba sem plano. Os 14 dias, os avisos e a escolha do plano pela gestão são proposta do Claude.
 - 30/12/2026, Rafael: "Faz as telas do protótipo de 1 a 7 sem perguntar". As regras abaixo do que o protótipo mostra são escolha do Claude, para ele rever depois de usar.

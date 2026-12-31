@@ -17,6 +17,7 @@ A gestão matricula o aluno em um plano da academia, vê quem pagou e cobra pelo
 - **MEN-07** A academia cadastra a própria chave Pix. O dinheiro vai direto para a conta dela, sem passar pelo Treino na TV.
 - **MEN-08** Atraso avisa no Início da gestão. A ficha do aluno nunca é bloqueada.
 - **MEN-09** Apagar o aluno apaga as cobranças dele, e a tela diz isso antes.
+- **MEN-10** O Início da gestão avisa quantos alunos têm mensalidade para vencer em até 3 dias. O lembrete de WhatsApp é o mesmo botão Cobrar.
 
 ## Critérios de aceite
 

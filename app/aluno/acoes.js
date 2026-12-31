@@ -1,9 +1,13 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { enviarEmail, temEmail } from "../../lib/servidor/correio.js";
+import { anotar } from "../../lib/servidor/erros.js";
 import { revalidatePath } from "next/cache";
 import * as area from "../../lib/servidor/area.js";
 import { aceitar, FALTA_ACEITE, legalNoAr } from "../../lib/servidor/legal.js";
+import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
 import { obterBanco } from "../../lib/servidor/banco.js";
 import { apagarCodigoDoAluno, exigirAluno, guardarCodigoDoAluno, lerCodigoDoAluno } from "../../lib/servidor/sessaodoaluno.js";
 
@@ -13,6 +17,14 @@ export async function entrar(_, form) {
   if (!r.ok) return { ...r, email: texto(form, "email") };
   await guardarCodigoDoAluno(r.codigo);
   redirect("/aluno");
+}
+// ARE-11. Depois da resposta: o tempo não revela se a conta existe.
+export async function recuperar(_, form) {
+  const email = limparEmail(texto(form, "email")), erro = erroEmail(email);
+  if (erro) return { erro, email };
+  if (!temEmail()) return { erro: "O envio de e-mail não está ligado. Peça o link para o seu professor.", email };
+  after(async () => { try { await area.recuperarAcesso(obterBanco(), { email }, { enviar: enviarEmail }); } catch (e) { await anotar("e-mail de acesso", e); } });
+  return { ok: true };
 }
 export async function criar(_, form) {
   const aceita = form.get("aceita") === "sim";

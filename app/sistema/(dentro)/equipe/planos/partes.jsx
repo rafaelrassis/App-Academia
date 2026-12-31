@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { apagarPlano, guardarPlano, guardarRecebedor, guardarRegra, marcar } from "../acoes";
+import { apagarPlano, emitir, guardarPlano, verNota, guardarRecebedor, guardarRegra, marcar } from "../acoes";
 import { usePedido } from "../../pedido";
 import e from "../../../sistema.module.css";
 
 const dadosDe = (form) => Object.fromEntries(new FormData(form));
 
-export function EditarPlano({ plano }) {
+export function EditarPlano({ plano, academias }) {
   const dlg = useRef(null), router = useRouter();
   const { pede, erro, indo } = usePedido();
   const mandar = (ev) => { ev.preventDefault(); const form = ev.currentTarget; pede(() => guardarPlano({ ...dadosDe(form), id: plano?.id }), () => { dlg.current.close(); if (!plano) form.reset(); router.refresh(); }); };
@@ -26,6 +26,7 @@ export function EditarPlano({ plano }) {
             <label className={e.campo}>TVs<input className={e.fld} name="tvs" type="number" min="1" max="20" required defaultValue={plano?.tvs ?? 2} /></label>
             <label className={e.campo}>Professores<input className={e.fld} name="professores" type="number" min="1" max="999" placeholder="Sem limite" defaultValue={plano?.professores} /></label>
           </div>
+          <label className={e.campo}>Quem pode contratar<select className={e.fld} name="reservado" defaultValue={plano?.reservado ?? ""}><option value="">Todas as academias</option>{academias.map((a) => <option key={a.id} value={a.id}>Só {a.nome}</option>)}</select></label>
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button><button className={e.pri} disabled={indo}>{indo ? "Aguarde…" : "Salvar"}</button></div>
         </form>
@@ -40,6 +41,14 @@ function Botao({ texto, rotulo, classe, fazer }) {
   return <><button type="button" className={classe} disabled={indo} aria-label={rotulo} onClick={() => pede(fazer, () => router.refresh())}>{texto}</button>{erro && <p className={e.erro} role="alert">{erro}</p>}</>;
 }
 export const Apagar = ({ id, nome }) => <Botao texto="Tirar" rotulo={`Tirar: ${nome}`} classe={e.perigo} fazer={() => apagarPlano({ id })} />;
+// NOT-02 e 04
+export function Nota({ m, nome }) {
+  const n = m.nota;
+  if (!n || n.situacao === "erro_autorizacao" || n.teste) return <>{n && <span className={e.quem}><span className={`${e.mut} ${e.peq}`}>{n.situacao === "erro_autorizacao" ? `Nota recusada: ${n.erro}` : "Nota de teste, sem valor fiscal"}</span></span>}{n?.url && <a className={e.btn} href={n.url} target="_blank" rel="noreferrer">Ver teste</a>}{n?.situacao === "processando_autorizacao" && <Botao texto="Conferir nota" rotulo={`Conferir nota: ${nome}`} classe={e.btn} fazer={() => verNota({ id: m.id })} />}{m.semDocumento ? <span className={`${e.mut} ${e.peq}`}>Falta o CNPJ para a nota</span> : <Botao texto="Emitir nota" rotulo={`Emitir nota: ${nome}`} classe={e.btn} fazer={() => emitir({ id: m.id })} />}</>;
+  if (n.situacao === "processando_autorizacao") return <Botao texto="Conferir nota" rotulo={`Conferir nota: ${nome}`} classe={e.btn} fazer={() => verNota({ id: m.id })} />;
+  if (n.situacao === "cancelado") return <span className={e.selo}>Nota cancelada</span>;
+  return n.url ? <a className={e.btn} href={n.url} target="_blank" rel="noreferrer" aria-label={`Nota ${n.numero}: ${nome}`}>Nota {n.numero}</a> : <span className={e.selo}>Nota {n.numero}</span>;
+}
 export const Marcar = ({ id, paga, nome }) => <Botao texto={paga ? "Desfazer" : "Marcar como paga"} rotulo={`${paga ? "Desfazer" : "Marcar como paga"}: ${nome}`} classe={e.btn} fazer={() => marcar({ id, paga: !paga })} />;
 
 // COB-11

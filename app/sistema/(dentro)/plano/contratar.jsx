@@ -13,7 +13,7 @@ export default function Contratar({ planos, situacao: s }) {
   const dlg = useRef(null);
   const [plano, setPlano] = useState(null), [dia, setDia] = useState(10);
   const { pede, erro, indo, setErro } = usePedido();
-  const texto = s.tipo === "teste" ? `Você só paga depois do teste, que vai até ${dataBR(s.ate)}.` : s.pausaEm && s.tipo === "acabou" ? `Sem um plano, o sistema pausa em ${dataBR(s.pausaEm)}. Nada é apagado.` : "O sistema volta na hora, com tudo como estava.";
+  const texto = s.espera ? `Você só paga depois dos ${s.espera} dias de teste, contados de hoje.` : s.tipo === "teste" ? `Você só paga depois do teste, que vai até ${dataBR(s.ate)}.` : s.pausaEm && s.tipo === "acabou" ? `Sem um plano, o sistema pausa em ${dataBR(s.pausaEm)}. Nada é apagado.` : "O sistema volta na hora, com tudo como estava.";
   return (
     <section className={e.cx}>
       <h2>Escolha seu plano</h2>
@@ -28,7 +28,7 @@ export default function Contratar({ planos, situacao: s }) {
       <dialog ref={dlg} className={e.dlg} aria-labelledby="contratar-t">
         <form onSubmit={(ev) => { ev.preventDefault(); pede(() => contratarPlano({ plano: plano.id, dia }), () => location.assign("/sistema/plano")); }}>
           <h2 id="contratar-t">Contratar {plano?.nome}</h2>
-          <p className={e.mut}>{plano && reais(plano.centavos)} por mês. A primeira mensalidade é a do primeiro vencimento depois {s.tipo === "teste" ? `de ${dataBR(s.ate)}` : "de hoje"}. Sem multa para cancelar.</p>
+          <p className={e.mut}>{plano && reais(plano.centavos)} por mês. A primeira mensalidade é a do primeiro vencimento depois {s.espera ? "do teste" : s.tipo === "teste" ? `de ${dataBR(s.ate)}` : "de hoje"}. Sem multa para cancelar.</p>
           <label className={e.campo}>Vence no dia<select className={e.fld} value={dia} onChange={(ev) => setDia(ev.target.value)}>{Array.from({ length: 28 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button><button className={e.pri} disabled={indo}>{indo ? "Aguarde…" : "Contratar"}</button></div>

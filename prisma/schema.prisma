@@ -50,6 +50,16 @@ model Academia {
   cobraDesde    String?
   /// Último dia do teste, AAAA-MM-DD. Sem plano e sem esta data, a academia é isenta (COB-09 e 10).
   testeAte      String?
+  /// Dias de teste que ainda não começaram: contam da primeira TV conectada (COB-15).
+  testeDias     Int?
+  testeEm       DateTime?
+  contratouEm   DateTime?
+  /// Quem contrata: WhatsApp, e os dados da nota fiscal (COB-18).
+  contato       String          @default("")
+  razao         String          @default("")
+  documento     String          @default("")
+  emailNota     String          @default("")
+  assinatura    Assinatura?
   mensalidades  Mensalidade[]
   fundos        Fundo[]
   layouts       Layout[]
@@ -426,6 +436,65 @@ model Plano {
   arquivadoEm DateTime?
   criadoEm    DateTime   @default(now())
   academias   Academia[]
+  /// Só esta academia vê e contrata (COB-16). Vazio: todas.
+  reservadoId String?
+}
+
+/// Cartão automático da academia, no Mercado Pago (PAG-08).
+model Assinatura {
+  academiaId String   @id
+  academia   Academia @relation(fields: [academiaId], references: [id], onDelete: Cascade)
+  mpId       String   @unique
+  email      String
+  /// pending, authorized, paused ou cancelled, como no Mercado Pago.
+  situacao   String
+  centavos   Int
+  falhou     Boolean  @default(false)
+  url        String
+  criadaEm   DateTime @default(now())
+}
+
+/// Nota fiscal de uma mensalidade (spec 28). `situacao` é a da Focus NFe.
+model Nota {
+  mensalidadeId String      @id
+  mensalidade   Mensalidade @relation(fields: [mensalidadeId], references: [id], onDelete: Cascade)
+  situacao      String
+  /// Emitida no ambiente de testes, sem valor fiscal.
+  teste         Boolean
+  numero        String      @default("")
+  url           String      @default("")
+  erro          String      @default("")
+  criadaEm      DateTime    @default(now())
+
+  @@index([situacao])
+}
+
+/// Quem emite. Uma linha só. `chave` é cifrada, como a do Mercado Pago.
+model ConfigDeNota {
+  id         Int       @id @default(1)
+  chave      String
+  producao   Boolean   @default(false)
+  automatica Boolean   @default(false)
+  desde      DateTime?
+  dados      Json
+}
+
+/// Página de venda (spec 27). Uma linha só.
+model PaginaDeVenda {
+  id       Int     @id @default(1)
+  noAr     Boolean @default(false)
+  whatsapp String  @default("")
+}
+
+model PedidoDeTeste {
+  id           String    @id @default(uuid())
+  academia     String
+  nome         String
+  telefone     String
+  criadoEm     DateTime  @default(now())
+  respondidoEm DateTime?
+
+  @@index([criadoEm])
 }
 
 /// Uma por mês (COB-04). Guarda o nome e o valor da época.
@@ -442,6 +511,7 @@ model Mensalidade {
   /// "online" quando veio do Mercado Pago (PAG-04).
   forma      String?
   pagamento  String?
+  nota       Nota?
 
   @@unique([academiaId, mes])
   @@index([pagaEm, venceEm])

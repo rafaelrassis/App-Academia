@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { alunoAtual } from "../../../lib/servidor/sessaodoaluno.js";
 import Formulario from "../formulario";
+import { temEmail } from "../../../lib/servidor/correio.js";
 import Rodape from "../../termos/rodape";
 import a from "../../t/[codigo]/aluno.module.css";
 
@@ -13,7 +14,8 @@ export default async function Entrar() {
       <h1>Área do aluno</h1>
       <p className={a.mut}>Entre para ver sua ficha, seu histórico e suas mensalidades.</p>
       <Formulario />
-      <p className={a.mut}>Primeira vez ou esqueceu a senha? Peça o link de login para o seu professor. É da equipe da academia? <a href="/sistema/entrar" style={{ color: "#f5f6f7" }}>Entre por aqui</a>.</p>
+      {temEmail() && <a href="/aluno/recuperar" style={{ color: "#f5f6f7" }}>Esqueci minha senha</a>}
+      <p className={a.mut}>{temEmail() ? "Primeira vez?" : "Primeira vez ou esqueceu a senha?"} Peça o link de login para o seu professor. É da equipe da academia? <a href="/sistema/entrar" style={{ color: "#f5f6f7" }}>Entre por aqui</a>.</p>
       <Rodape />
     </main>
   );

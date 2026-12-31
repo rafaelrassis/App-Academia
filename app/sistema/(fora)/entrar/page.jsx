@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { contaAtual } from "../../../../lib/servidor/sessao.js";
 import { entrar } from "../../acoes";
+import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { lerPagina } from "../../../../lib/servidor/vendas.js";
 import Formulario from "../formulario";
 import e from "../../sistema.module.css";
 
@@ -24,6 +26,7 @@ export default async function Entrar({ searchParams }) {
     >
       <Link className={e.btn} href="/sistema/criar-conta">Criar conta</Link>
       <Link className={e.lk} href="/sistema/recuperar">Esqueci minha senha</Link>
+      {(await lerPagina(obterBanco())).noAr && <a className={e.lk} href="/planos">Conhecer o Treino na TV e os planos</a>}
       <a className={e.lk} href="/sistema/tv">Esta tela é uma TV</a>
     </Formulario>
   );
