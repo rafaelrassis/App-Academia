@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { legalNoAr } from "../../../../lib/servidor/legal.js";
 import { lerConvite } from "../../../../lib/servidor/contas.js";
 import { contaAtual } from "../../../../lib/servidor/sessao.js";
 import { aceitarConvite, usarConvite } from "../../acoes";
@@ -25,6 +26,7 @@ export default async function Convite({ searchParams }) {
   return (
     <Formulario
       acao={aceitarConvite}
+      aceite={!!(await legalNoAr(obterBanco()))}
       codigo={codigo}
       titulo={gestao ? "Criar conta de gestão" : "Criar conta de professor"}
       texto={`Convite da academia ${c.academia}. Seu acesso já está aprovado${c.soEdita ? ", como quem só edita: monta treinos, mas não envia para a TV" : ""}.`}

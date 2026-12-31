@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { alunoAtual } from "../../../lib/servidor/sessaodoaluno.js";
 import Formulario from "../formulario";
+import Rodape from "../../termos/rodape";
 import a from "../../t/[codigo]/aluno.module.css";
 
 export const metadata = { title: "Área do aluno", robots: { index: false } };
@@ -13,6 +14,7 @@ export default async function Entrar() {
       <p className={a.mut}>Entre para ver sua ficha, seu histórico e suas mensalidades.</p>
       <Formulario />
       <p className={a.mut}>Primeira vez ou esqueceu a senha? Peça o link de login para o seu professor. É da equipe da academia? <a href="/sistema/entrar" style={{ color: "#f5f6f7" }}>Entre por aqui</a>.</p>
+      <Rodape />
     </main>
   );
 }

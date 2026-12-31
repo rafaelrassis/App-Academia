@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
+import { telaQuebrou } from "./acoes";
 import e from "./sistema.module.css";
 
-export default function Erro({ reset }) {
+export default function Erro({ error, reset }) {
+  // ERR-01: com `digest`, a falha foi no servidor e já está registrada.
+  useEffect(() => { if (error && !error.digest) telaQuebrou({ onde: location.pathname, mensagem: error.message }).catch(() => {}); }, [error]);
   return (
     <main className={e.main}>
       <div className={e.pilha}>

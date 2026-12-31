@@ -44,3 +44,5 @@
 .qr { display: block; width: min(240px, 100%); margin: 0 auto; border-radius: 12px; }
 .valor { font: 700 44px/1 "Barlow Condensed", Arial, sans-serif; }
 .todas { flex-wrap: wrap; }
+.aceite { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; }
+.aceite input { flex: none; width: 24px; height: 24px; accent-color: var(--acc); }

@@ -12,12 +12,14 @@ import { trocarConteudo, voltarProgramacao } from "../../lib/servidor/envios.js"
 import { aceitarComConta, academiaDoCadastro, trocarUnidade } from "../../lib/servidor/unidades.js";
 import { vagaDeProfessor } from "../../lib/servidor/cobranca.js";
 import { enviarEmail, temEmail } from "../../lib/servidor/correio.js";
+import { aceitar, FALTA_ACEITE, legalNoAr } from "../../lib/servidor/legal.js";
+import { anotar } from "../../lib/servidor/erros.js";
 import { erroEmail, limparEmail } from "../../lib/servidor/validacao.js";
 import { apagarCodigo, contaAtual, exigirConta, exigirGestao, guardarCodigo, lerCodigo } from "../../lib/servidor/sessao.js";
 
 // Depois da resposta: nem a demora nem uma falha de e-mail revelam se a conta existe.
 const semEsperar = (fazer) => after(async () => {
-  try { await fazer(); } catch (e) { console.error("[acesso]", e.message); }
+  try { await fazer(); } catch (e) { await anotar("e-mail de acesso", e); }
 });
 const correio = { enviar: async (carta) => semEsperar(() => enviarEmail(carta)) };
 
@@ -42,7 +44,8 @@ export async function criarConta(_, form) {
   const banco = obterBanco();
   if (!(await academiaDoCadastro(banco, dados.unidade))) return { erro: acesso.SEM_UNIDADE, nome: limpo.nome, email: limpo.email };
   if (!temEmail()) {
-    const r = await acesso.cadastrarSemEmail(banco, dados);
+    if ((await legalNoAr(banco)) && form.get("aceita") !== "sim") return { erro: FALTA_ACEITE, nome: limpo.nome, email: limpo.email }; // LEG-04
+    const r = await acesso.cadastrarSemEmail(banco, { ...dados, aceita: form.get("aceita") === "sim" });
     return r.erro ? { ...r, nome: limpo.nome, email: limpo.email } : r;
   }
   semEsperar(() => acesso.cadastrar(banco, dados, { enviar: enviarEmail }));
@@ -67,8 +70,9 @@ export async function trocarSenha(_, form) {
 }
 
 export async function aceitarConvite(_, form) {
-  const dados = { codigo: form.get("codigo"), nome: form.get("nome"), email: form.get("email"), senha: form.get("senha") };
-  const r = await contas.aceitarConvite(obterBanco(), dados);
+  const dados = { codigo: form.get("codigo"), nome: form.get("nome"), email: form.get("email"), senha: form.get("senha"), aceita: form.get("aceita") === "sim" };
+  const falta = !dados.aceita && (await legalNoAr(obterBanco())); // LEG-04
+  const r = falta ? { erro: FALTA_ACEITE } : await contas.aceitarConvite(obterBanco(), dados);
   return r.ok ? r : { ...r, nome: String(dados.nome ?? ""), email: String(dados.email ?? "") };
 }
 
@@ -146,4 +150,16 @@ export async function usarConvite(_, form) {
   if (r.erro) return r;
   revalidatePath("/sistema", "layout");
   redirect("/sistema");
+}
+
+// LEG-05
+export async function aceitarTermos() {
+  const conta = await exigirConta();
+  const r = await aceitar(obterBanco(), { contaId: conta.id });
+  revalidatePath("/sistema", "layout");
+  return r;
+}
+// ERR-01: a tela quebrou no aparelho. Só de quem está dentro, para ninguém de fora encher a lista.
+export async function telaQuebrou({ onde, mensagem }) {
+  if (await contaAtual()) await anotar(`tela ${String(onde).split("?")[0].replace(/[0-9a-f-]{16,}/g, "[id]").slice(0, 100)}`, String(mensagem).slice(0, 1000));
 }

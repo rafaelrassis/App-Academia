@@ -3,6 +3,8 @@ node_modules
 .env*
 !.env.example
 .vercel
+/backup
+*.ndjson.gz
 AGENTS.md
 
 # Copiado por scripts/leitor.mjs

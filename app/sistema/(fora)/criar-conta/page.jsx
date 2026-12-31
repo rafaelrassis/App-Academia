@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { temEmail } from "../../../../lib/servidor/correio.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
+import { legalNoAr } from "../../../../lib/servidor/legal.js";
 import { academiaDoCadastro } from "../../../../lib/servidor/unidades.js";
 import { SEM_UNIDADE } from "../../../../lib/servidor/acesso.js";
 import { criarConta } from "../../acoes";
@@ -15,6 +16,7 @@ export default async function CriarConta({ searchParams }) {
   return (
     <Formulario
       acao={criarConta}
+      aceite={!comEmail && !!(await legalNoAr(obterBanco()))}
       codigo={unidade ? String(unidade) : undefined}
       titulo="Criar conta"
       texto={`${academia.nome}. ${comEmail ? "Depois de confirmar o e-mail, a gestão aprova o seu acesso." : "A gestão aprova o seu acesso."}`}

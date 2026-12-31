@@ -1,0 +1,8 @@
+.pg { max-width: 680px; gap: 22px; }
+.pg section { display: grid; gap: 10px; }
+.pg ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+.pg a, .rodape a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.rodape { display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 14px; color: #a3a9b2; }
+.rodape a { display: inline-flex; align-items: center; min-height: 44px; }
+.leia { display: grid; gap: 12px; justify-items: start; }
+.leia a, .aceite a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

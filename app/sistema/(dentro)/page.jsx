@@ -14,6 +14,8 @@ import { contarAtrasadas } from "../../../lib/servidor/cobranca.js";
 import { contarAlunosAtrasados } from "../../../lib/servidor/mensalidades.js";
 import { listarDominios } from "../../../lib/servidor/site.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
+import { lerBackups } from "../../../lib/servidor/backup.js";
+import { lerErros } from "../../../lib/servidor/erros.js";
 import { listarAulas } from "../../../lib/servidor/aulas.js";
 import { listarAnuncios } from "../../../lib/servidor/anuncios.js";
 import { contarInteressados } from "../../../lib/servidor/interessados.js";
@@ -40,6 +42,7 @@ export default async function Inicio({ searchParams }) {
   // PDF-17
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
   const [dominios, devendo, interessados, anuncios, atrasadas, feriado, novos, doDia, proximo] = await Promise.all([listarDominios(banco, conta), contarAlunosAtrasados(banco, conta, dataDeHoje), contarInteressados(banco, conta), gestao ? listarAnuncios(banco, conta) : [], contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
+  const [semBackup, falhas] = conta.equipe ? [(await lerBackups(banco, conta)).atrasado, (await lerErros(banco, conta)).length] : [false, 0];
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -63,6 +66,8 @@ export default async function Inicio({ searchParams }) {
     ...anuncios.map((a) => [a, a.ativo ? pertoDoFim(a, dataDeHoje) : null]).filter(([, n]) => n !== null).slice(0, 3).map(([a, n]) => ({ chave: `a-${a.id}`, titulo: `Anúncio ${a.anunciante || a.titulo}`, texto: `${n < 0 ? `Venceu ${n === -1 ? "ontem" : `há ${-n} dias`}` : n === 0 ? "Último dia hoje" : n === 1 ? "Vence amanhã" : `Vence em ${n} dias`}. Mande o comprovante e combine a renovação`, href: "/sistema/propaganda" })), // INI-13
     ...dominios.filter((s) => !s.dominioNoAr && !s.dominioDns).map((s) => ({ chave: `d-${s.academiaId}`, titulo: `Domínio ${s.dominio}`, texto: `A ${s.academia.nome} pediu para ligar`, href: "/sistema/equipe/academias" })), // SIT-09
     ...(novos ? [{ chave: "equipe", titulo: novos === 1 ? "1 formato novo" : `${novos} formatos novos`, texto: "Documento de academia esperando a equipe liberar", href: "/sistema/equipe" }] : []),
+    ...(semBackup ? [{ chave: "backup", titulo: "Sem backup recente", texto: "A última cópia do banco tem mais de 36 horas", href: "/sistema/equipe/saude" }] : []), // BKP-05
+    ...(falhas ? [{ chave: "falhas", titulo: falhas === 1 ? "1 falha no sistema" : `${falhas} falhas no sistema`, texto: "Veja o que quebrou e marque como resolvido", href: "/sistema/equipe/saude" }] : []), // ERR-03
     ...(feriado ? [{ chave: "feriado", titulo: `${feriado.nome}, ${feriado.data === dataDeHoje ? "hoje" : dataCurta(feriado.data).toLowerCase()}`, texto: `${feriado.facultativo ? "Ponto facultativo" : "Feriado nacional"}. A academia abre?`, href: `/sistema/calendario?mes=${feriado.data.slice(0, 7)}&feriado=${feriado.data}` }] : []), // CAL-13
     // INI-04
     ...treinos.filter((t) => t.conferir).map((t) => ({ chave: `c-${t.id}`, titulo: t.nome, texto: `O professor deixou ${paraConferir(t.conferir)}`, href: `/sistema/treinos/${t.id}` })),

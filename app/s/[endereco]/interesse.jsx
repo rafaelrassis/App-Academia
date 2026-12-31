@@ -7,7 +7,7 @@ import { pedir } from "./acoes";
 import p from "./site.module.css";
 
 // SIT-07
-export default function Interesse({ endereco, academia, noAr }) {
+export default function Interesse({ endereco, academia, noAr, politica }) {
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState("");
   const [foi, setFoi] = useState(false);
@@ -30,7 +30,7 @@ export default function Interesse({ endereco, academia, noAr }) {
           <label>WhatsApp<input name="telefone" type="tel" required maxLength={25} autoComplete="tel" placeholder="(11) 99999-8888" /></label>
           <label className={p.toda}>Mensagem (opcional)<textarea name="mensagem" maxLength={LIMITE_SITE.mensagem} rows={3} placeholder="Horário que prefere, o que procura" /></label>
           <label className={p.nao} aria-hidden="true">Apelido<input name="apelido" tabIndex={-1} autoComplete="off" /></label>
-          <p className={`${p.mut} ${p.toda}`}>A {academia} usa estes dados só para falar com você. Não escreva informações de saúde.</p>
+          <p className={`${p.mut} ${p.toda}`}>A {academia} usa estes dados só para falar com você. Não escreva informações de saúde.{politica && <> <a href="/privacidade" target="_blank">Política de privacidade</a></>}</p>
           {erro && <p className={`${p.falha} ${p.toda}`} role="alert">{erro}</p>}
           <button disabled={indo}>{indo ? "Enviando…" : "Quero que me chamem"}</button>
         </form>

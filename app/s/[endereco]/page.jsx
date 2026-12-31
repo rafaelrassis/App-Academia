@@ -2,6 +2,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { obterBanco } from "../../../lib/servidor/banco.js";
 import { contaAtual } from "../../../lib/servidor/sessao.js";
+import { legalNoAr } from "../../../lib/servidor/legal.js";
 import { abrirSite } from "../../../lib/servidor/site.js";
 import { iniciais } from "../../sistema/papeis";
 import { rotuloFormato } from "../../../lib/treino.js";
@@ -22,6 +23,7 @@ export default async function Site({ params }) {
   const { endereco } = await params, s = await ler(endereco);
   if (!s && endereco.includes(".")) redirect("/sistema"); // domínio que não é de site: abre o sistema
   if (!s) notFound();
+  const politica = await legalNoAr(obterBanco());
   const zap = s.whatsapp && `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(`Olá! Vi o site da ${s.nome} e quero saber mais.`)}`;
   const mapa = s.onde && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.onde)}`;
   return (
@@ -55,12 +57,13 @@ export default async function Site({ params }) {
             <ul className={p.gente}>{s.professores.map((c) => <li key={c.id}>{c.foto ? <img src={s.noAr ? `/s/foto/${c.foto.id}` : `/sistema/foto/${c.foto.id}`} alt="" /> : <span aria-hidden="true">{iniciais(c.nome)}</span>}<div><b>{c.nome}</b>{c.cref && <small>CREF {c.cref}</small>}</div></li>)}</ul>
           </section>
         )}
-        {s.interesse && <Interesse endereco={s.endereco} academia={s.nome} noAr={s.noAr} />}
+        {s.interesse && <Interesse endereco={s.endereco} academia={s.nome} noAr={s.noAr} politica={!!politica} />}
       </main>
       <footer className={p.pe}>
         <b>{s.nome}</b>
         {s.onde && <a href={mapa}>{s.onde}</a>}
         {s.instagram && <a href={`https://instagram.com/${s.instagram}`}>@{s.instagram}</a>}
+        {politica && <a href="/privacidade">Privacidade</a>}
       </footer>
     </div>
   );

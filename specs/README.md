@@ -36,6 +36,8 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 22 | [Matrícula e mensalidade do aluno](22-mensalidade-do-aluno.md) | MEN | Aprovada |
 | 23 | [Área do aluno](23-area-do-aluno.md) | ARE | Aprovada |
 | 24 | [Pagamento que se confirma sozinho](24-pagamento-online.md) | PAG | Aprovada |
+| 25 | [Backup e registro de erros](25-backup-e-erros.md) | BKP, ERR | Aprovada |
+| 26 | [Termos de uso e privacidade](26-termos-e-privacidade.md) | LEG | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 

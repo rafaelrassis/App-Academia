@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import * as area from "../../lib/servidor/area.js";
+import { aceitar, FALTA_ACEITE, legalNoAr } from "../../lib/servidor/legal.js";
 import { obterBanco } from "../../lib/servidor/banco.js";
 import { apagarCodigoDoAluno, exigirAluno, guardarCodigoDoAluno, lerCodigoDoAluno } from "../../lib/servidor/sessaodoaluno.js";
 
@@ -14,7 +15,9 @@ export async function entrar(_, form) {
   redirect("/aluno");
 }
 export async function criar(_, form) {
-  const r = await area.criarAcesso(obterBanco(), { codigo: texto(form, "codigo"), email: texto(form, "email"), senha: texto(form, "senha") });
+  const aceita = form.get("aceita") === "sim";
+  if (!aceita && (await legalNoAr(obterBanco()))) return { erro: FALTA_ACEITE, email: texto(form, "email") }; // LEG-04
+  const r = await area.criarAcesso(obterBanco(), { aceita, codigo: texto(form, "codigo"), email: texto(form, "email"), senha: texto(form, "senha") });
   if (!r.ok) return { ...r, email: texto(form, "email") };
   await guardarCodigoDoAluno(r.codigo);
   redirect("/aluno");
@@ -26,6 +29,12 @@ export async function sair() {
 }
 export async function autorizar(dados) {
   const r = await area.autorizarMedidas(obterBanco(), await exigirAluno(), dados ?? {});
+  revalidatePath("/aluno");
+  return r;
+}
+// LEG-05
+export async function aceitarTermos() {
+  const aluno = await exigirAluno(), r = await aceitar(obterBanco(), { alunoId: aluno.id });
   revalidatePath("/aluno");
   return r;
 }

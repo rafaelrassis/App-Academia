@@ -125,6 +125,7 @@ model Conta {
   ultimaId      String?
   foto          FotoDeConta?
   aparelhos     Aparelho[]
+  aceites       Aceite[]
 
   @@index([academiaId, situacao])
 }
@@ -247,6 +248,7 @@ model Aluno {
   sessoes     SessaoDeAluno[]
   feitos      TreinoFeito[]
   medidas     Medida[]
+  aceites     Aceite[]
 
   @@unique([academiaId, email])
   @@index([academiaId, arquivadoEm])
@@ -861,4 +863,60 @@ model ImagemAnuncio {
   anuncio   Anuncio @relation(fields: [anuncioId], references: [id], onDelete: Cascade)
   /// Sempre JPEG.
   dados     Bytes
+}
+
+/// Cópia do banco guardada fora dele (BKP-01). O arquivo fica no depósito, em `caminho`.
+model Backup {
+  id      String    @id @default(uuid())
+  /// "dados" (todo dia) ou "arquivos" (fotos e vídeos, toda semana)
+  tipo    String
+  caminho String    @unique
+  inicio  DateTime
+  /// Vazio: não terminou. `erro` diz por quê.
+  fim     DateTime?
+  bytes   Int       @default(0)
+  linhas  Int       @default(0)
+  erro    String?
+
+  @@index([tipo, inicio])
+}
+
+/// Falha do sistema, agrupada (ERR-01). `chave` junta as iguais.
+model ErroDoSistema {
+  chave       String    @id
+  onde        String
+  mensagem    String
+  vezes       Int       @default(1)
+  primeiraEm  DateTime
+  ultimaEm    DateTime
+  resolvidoEm DateTime?
+  /// Último aviso no celular da equipe (ERR-04).
+  avisadoEm   DateTime?
+
+  @@index([ultimaEm])
+}
+
+/// Quem responde pelo Treino na TV nos termos e na política (LEG-01). Uma linha só.
+model DadosLegais {
+  id        Int     @id @default(1)
+  nome      String
+  documento String
+  email     String
+  cidade    String
+  noAr      Boolean @default(false)
+}
+
+/// Aceite dos termos e da política (LEG-04): de uma conta ou de um aluno.
+model Aceite {
+  id      String   @id @default(uuid())
+  contaId String?
+  conta   Conta?   @relation(fields: [contaId], references: [id], onDelete: Cascade)
+  alunoId String?
+  aluno   Aluno?   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  /// Versão do texto, de lib/legal.js.
+  versao  String
+  em      DateTime
+
+  @@unique([contaId, versao])
+  @@unique([alunoId, versao])
 }

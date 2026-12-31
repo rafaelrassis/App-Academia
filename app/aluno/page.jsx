@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { lerArea } from "../../lib/servidor/area.js";
 import { obterBanco } from "../../lib/servidor/banco.js";
+import { faltaAceitar } from "../../lib/servidor/legal.js";
 import { exigirAluno } from "../../lib/servidor/sessaodoaluno.js";
 import { MEDIDAS, mostraPeso } from "../../lib/aluno.js";
 import { hexDa } from "../../lib/aparencia.js";
@@ -8,7 +9,9 @@ import { dataBR, reais } from "../../lib/cobranca.js";
 import { GraficosDeMedidas } from "../sistema/(dentro)/alunos/evolucao";
 import Grafico from "../sistema/grafico";
 import Treino from "../t/[codigo]/treino";
-import { sair } from "./acoes";
+import Leia from "../termos/leia";
+import Rodape from "../termos/rodape";
+import { aceitarTermos, sair } from "./acoes";
 import Autorizar from "./autorizar";
 import a from "../t/[codigo]/aluno.module.css";
 
@@ -17,11 +20,12 @@ const ABAS = [["ficha", "Ficha"], ["historico", "Histórico"], ["medidas", "Medi
 
 // Spec 23
 export default async function Area({ searchParams }) {
-  const aluno = await exigirAluno(), { ver } = await searchParams, r = await lerArea(obterBanco(), aluno), aba = ABAS.some(([k]) => k === ver) ? ver : "ficha";
+  const aluno = await exigirAluno(), falta = await faltaAceitar(obterBanco(), { alunoId: aluno.id }), { ver } = await searchParams, r = await lerArea(obterBanco(), aluno), aba = ABAS.some(([k]) => k === ver) ? ver : "ficha";
   const meses = Object.entries(r.feitos.reduce((m, f) => { (m[f.dia.slice(0, 7)] ??= []).push(f); return m; }, {}));
   return (
     <main className={a.pg} style={{ "--acc": hexDa(aluno.academia.cor) }}>
       <div className={a.topo}><p className={a.mut}>{aluno.academia.nome}, {aluno.nome.split(" ")[0]}</p><form action={sair}><button className={a.zerar}>Sair</button></form></div>
+      {falta && <Leia fazer={aceitarTermos} classe={a.bloco} botao={a.pri} />}
       <nav className={`${a.abas} ${a.todas}`} aria-label="Área do aluno">{ABAS.map(([k, n]) => <Link key={k} href={k === "ficha" ? "/aluno" : `/aluno?ver=${k}`} aria-current={aba === k ? "page" : undefined}>{n}</Link>)}</nav>
       {aba === "ficha" && (r.ficha?.treinos.length
         ? <Treino academia="Sua ficha" treinos={r.ficha.treinos} publico={aluno.publico} cargas={r.ficha.cargas} feitosHoje={r.ficha.feitos} rodape="As marcas de feito ficam só neste celular. As cargas ficam guardadas, e o seu professor vê." limpar />
@@ -49,6 +53,7 @@ export default async function Area({ searchParams }) {
           {!r.parcelas.length && <p className={a.mut}>Nenhuma mensalidade por aqui.</p>}
         </>
       )}
+      <Rodape><a href="/aluno/dados" download>Baixar meus dados</a></Rodape>
     </main>
   );
 }

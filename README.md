@@ -34,6 +34,17 @@ Sem `RESEND_API_KEY`, os e-mails aparecem no terminal em desenvolvimento. Em pro
 
 Na Vercel, a publicação em produção cria as tabelas sozinha. Se ainda não houver academia, cria também a primeira conta de gestão a partir de `ACADEMIA`, `GESTAO_NOME`, `GESTAO_EMAIL` e `GESTAO_SENHA` (apague a senha depois).
 
+### Backup
+
+Todo dia, às 4h de Brasília, `/sistema/rotina` copia o banco para um depósito privado (Vercel Blob). Para restaurar, baixe os arquivos em **Backup e erros** e use um banco novo e vazio, com o código na mesma versão do backup:
+
+```bash
+DATABASE_URL="postgresql://banco-novo" npm run banco:migrar
+RESTAURAR_EM="postgresql://banco-novo" node scripts/restaurar.mjs dados.ndjson.gz arquivos.ndjson.gz
+```
+
+Confira os dados e só então troque `DATABASE_URL` na Vercel. O arquivo tem dados pessoais: nunca ponha no repositório.
+
 ## Notas de implementação
 
 - **Cache offline**: `/tv` grava o conteúdo em `localStorage` e mostra um selo discreto quando `navigator.onLine` é falso. Na versão real isso vira um Service Worker com revalidação por ETag.

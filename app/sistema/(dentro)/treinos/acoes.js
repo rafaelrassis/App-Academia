@@ -12,6 +12,7 @@ import * as envios from "../../../../lib/servidor/envios.js";
 import { agendarTreino } from "../../../../lib/servidor/programacao.js";
 import { salvarFoto } from "../../../../lib/servidor/fotos.js";
 import { enviarEmail } from "../../../../lib/servidor/correio.js";
+import { anotar } from "../../../../lib/servidor/erros.js";
 import { enviarDocumento } from "../../../../lib/servidor/documentos.js";
 import { LIMITE_DOC } from "../../../../lib/documento.js";
 import * as meses from "../../../../lib/servidor/meses.js";
@@ -141,7 +142,7 @@ export async function mandarDocumento(form) {
   const ator = await exigirConta();
   const arquivo = form.get("arquivo");
   if (!(arquivo instanceof File) || arquivo.size > LIMITE_DOC.bytes) return { erro: "Não deu para enviar este arquivo. Escolha outro." };
-  const r = await enviarDocumento(obterBanco(), ator, { nome: arquivo.name, dados: await arquivo.arrayBuffer() }, { enviar: async (carta) => after(() => enviarEmail(carta).catch((x) => console.error(x.message))) });
+  const r = await enviarDocumento(obterBanco(), ator, { nome: arquivo.name, dados: await arquivo.arrayBuffer() }, { enviar: async (carta) => after(() => enviarEmail(carta).catch((x) => anotar("e-mail de formato novo", x))) });
   if (r.ok) revalidatePath("/sistema/treinos/importar");
   return r;
 }

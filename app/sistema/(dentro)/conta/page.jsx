@@ -5,6 +5,7 @@ import { soEdita } from "../../../../lib/servidor/permissao.js";
 import Avisos from "./avisos";
 import Perfil from "./perfil";
 import Senha from "./senha";
+import Rodape from "../../../termos/rodape";
 import e from "../../sistema.module.css";
 
 export default async function MinhaConta() {
@@ -16,6 +17,7 @@ export default async function MinhaConta() {
       {!soEdita(conta) && <Avisos gestao={conta.papel === "GESTAO"} minutos={conta.academia.avisoAula} />}
       <Senha email={conta.email} />
       <form action={sair} style={{ marginTop: 20 }}><button className={e.btn}>Sair</button></form>
+      <Rodape />
     </>
   );
 }
