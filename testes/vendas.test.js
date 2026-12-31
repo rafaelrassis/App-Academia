@@ -11,6 +11,7 @@ import * as nota from "../lib/servidor/nota.js";
 import * as pag from "../lib/servidor/pagamento.js";
 import { salvarAluno } from "../lib/servidor/alunos.js";
 import { conectarTV, sinal } from "../lib/servidor/tvs.js";
+import { avisarIndicacoes, novidadeDeIndicacao } from "../lib/servidor/indicacao.js";
 import * as ven from "../lib/servidor/vendas.js";
 import { limparDocumento } from "../lib/cobranca.js";
 
@@ -421,4 +422,21 @@ test("IND-06: a indicada testa por mais dias, e a equipe ajusta quantos", async 
   const abre = async (nome, d) => { assert.ok((await abrirAcademia(banco, gestao, { nome, ...d }, em(0))).ok); return (await banco.academia.findFirst({ where: { nome } })).testeDias; };
   await salvarRegra(banco, gestao, { ...regra, diasIndicada: "45" });
   assert.deepEqual([await abre("Sem", {}), await abre("Com", { indicadaPor: id }), await abre("Dita", { indicadaPor: id, dias: "20" })], [14, 45, 20]);
+});
+
+test("IND-07: avisa a gestão de quem indicou uma vez só, e só com pagamento que valeu", async () => {
+  await comPlano();
+  const { paga } = await comIndicada(), foi = [], enviar = async (a, _, r) => { foi.push([a.endereco, r.titulo]); }, avisa = (n) => avisarIndicacoes(banco, { ...em(n), enviar });
+  await banco.aparelho.create({ data: { endereco: "https://fcm.googleapis.com/x", contaId: gestao.id, p256dh: "a", auth: "b" } });
+  assert.equal(await avisa(4), 0);
+  const m = await paga(4);
+  await marcarPaga(banco, gestao, { id: m, paga: false }, em(4)); // engano desfeito
+  assert.equal(await avisa(5), 0);
+  await paga(5);
+  await lerCobranca(banco, gestao, em(5)); // o mês já entrou, e o aviso sai mesmo assim
+  assert.deepEqual((await Promise.all([avisa(6), avisa(6)])).sort(), [0, 1]);
+  assert.deepEqual(foi, [["https://fcm.googleapis.com/x", "Você ganhou um mês grátis"]]);
+  assert.equal(await avisa(7), 0);
+  assert.deepEqual([await novidadeDeIndicacao(banco, gestao, em(8)), await novidadeDeIndicacao(banco, gestao, em(14))], [{ guardados: 0, ganhou: true }, { guardados: 0, ganhou: false }]);
+  assert.deepEqual(await novidadeDeIndicacao(banco, { ...gestao, papel: "PROFESSOR" }, em(8)), { guardados: 0, ganhou: false });
 });

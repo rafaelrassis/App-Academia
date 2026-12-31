@@ -63,7 +63,7 @@ export default function Avisos({ gestao, minutos: inicial }) {
   return (
     <section className={`${e.cx} ${e.pilha} ${e.estreita}`} style={{ marginTop: 20 }}>
       <h2>Avisos neste aparelho</h2>
-      <p className={e.mut}>{valor.minutos ? `Se uma aula ficar ${minutos(valor.minutos)} sem ninguém tocar no controle, você recebe um aviso, mesmo com o app fechado.` : "O aviso de aula esquecida está desligado na academia."}{gestao && " Pedido novo no site da academia também avisa."}</p>
+      <p className={e.mut}>{valor.minutos ? `Se uma aula ficar ${minutos(valor.minutos)} sem ninguém tocar no controle, você recebe um aviso, mesmo com o app fechado.` : "O aviso de aula esquecida está desligado na academia."}{gestao && " Pedido novo no site da academia e mês grátis por indicação também avisam."}</p>
       {gestao && (
         <label className={e.campo}>Avisar da aula sem toque depois de<select className={e.fld} value={valor.minutos} onChange={(ev) => mudar({ minutos: Number(ev.target.value) })}>{AVISOS.map((n) => <option key={n} value={n}>{n ? minutos(n) : "Nunca avisar"}</option>)}</select><span className={e.peq} role="status">Vale para a academia toda. {textoStatus(status)}</span></label>
       )}

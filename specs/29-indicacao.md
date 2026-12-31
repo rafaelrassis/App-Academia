@@ -14,6 +14,7 @@ A academia que já usa o sistema traz outra e ganha por isso.
 - **IND-04** Com o cartão automático ligado, o mês espera, porque o Mercado Pago não pula um mês. A gestão é avisada no Início e usa por um botão, que desliga o cartão e deixa a próxima mensalidade grátis. Depois ela pode ligar o cartão de novo.
 - **IND-05** A equipe pode dizer quem indicou ao abrir a academia ou em Dados, para quem chegou sem o link. Depois de usado, o mês não muda mais. Uma academia não indica a si mesma nem quem a indicou.
 - **IND-06** A indicada testa por mais dias: 30 por padrão, ajustável em Planos e pagamentos, e nunca menos que o teste comum. Vale pelo link e quando a equipe abre a academia dizendo quem indicou. Marcar a indicação depois, em Dados, não muda o teste em curso.
+- **IND-07** Às 10h, a gestão de quem ganhou um mês recebe o aviso no celular, se ligou os avisos em Minha conta. Uma vez por indicada. O Início também mostra, por 7 dias, com o convite para indicar outra.
 
 ## Critérios de aceite
 
@@ -29,3 +30,4 @@ Desconto na mensalidade para a indicada, prêmio em dinheiro e mês grátis para
 
 - 31/12/2026, Rafael: "Sim" para a ideia "indicação com um mês grátis". O mês vale o plano de quem indicou, sem limite de indicadas, por escolha do Claude.
 - 31/12/2026, Rafael: "Sim" para a indicada ter 30 dias de teste em vez de 14.
+- 31/12/2026, Rafael: "Sim" para avisar no celular quando ganhar o mês. O horário é escolha do Claude.

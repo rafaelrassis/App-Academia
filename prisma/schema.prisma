@@ -65,6 +65,8 @@ model Academia {
   indicadaPor      Academia?  @relation("Indicacao", fields: [indicadaPorId], references: [id], onDelete: SetNull)
   indicadas        Academia[] @relation("Indicacao")
   indicacaoUsadaEm DateTime?
+  /// Quando quem indicou foi avisado do mês grátis (IND-07).
+  indicacaoAvisadaEm DateTime?
   pedidosIndicados PedidoDeTeste[]
   mensalidades  Mensalidade[]
   fundos        Fundo[]

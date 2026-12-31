@@ -10,7 +10,7 @@ import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { feriadoPerto } from "../../../lib/servidor/calendario.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
-import { mesesGuardados } from "../../../lib/servidor/indicacao.js";
+import { novidadeDeIndicacao } from "../../../lib/servidor/indicacao.js";
 import { aVencer, avisoDeTeste, contarAtrasadas, contarAVencer, testesNoFim } from "../../../lib/servidor/cobranca.js";
 import { contarPedidosDeTeste } from "../../../lib/servidor/vendas.js";
 import { contarAlunosAtrasados, contarAlunosAVencer } from "../../../lib/servidor/mensalidades.js";
@@ -46,7 +46,7 @@ export default async function Inicio({ searchParams }) {
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
   const [dominios, devendo, interessados, anuncios, atrasadas, feriado, novos, doDia, proximo] = await Promise.all([listarDominios(banco, conta), contarAlunosAtrasados(banco, conta, dataDeHoje), contarInteressados(banco, conta), gestao ? listarAnuncios(banco, conta) : [], contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const [semBackup, falhas] = conta.equipe ? [(await lerBackups(banco, conta)).atrasado, (await lerErros(banco, conta)).length] : [false, 0];
-  const [guardados, vence, vencem, vencendo, pedidosDeTeste, enviou, teste, testes] = await Promise.all([mesesGuardados(banco, conta), aVencer(banco, conta, dataDeHoje), contarAVencer(banco, conta, dataDeHoje), contarAlunosAVencer(banco, conta, dataDeHoje), contarPedidosDeTeste(banco, conta), gestao ? banco.envio.findFirst({ where: { treino: { academiaId: conta.academiaId } }, select: { id: true } }) : true, avisoDeTeste(banco, conta, dataDeHoje), testesNoFim(banco, conta)]);
+  const [{ guardados, ganhou }, vence, vencem, vencendo, pedidosDeTeste, enviou, teste, testes] = await Promise.all([novidadeDeIndicacao(banco, conta), aVencer(banco, conta, dataDeHoje), contarAVencer(banco, conta, dataDeHoje), contarAlunosAVencer(banco, conta, dataDeHoje), contarPedidosDeTeste(banco, conta), gestao ? banco.envio.findFirst({ where: { treino: { academiaId: conta.academiaId } }, select: { id: true } }) : true, avisoDeTeste(banco, conta, dataDeHoje), testesNoFim(banco, conta)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -67,7 +67,7 @@ export default async function Inicio({ searchParams }) {
     ...(atrasadas ? [{ chave: "plano", titulo: atrasadas === 1 ? "1 mensalidade vencida" : `${atrasadas} mensalidades vencidas`, texto: "O sistema continua funcionando. Veja como pagar", href: "/sistema/plano" }] : []), // COB-08
     ...(teste ? [{ chave: "teste", titulo: teste.tipo === "teste" ? fimDoTeste(teste.faltam) : "O teste grátis acabou", texto: teste.pausaEm ? `Escolha um plano. Sem ele, o sistema pausa em ${dataBR(teste.pausaEm)}` : "Escolha um plano para continuar", href: "/sistema/plano" }] : []), // COB-12
     ...(vence ? [{ chave: "vence", titulo: `Mensalidade vence ${vence.venceEm === dataDeHoje ? "hoje" : `em ${dataBR(vence.venceEm)}`}`, texto: `${reais(vence.centavos)}. Veja como pagar`, href: "/sistema/plano" }] : []), // COB-17
-    ...(guardados ? [{ chave: "gratis", titulo: guardados === 1 ? "Você ganhou um mês grátis" : `Você tem ${guardados} meses grátis`, texto: "Pela sua indicação. Veja como usar", href: "/sistema/plano" }] : []), // IND-04
+    ...(guardados ? [{ chave: "gratis", titulo: guardados === 1 ? "Você ganhou um mês grátis" : `Você tem ${guardados} meses grátis`, texto: "Pela sua indicação. Veja como usar", href: "/sistema/plano" }] : ganhou ? [{ chave: "gratis", titulo: "Você ganhou um mês grátis", texto: "Uma academia que você indicou assinou. Indique outra", href: "/sistema/plano" }] : []), // IND-04 e 07
     ...(pedidosDeTeste ? [{ chave: "pedidos-teste", titulo: pedidosDeTeste === 1 ? "1 academia quer testar" : `${pedidosDeTeste} academias querem testar`, texto: "Pedido pela página de venda, esperando resposta", href: "/sistema/equipe/vendas" }] : []), // VEN-04
     ...(vencem ? [{ chave: "vencem", titulo: vencem === 1 ? "1 academia com mensalidade para vencer" : `${vencem} academias com mensalidade para vencer`, texto: "Nos próximos 3 dias. Avise pelo WhatsApp", href: "/sistema/equipe/planos" }] : []), // COB-17
     ...testes.map((t) => ({ chave: `t-${t.id}`, titulo: `Teste da ${t.nome}`, texto: t.tipo === "teste" ? `Acaba em ${dataBR(t.ate)}. Boa hora para falar com a gestão` : t.tipo === "pausada" ? `Pausada desde ${dataBR(t.pausaEm)}, sem plano` : `Acabou em ${dataBR(t.ate)}${t.pausaEm ? `. Pausa em ${dataBR(t.pausaEm)}` : ""}`, href: "/sistema/equipe/academias" })),
