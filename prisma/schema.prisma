@@ -48,6 +48,8 @@ model Academia {
   plano         Plano?          @relation(fields: [planoId], references: [id], onDelete: Restrict)
   venceDia      Int             @default(10)
   cobraDesde    String?
+  /// Último dia do teste, AAAA-MM-DD. Sem plano e sem esta data, a academia é isenta (COB-09 e 10).
+  testeAte      String?
   mensalidades  Mensalidade[]
   fundos        Fundo[]
   layouts       Layout[]
@@ -443,6 +445,14 @@ model Mensalidade {
 
   @@unique([academiaId, mes])
   @@index([pagaEm, venceEm])
+}
+
+/// Prazos do teste grátis (COB-11). Uma linha só; sem ela, valem os de lib/cobranca.js.
+model RegraDeTeste {
+  id         Int  @id @default(1)
+  dias       Int
+  /// Dias depois do teste até pausar; vazio nunca pausa (COB-11).
+  tolerancia Int?
 }
 
 /// Quem recebe o Pix (COB-06). Uma linha só.

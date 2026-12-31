@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { apagarPlano, guardarPlano, guardarRecebedor, marcar } from "../acoes";
+import { apagarPlano, guardarPlano, guardarRecebedor, guardarRegra, marcar } from "../acoes";
 import { usePedido } from "../../pedido";
 import e from "../../../sistema.module.css";
 
@@ -41,6 +41,24 @@ function Botao({ texto, rotulo, classe, fazer }) {
 }
 export const Apagar = ({ id, nome }) => <Botao texto="Tirar" rotulo={`Tirar: ${nome}`} classe={e.perigo} fazer={() => apagarPlano({ id })} />;
 export const Marcar = ({ id, paga, nome }) => <Botao texto={paga ? "Desfazer" : "Marcar como paga"} rotulo={`${paga ? "Desfazer" : "Marcar como paga"}: ${nome}`} classe={e.btn} fazer={() => marcar({ id, paga: !paga })} />;
+
+// COB-11
+export function Teste({ regra }) {
+  const router = useRouter();
+  const { pede, erro, indo } = usePedido();
+  const mandar = (ev) => { ev.preventDefault(); const form = ev.currentTarget; pede(() => guardarRegra(dadosDe(form)), () => router.refresh()); };
+  return (
+    <form key={`${regra.dias}-${regra.tolerancia}`} className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }} onSubmit={mandar}>
+      <div><h2>Teste grátis</h2><p className={`${e.mut} ${e.peq}`}>Os dias de teste valem para as próximas academias. O prazo da pausa vale para todas, também as que já estão em teste.</p></div>
+      <div className={e.agendar}>
+        <label className={e.campo}>Dias de teste<input className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={regra.dias} /></label>
+        <label className={e.campo}>Dias até pausar<input className={e.fld} name="tolerancia" type="number" min="0" max="365" placeholder="Nunca pausa" defaultValue={regra.tolerancia ?? ""} /></label>
+      </div>
+      <p className={e.erro} role="alert">{erro}</p>
+      <div><button className={e.btn} disabled={indo}>{indo ? "Aguarde…" : "Salvar"}</button></div>
+    </form>
+  );
+}
 
 export function Recebedor({ atual }) {
   const router = useRouter();

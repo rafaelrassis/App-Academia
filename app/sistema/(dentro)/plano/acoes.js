@@ -3,7 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { abrirPagamento, conferirPagamento } from "../../../../lib/servidor/pagamento.js";
-import { exigirGestao } from "../../../../lib/servidor/sessao.js";
+import { contratar } from "../../../../lib/servidor/cobranca.js";
+import { avisarTVs } from "../../../../lib/servidor/aviso.js";
+import { contaAtual, exigirGestao } from "../../../../lib/servidor/sessao.js";
+import { after } from "next/server";
+
+// COB-13. Sem exigirGestao, porque vale também com a academia pausada.
+export async function contratarPlano(dados) {
+  const ator = await contaAtual();
+  if (ator?.situacao !== "ATIVA") return { erro: "Entre de novo para continuar." };
+  const r = await contratar(obterBanco(), ator, dados ?? {});
+  if (r.ok) { after(() => avisarTVs(obterBanco(), ator.academiaId)); revalidatePath("/sistema", "layout"); }
+  return r;
+}
+
 
 export async function pagar(id) { return abrirPagamento(obterBanco(), `m-${id}`, { academiaId: (await exigirGestao()).academiaId }); }
 export async function conferir(id, pagamento) {

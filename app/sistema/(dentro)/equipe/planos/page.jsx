@@ -6,7 +6,7 @@ import { dataBR, nomeDoMes, reais } from "../../../../../lib/cobranca.js";
 import { temCofre } from "../../../../../lib/servidor/pagamento.js";
 import ContaMP from "../../contamp";
 import { guardarConta } from "../acoes";
-import { Apagar, EditarPlano, Marcar, Recebedor } from "./partes";
+import { Apagar, EditarPlano, Marcar, Recebedor, Teste } from "./partes";
 import e from "../../../sistema.module.css";
 
 // COB-01, 06 e 07
@@ -33,8 +33,9 @@ export default async function Planos() {
               <div className={e.lin}><EditarPlano plano={{ id: p.id, nome: p.nome, valor: (p.centavos / 100).toFixed(2).replace(".", ","), tvs: p.tvs, professores: p.professores ?? "" }} />{!p._count.academias && <Apagar id={p.id} nome={p.nome} />}</div>
             </div>
           ))}
-          {!r.planos.length && <p className={e.mut} style={{ marginTop: 8 }}>Nenhum plano. Sem plano, a academia usa 2 TVs e nada é cobrado.</p>}
+          {!r.planos.length && <p className={e.mut} style={{ marginTop: 8 }}>Nenhum plano ainda. Sem um, a academia em teste não tem o que escolher no fim.</p>}
         </section>
+        <Teste regra={r.regra} />
         <section className={e.cx}><h2>Em aberto</h2>{abertas.map(linha)}{!abertas.length && <p className={e.mut} style={{ marginTop: 8 }}>Nenhuma mensalidade em aberto.</p>}</section>
         {pagas.length > 0 && <section className={e.cx}><h2>Pagas nos últimos 40 dias</h2>{pagas.map(linha)}</section>}
         <Recebedor atual={r.recebedor && { chave: r.recebedor.chave, nome: r.recebedor.nome, cidade: r.recebedor.cidade }} />

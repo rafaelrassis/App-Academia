@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import * as cobranca from "../../../../lib/servidor/cobranca.js";
 import * as equipe from "../../../../lib/servidor/equipe.js";
@@ -26,7 +28,12 @@ async function faz(acao, dados) {
 export async function abrir(dados) { return faz(equipe.abrirAcademia, dados); }
 export async function gerarGestao(dados) { return faz(equipe.linkDeGestao, dados); }
 export async function gerarSenha(dados) { return faz(equipe.linkDeSenhaPelaEquipe, dados); }
-export async function darPlano(dados) { return faz(cobranca.escolherPlano, dados); }
+export async function darPlano(dados) {
+  const r = await faz(cobranca.escolherPlano, dados);
+  if (r.ok) after(() => avisarTVs(obterBanco(), String(dados.academia))); // COB-14
+  return r;
+}
+export async function guardarRegra(dados) { return faz(cobranca.salvarRegra, dados); }
 export async function guardarPlano(dados) { return faz(cobranca.salvarPlano, dados); }
 export async function apagarPlano(dados) { return faz(cobranca.tirarPlano, dados); }
 export async function guardarRecebedor(dados) { return faz(cobranca.salvarRecebedor, dados); }

@@ -3,17 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { abrir, darPlano, gerarGestao, gerarSenha } from "../acoes";
+import { dataBR } from "../../../../../lib/cobranca.js";
 import { usePedido } from "../../pedido";
 import MostrarLink from "../../contas/link";
 import e from "../../../sistema.module.css";
 
 const GESTAO = { titulo: "Link da gestão", mensagem: "Abra para cuidar da sua academia no Treino na TV:", texto: "Mande para quem vai cuidar da academia. Quem já tem conta entra com ela. Vale 7 dias e uma única vez, e o link anterior deixa de valer." };
 
-export function Abrir() {
+export function Abrir({ planos, dias }) {
   const dlg = useRef(null), router = useRouter();
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(""), [comeca, setComeca] = useState("teste");
   const { pede, erro, indo } = usePedido();
-  const mandar = (ev) => { ev.preventDefault(); const nome = new FormData(ev.currentTarget).get("nome"); pede(() => abrir({ nome }), (r) => { dlg.current.close(); setLink(r.link); router.refresh(); }); };
+  const mandar = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.currentTarget)); pede(() => abrir(d), (r) => { dlg.current.close(); setLink(r.link); router.refresh(); }); };
   return (
     <>
       <button type="button" className={e.pri} onClick={() => dlg.current.showModal()}>Abrir academia</button>
@@ -22,6 +23,10 @@ export function Abrir() {
           <h2 id="abrir-t">Abrir academia ou unidade</h2>
           <p className={e.mut}>Depois aparece um link para a gestão dela. O dono de uma rede abre o link com a conta que já tem.</p>
           <label className={e.campo}>Nome<input className={e.fld} name="nome" required maxLength={60} autoComplete="off" placeholder="Academia Força, Centro" /></label>
+          <div className={e.agendar}>
+            <label className={e.campo}>Começa com<select className={e.fld} name="plano" value={comeca} onChange={(ev) => setComeca(ev.target.value)}><option value="teste">Teste grátis</option><option value="isenta">Isenta</option>{planos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+            {comeca === "teste" && <label className={e.campo}>Dias de teste<input className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={dias} /></label>}
+          </div>
           <p className={e.erro} role="alert">{erro}</p>
           <div className={e.lin}><button type="button" className={e.btn} onClick={() => dlg.current.close()}>Cancelar</button><button className={e.pri} disabled={indo}>{indo ? "Aguarde…" : "Abrir"}</button></div>
         </form>
@@ -35,13 +40,15 @@ export function Academia({ a, planos, aula }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const { pede, erro, indo } = usePedido();
-  const plano = (mudou) => pede(() => darPlano({ academia: a.id, plano: a.planoId, dia: a.venceDia, ...mudou }), () => router.refresh());
+  const plano = (mudou) => pede(() => darPlano({ academia: a.id, dia: a.venceDia, ...mudou }), () => router.refresh());
+  const s = a.situacao;
   return (
     <div className={e.linha}>
-      <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>{a.tvs} {a.tvs === 1 ? "TV" : "TVs"}, {a.contas} {a.contas === 1 ? "conta" : "contas"}<br />{aula}</span>{!a.gestao && <><br /><span className={e.atento}>Esperando a gestão abrir o link</span></>}</div>
+      <div className={e.quem}><b>{a.nome}</b><span className={`${e.mut} ${e.peq}`}>{a.tvs} {a.tvs === 1 ? "TV" : "TVs"}, {a.contas} {a.contas === 1 ? "conta" : "contas"}<br />{aula}</span>{!a.gestao && <><br /><span className={e.atento}>Esperando a gestão abrir o link</span></>}{(s.tipo === "acabou" || s.tipo === "pausada") && <><br /><b className={e.ruim}>{s.tipo === "pausada" ? "Pausada: o teste acabou" : `Teste acabou${s.pausaEm ? `. Pausa em ${dataBR(s.pausaEm)}` : ""}`}</b></>}</div>
       <div className={e.agendar}>
-        <label className={e.campo}>Plano<select className={e.fld} value={a.planoId} disabled={indo} aria-label={`Plano: ${a.nome}`} onChange={(ev) => plano({ plano: ev.target.value })}><option value="">Sem plano</option>{planos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-        <label className={e.campo}>Vence no dia<select className={e.fld} value={a.venceDia} disabled={indo} aria-label={`Vencimento: ${a.nome}`} onChange={(ev) => plano({ dia: ev.target.value })}>{Array.from({ length: 28 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+        <label className={e.campo}>Plano<select className={e.fld} value={a.planoId || (s.ate ? "teste" : "isenta")} disabled={indo} aria-label={`Plano: ${a.nome}`} onChange={(ev) => plano({ plano: ev.target.value })}><option value="teste">Teste grátis</option><option value="isenta">Isenta</option>{planos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+        {s.ate && <label className={e.campo}>Teste até<input key={s.ate} className={e.fld} type="date" defaultValue={s.ate} disabled={indo} aria-label={`Teste até: ${a.nome}`} onBlur={(ev) => ev.target.value && ev.target.value !== s.ate && plano({ plano: "teste", ate: ev.target.value })} /></label>}
+        {a.planoId && <label className={e.campo}>Vence no dia<select className={e.fld} value={a.venceDia} disabled={indo} aria-label={`Vencimento: ${a.nome}`} onChange={(ev) => plano({ plano: a.planoId, dia: ev.target.value })}>{Array.from({ length: 28 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
       </div>
       <button type="button" className={e.btn} disabled={indo} aria-label={`Link da gestão: ${a.nome}`} onClick={() => pede(() => gerarGestao({ id: a.id }), (r) => setLink(r.link))}>Link da gestão</button>
       <p className={e.erro} role="alert">{erro}</p>

@@ -1,7 +1,8 @@
 import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { lerCobranca } from "../../../../lib/servidor/cobranca.js";
-import { dataBR, nomeDoMes, reais } from "../../../../lib/cobranca.js";
+import Contratar from "./contratar";
+import { dataBR, fimDoTeste, nomeDoMes, reais } from "../../../../lib/cobranca.js";
 import Pagar, { Online, Volta } from "./pagar";
 import e from "../../sistema.module.css";
 
@@ -9,11 +10,13 @@ import e from "../../sistema.module.css";
 export default async function Plano({ searchParams }) {
   const q = await searchParams;
   const c = await lerCobranca(obterBanco(), await exigirGestao());
+  const s = c.situacao;
   const uso = (n, limite) => `${n}${limite ? ` de ${limite}` : ", sem limite"}`;
   return (
     <>
-      <div className={e.cab}><h1>Plano e cobrança</h1><p>{c.plano ? `${c.plano.nome}, ${reais(c.plano.centavos)} por mês, vence no dia ${c.venceDia}` : "Nenhum plano escolhido. Nada é cobrado"}</p></div>
+      <div className={e.cab}><h1>Plano e cobrança</h1><p>{c.plano ? `${c.plano.nome}, ${reais(c.plano.centavos)} por mês, vence no dia ${c.venceDia}` : s.tipo === "teste" ? `${fimDoTeste(s.faltam)}, ${dataBR(s.ate)}` : s.ate ? `O teste grátis acabou em ${dataBR(s.ate)}` : "Academia isenta. Nada é cobrado"}</p></div>
       <div className={e.pilha}>
+        {s.ate && <Contratar planos={c.planos} situacao={s} />}
         <section className={e.cx}>
           <h2>Uso</h2>
           <div className={e.linha}><div className={e.quem}><b>TVs</b></div><span>{uso(c.tvs, c.limiteTVs)}</span></div>

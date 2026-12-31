@@ -10,7 +10,7 @@ import { hojeNasTVs } from "../../../lib/servidor/programacao.js";
 import { proximoDia, treinosDoDia } from "../../../lib/servidor/meses.js";
 import { feriadoPerto } from "../../../lib/servidor/calendario.js";
 import { contarDocumentos } from "../../../lib/servidor/documentos.js";
-import { contarAtrasadas } from "../../../lib/servidor/cobranca.js";
+import { avisoDeTeste, contarAtrasadas, testesNoFim } from "../../../lib/servidor/cobranca.js";
 import { contarAlunosAtrasados } from "../../../lib/servidor/mensalidades.js";
 import { listarDominios } from "../../../lib/servidor/site.js";
 import { recadoAgora } from "../../../lib/servidor/recado.js";
@@ -22,6 +22,7 @@ import { contarInteressados } from "../../../lib/servidor/interessados.js";
 import { pertoDoFim, soAds } from "../../../lib/anuncio.js";
 import { juntar } from "../../../lib/treino.js";
 import { casaDa } from "../../../lib/servidor/noar.js";
+import { dataBR, fimDoTeste } from "../../../lib/cobranca.js";
 import { aberta, dataCurta, faixa, noFuso } from "../../../lib/horario.js";
 import { contarMudancas, estadoTreino, paraConferir } from "../../../lib/treino.js";
 import { papelDe } from "../papeis";
@@ -43,6 +44,7 @@ export default async function Inicio({ searchParams }) {
   const dataDeHoje = noFuso(new Date(), casa.fuso).data;
   const [dominios, devendo, interessados, anuncios, atrasadas, feriado, novos, doDia, proximo] = await Promise.all([listarDominios(banco, conta), contarAlunosAtrasados(banco, conta, dataDeHoje), contarInteressados(banco, conta), gestao ? listarAnuncios(banco, conta) : [], contarAtrasadas(banco, conta, dataDeHoje), feriadoPerto(banco, conta, dataDeHoje), contarDocumentos(banco, conta), treinosDoDia(banco, conta, dataDeHoje), proximoDia(banco, conta, dataDeHoje)]);
   const [semBackup, falhas] = conta.equipe ? [(await lerBackups(banco, conta)).atrasado, (await lerErros(banco, conta)).length] : [false, 0];
+  const [teste, testes] = await Promise.all([avisoDeTeste(banco, conta, dataDeHoje), testesNoFim(banco, conta)]);
   const amanha = proximo && Date.parse(proximo.data) - Date.parse(dataDeHoje) === 86_400_000;
   const funcionando = aberta(casa.funcionamento, noFuso(new Date(), casa.fuso));
   // INI-01 e 09
@@ -61,6 +63,8 @@ export default async function Inicio({ searchParams }) {
   const atencao = [
     ...(pedidos ? [{ chave: "pedidos", titulo: pedidos === 1 ? "1 pedido de acesso" : `${pedidos} pedidos de acesso`, texto: "Esperando a sua resposta", href: "/sistema/contas" }] : []),
     ...(atrasadas ? [{ chave: "plano", titulo: atrasadas === 1 ? "1 mensalidade vencida" : `${atrasadas} mensalidades vencidas`, texto: "O sistema continua funcionando. Veja como pagar", href: "/sistema/plano" }] : []), // COB-08
+    ...(teste ? [{ chave: "teste", titulo: teste.tipo === "teste" ? fimDoTeste(teste.faltam) : "O teste grátis acabou", texto: teste.pausaEm ? `Escolha um plano. Sem ele, o sistema pausa em ${dataBR(teste.pausaEm)}` : "Escolha um plano para continuar", href: "/sistema/plano" }] : []), // COB-12
+    ...testes.map((t) => ({ chave: `t-${t.id}`, titulo: `Teste da ${t.nome}`, texto: t.tipo === "teste" ? `Acaba em ${dataBR(t.ate)}. Boa hora para falar com a gestão` : t.tipo === "pausada" ? `Pausada desde ${dataBR(t.pausaEm)}, sem plano` : `Acabou em ${dataBR(t.ate)}${t.pausaEm ? `. Pausa em ${dataBR(t.pausaEm)}` : ""}`, href: "/sistema/equipe/academias" })),
     ...(devendo ? [{ chave: "alunos", titulo: devendo === 1 ? "1 aluno com mensalidade vencida" : `${devendo} alunos com mensalidade vencida`, texto: "Veja quem é e mande o link para pagar", href: "/sistema/mensalidades" }] : []), // MEN-08
     ...(interessados ? [{ chave: "site", titulo: interessados === 1 ? "1 pessoa quer treinar aqui" : `${interessados} pessoas querem treinar aqui`, texto: "Pedido pelo site, esperando resposta", href: "/sistema/interessados" }] : []), // SIT-08
     ...anuncios.map((a) => [a, a.ativo ? pertoDoFim(a, dataDeHoje) : null]).filter(([, n]) => n !== null).slice(0, 3).map(([a, n]) => ({ chave: `a-${a.id}`, titulo: `Anúncio ${a.anunciante || a.titulo}`, texto: `${n < 0 ? `Venceu ${n === -1 ? "ontem" : `há ${-n} dias`}` : n === 0 ? "Último dia hoje" : n === 1 ? "Vence amanhã" : `Vence em ${n} dias`}. Mande o comprovante e combine a renovação`, href: "/sistema/propaganda" })), // INI-13
