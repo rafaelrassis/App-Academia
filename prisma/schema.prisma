@@ -531,6 +531,8 @@ model RegraDeTeste {
   dias       Int
   /// Dias depois do teste até pausar; vazio nunca pausa (COB-11).
   tolerancia Int?
+  /// Dias de teste de quem chega por indicação (IND-06).
+  diasIndicada Int @default(30)
 }
 
 /// Quem recebe o Pix (COB-06). Uma linha só.

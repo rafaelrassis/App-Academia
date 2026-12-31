@@ -57,10 +57,11 @@ export function Teste({ regra }) {
   const { pede, erro, indo } = usePedido();
   const mandar = (ev) => { ev.preventDefault(); const form = ev.currentTarget; pede(() => guardarRegra(dadosDe(form)), () => router.refresh()); };
   return (
-    <form key={`${regra.dias}-${regra.tolerancia}`} className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }} onSubmit={mandar}>
+    <form key={`${regra.dias}-${regra.tolerancia}-${regra.diasIndicada}`} className={`${e.cx} ${e.pilha}`} style={{ gap: 12 }} onSubmit={mandar}>
       <div><h2>Teste grátis</h2><p className={`${e.mut} ${e.peq}`}>Os dias de teste valem para as próximas academias. O prazo da pausa vale para todas, também as que já estão em teste.</p></div>
       <div className={e.agendar}>
         <label className={e.campo}>Dias de teste<input className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={regra.dias} /></label>
+        <label className={e.campo}>Dias se for indicada<input className={e.fld} name="diasIndicada" type="number" min="1" max="365" required defaultValue={regra.diasIndicada} /></label>
         <label className={e.campo}>Dias até pausar<input className={e.fld} name="tolerancia" type="number" min="0" max="365" placeholder="Nunca pausa" defaultValue={regra.tolerancia ?? ""} /></label>
       </div>
       <p className={e.erro} role="alert">{erro}</p>

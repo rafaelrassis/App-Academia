@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { banco, migrar, comGestao, SENHA } from "./apoio.js";
 import { entrar, lerSessao } from "../lib/servidor/acesso.js";
 import { assinar, cancelarAssinatura, conferirCartao, conferirCartoes, desligarCartao } from "../lib/servidor/assinatura.js";
-import { aVencer, contarAtrasadas, contarAVencer, contratar, escolherPlano, lerCobranca, lerPlanos, marcarPaga, salvarDados, salvarPlano } from "../lib/servidor/cobranca.js";
+import { aVencer, contarAtrasadas, contarAVencer, contratar, escolherPlano, lerCobranca, lerPlanos, marcarPaga, salvarDados, salvarPlano, salvarRegra } from "../lib/servidor/cobranca.js";
 import { abrirAcademia, listarAcademias } from "../lib/servidor/equipe.js";
 import * as area from "../lib/servidor/area.js";
 import * as nota from "../lib/servidor/nota.js";
@@ -353,6 +353,7 @@ async function comIndicada() {
   assert.ok((await ven.mudarPedido(banco, gestao, { id: p.id, acao: "abrir" }, em(0))).link);
   const nova = await banco.academia.findFirst({ where: { nome: "Academia Nova" } });
   assert.equal(nova.indicadaPorId, id);
+  assert.equal(nova.testeDias, 30); // IND-06
   assert.ok((await escolherPlano(banco, gestao, { academia: nova.id, plano: plano.id, dia: 5 }, em(0))).ok);
   await banco.academia.update({ where: { id: nova.id }, data: { cobraDesde: "2027-01" } });
   await lerPlanos(banco, gestao, em(3));
@@ -404,4 +405,20 @@ test("IND-04: com o cartão ligado o mês espera, e usar desliga o cartão e liv
   assert.ok((await assinar(banco, gestao, { email: "eu@um.com" }, em(7))).ok);
   assert.match(mp.criadas[1].auto_recurring.start_date, /^2027-03-05/);
   assert.match((await usarMesGratis(banco, gestao, em(7))).erro, /Não há/);
+});
+
+test("IND-06: a indicada testa por mais dias, e a equipe ajusta quantos", async () => {
+  await comPlano();
+  const { publico } = await casa(), regra = { dias: "14", tolerancia: "7" };
+  await ven.salvarPagina(banco, gestao, { noAr: true });
+  const dias = async () => [(await ven.abrirPagina(banco, null)).dias, (await ven.abrirPagina(banco, null, publico)).dias];
+  assert.deepEqual(await dias(), [14, 30]);
+  for (const mau of ["", "0", "10"]) assert.ok((await salvarRegra(banco, gestao, { ...regra, diasIndicada: mau })).erro);
+  assert.ok((await salvarRegra(banco, gestao, { ...regra, diasIndicada: "45" })).ok);
+  assert.deepEqual(await dias(), [14, 45]);
+  assert.ok((await salvarRegra(banco, gestao, { dias: "60", tolerancia: "" })).ok);
+  assert.deepEqual(await dias(), [60, 60]); // nunca menos que o comum
+  const abre = async (nome, d) => { assert.ok((await abrirAcademia(banco, gestao, { nome, ...d }, em(0))).ok); return (await banco.academia.findFirst({ where: { nome } })).testeDias; };
+  await salvarRegra(banco, gestao, { ...regra, diasIndicada: "45" });
+  assert.deepEqual([await abre("Sem", {}), await abre("Com", { indicadaPor: id }), await abre("Dita", { indicadaPor: id, dias: "20" })], [14, 45, 20]);
 });

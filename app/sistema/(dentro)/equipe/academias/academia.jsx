@@ -12,11 +12,11 @@ import e from "../../../sistema.module.css";
 
 export const GESTAO = { titulo: "Link da gestão", mensagem: "Abra para cuidar da sua academia no Treino na TV:", texto: "Mande para quem vai cuidar da academia. Quem já tem conta entra com ela. Vale 7 dias e uma única vez, e o link anterior deixa de valer." };
 
-const Indicada = ({ academias, atual = "" }) => <label className={e.campo}>Indicada por (opcional)<select className={e.fld} name="indicadaPor" defaultValue={atual}><option value="">Ninguém</option>{academias.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>; // IND-05
+const Indicada = ({ academias, atual = "", mudou }) => <label className={e.campo}>Indicada por (opcional)<select className={e.fld} name="indicadaPor" defaultValue={atual} onChange={mudou && ((ev) => mudou(!!ev.target.value))}><option value="">Ninguém</option>{academias.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>; // IND-05
 
-export function Abrir({ planos, dias, academias }) {
+export function Abrir({ planos, dias, diasIndicada, academias }) {
   const dlg = useRef(null), router = useRouter();
-  const [link, setLink] = useState(""), [comeca, setComeca] = useState("teste");
+  const [link, setLink] = useState(""), [comeca, setComeca] = useState("teste"), [indicada, setIndicada] = useState(false);
   const { pede, erro, indo } = usePedido();
   const mandar = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.currentTarget)); pede(() => abrir(d), (r) => { dlg.current.close(); setLink(r.link); router.refresh(); }); };
   return (
@@ -28,10 +28,10 @@ export function Abrir({ planos, dias, academias }) {
           <p className={e.mut}>Depois aparece um link para a gestão dela. O dono de uma rede abre o link com a conta que já tem.</p>
           <label className={e.campo}>Nome<input className={e.fld} name="nome" required maxLength={60} autoComplete="off" placeholder="Academia Força, Centro" /></label>
           <label className={e.campo}>WhatsApp de quem contrata (opcional)<input className={e.fld} name="contato" type="tel" maxLength={25} autoComplete="off" placeholder="(11) 99999-8888" /></label>
-          {academias.length > 0 && <Indicada academias={academias} />}
+          {academias.length > 0 && <Indicada academias={academias} mudou={setIndicada} />}
           <div className={e.agendar}>
             <label className={e.campo}>Começa com<select className={e.fld} name="plano" value={comeca} onChange={(ev) => setComeca(ev.target.value)}><option value="teste">Teste grátis</option><option value="isenta">Isenta</option>{planos.filter((p) => !p.reservadoId).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-            {comeca === "teste" && <label className={e.campo}>Dias de teste<input className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={dias} /></label>}
+            {comeca === "teste" && <label className={e.campo}>Dias de teste<input key={String(indicada)} className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={indicada ? diasIndicada : dias} /></label>}
           </div>
           {comeca === "teste" && <p className={`${e.mut} ${e.peq}`}>Os dias contam da primeira TV conectada. Sem TV em 30 dias, começam sozinhos.</p>}
           <p className={e.erro} role="alert">{erro}</p>

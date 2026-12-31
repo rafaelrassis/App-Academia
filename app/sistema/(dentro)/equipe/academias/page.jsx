@@ -29,7 +29,7 @@ export default async function Academias() {
   const nomes = l.map(({ id, nome }) => ({ id, nome })), dominios = await listarDominios(banco, conta);
   return (
     <>
-      <div className={`${e.cab} ${e.entre}`}><div><h1>Academias</h1><p>{l.length === 1 ? "1 academia no sistema" : `${l.length} academias no sistema`}</p></div><Abrir academias={nomes} planos={planos} dias={regra.dias} /></div>
+      <div className={`${e.cab} ${e.entre}`}><div><h1>Academias</h1><p>{l.length === 1 ? "1 academia no sistema" : `${l.length} academias no sistema`}</p></div><Abrir academias={nomes} planos={planos} dias={regra.dias} diasIndicada={regra.diasIndicada} /></div>
       <div className={e.pilha}>
         <section className={e.cx}>
           <h2 className={e.sr}>Lista de academias</h2>

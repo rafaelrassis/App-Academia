@@ -15,7 +15,7 @@ export default function Indicar({ i, cartao, temPlano }) {
   return (
     <section className={e.cx}>
       <h2>Indique e ganhe um mês grátis</h2>
-      <p className={`${e.mut} ${e.peq}`}>Você ganha um mês quando a academia indicada paga a primeira mensalidade.</p>
+      <p className={`${e.mut} ${e.peq}`}>Você ganha um mês quando a academia indicada paga a primeira mensalidade. Ela ganha {i.dias} dias de teste.</p>
       {i.guardados > 0 && (
         <div className={e.linha}>
           <div className={e.quem}><b>Você tem {meses(i.guardados)}</b><span className={`${e.mut} ${e.peq}`}>{!temPlano ? "Vale quando você escolher um plano." : cartao ? "Com o cartão automático ligado, ele espera você usar." : "Entra sozinho na próxima mensalidade."}</span></div>
@@ -27,7 +27,7 @@ export default function Indicar({ i, cartao, temPlano }) {
           <label className={e.campo} style={{ marginTop: 12 }}>Seu link<input className={e.fld} readOnly value={i.link} onFocus={(ev) => ev.target.select()} /></label>
           <div className={e.lin} style={{ marginTop: 12 }}>
             <button type="button" className={e.btn} onClick={copiar}>Copiar link</button>
-            <a className={e.btn} href={zap("", `A gente usa o Treino na TV aqui na academia: o professor monta o treino no celular e ele aparece na TV. Dá para testar grátis: ${i.link}`)} target="_blank" rel="noreferrer">Mandar no WhatsApp</a>
+            <a className={e.btn} href={zap("", `A gente usa o Treino na TV aqui na academia: o professor monta o treino no celular e ele aparece na TV. Por este link, o teste grátis é de ${i.dias} dias: ${i.link}`)} target="_blank" rel="noreferrer">Mandar no WhatsApp</a>
           </div>
           <p role="status" className={e.peq}>{copiado}</p>
         </>
