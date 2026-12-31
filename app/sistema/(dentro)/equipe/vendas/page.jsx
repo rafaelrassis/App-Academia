@@ -13,7 +13,7 @@ export default async function Vendas() {
   const r = await lerVendas(obterBanco(), await exigirConta());
   if (!r) notFound();
   const abertos = r.pedidos.filter((p) => !p.respondidoEm), feitos = r.pedidos.filter((p) => p.respondidoEm);
-  const linha = (p) => ({ id: p.id, academia: p.academia, nome: p.nome, respondido: !!p.respondidoEm, quem: `${p.nome}, ${mostraTelefone(p.telefone)}, ${quando(p.criadoEm)}`, zap: zap(p.telefone, `Oi, ${p.nome.split(" ")[0]}! Aqui é do Treino na TV. Recebi o pedido de teste da ${p.academia}. Posso te ajudar a começar?`) });
+  const linha = (p) => ({ id: p.id, academia: p.academia, nome: p.nome, respondido: !!p.respondidoEm, quem: `${p.nome}, ${mostraTelefone(p.telefone)}, ${quando(p.criadoEm)}${p.indicadaPor ? `. Indicação da ${p.indicadaPor.nome}` : ""}`, zap: zap(p.telefone, `Oi, ${p.nome.split(" ")[0]}! Aqui é do Treino na TV. Recebi o pedido de teste da ${p.academia}. Posso te ajudar a começar?`) });
   return (
     <>
       <div className={e.cab}><h1>Página de venda e pedidos</h1><p>{abertos.length ? `${abertos.length} ${abertos.length === 1 ? "pedido esperando" : "pedidos esperando"}` : "Nenhum pedido esperando"}</p></div>

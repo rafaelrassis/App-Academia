@@ -2,6 +2,7 @@ import { exigirGestao } from "../../../../lib/servidor/sessao.js";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { lerCobranca } from "../../../../lib/servidor/cobranca.js";
 import Cartao from "./cartao";
+import Indicar from "./indicar";
 import Dados from "./dados";
 import { guardarDados } from "./acoes";
 import Contratar from "./contratar";
@@ -31,8 +32,8 @@ export default async function Plano({ searchParams }) {
           {typeof q.pago === "string" && c.mensalidades.some((m) => m.id === q.pago && !m.paga) && <Volta id={q.pago} pagamento={String(q.payment_id ?? "")} />}
           {c.mensalidades.map((m) => (
             <div key={m.id} className={e.linha}>
-              <div className={e.quem}><b>{nomeDoMes(m.mes)}</b><span className={`${e.mut} ${e.peq}`}>{reais(m.centavos)}, plano {m.plano}</span></div>
-              <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.paga ? "Paga" : noCartao(m) ? `No cartão, em ${dataBR(m.venceEm)}` : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
+              <div className={e.quem}><b>{nomeDoMes(m.mes)}</b><span className={`${e.mut} ${e.peq}`}>{m.gratis ? "Grátis, por indicação" : reais(m.centavos)}, plano {m.plano}</span></div>
+              <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.gratis ? "Grátis" : m.paga ? "Paga" : noCartao(m) ? `No cartão, em ${dataBR(m.venceEm)}` : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
               {m.nota?.url && <a className={e.btn} href={m.nota.url} target="_blank" rel="noreferrer" aria-label={`Nota fiscal: ${nomeDoMes(m.mes)}`}>Nota fiscal</a>}
               {c.online && !m.paga && !noCartao(m) && <Online id={m.id} mes={nomeDoMes(m.mes)} />}
               {m.pix && !noCartao(m) && <Pagar mes={nomeDoMes(m.mes)} valor={reais(m.centavos)} pix={m.pix} qr={m.qr} />}
@@ -40,6 +41,7 @@ export default async function Plano({ searchParams }) {
           ))}
           {!c.mensalidades.length && <p className={e.mut} style={{ marginTop: 8 }}>{c.plano ? "A primeira aparece aqui no começo do mês em que vence." : "Nenhuma mensalidade."}</p>}
         </section>
+        {(c.indicacao.link || c.indicacao.indicadas > 0) && <Indicar i={c.indicacao} cartao={!!c.cartao} temPlano={!!c.plano} />}
         <Dados atual={c.dados} guardar={guardarDados} />
         {c.plano && <p className={`${e.mut} ${e.peq}`}>{c.temPix ? "Depois do Pix, a equipe confere e marca como paga. Isso não é na hora. " : c.online ? "O pagamento online se confirma sozinho. " : "Para pagar, fale com a equipe do Treino na TV. "}Se atrasar, o sistema avisa, mas as TVs continuam funcionando.</p>}
       </div>

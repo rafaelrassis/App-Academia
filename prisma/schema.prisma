@@ -60,6 +60,12 @@ model Academia {
   documento     String          @default("")
   emailNota     String          @default("")
   assinatura    Assinatura?
+  /// Quem indicou (IND-05), e quando o mês grátis de quem indicou foi usado (IND-03).
+  indicadaPorId    String?
+  indicadaPor      Academia?  @relation("Indicacao", fields: [indicadaPorId], references: [id], onDelete: SetNull)
+  indicadas        Academia[] @relation("Indicacao")
+  indicacaoUsadaEm DateTime?
+  pedidosIndicados PedidoDeTeste[]
   mensalidades  Mensalidade[]
   fundos        Fundo[]
   layouts       Layout[]
@@ -487,6 +493,8 @@ model PaginaDeVenda {
 }
 
 model PedidoDeTeste {
+  indicadaPorId String?
+  indicadaPor   Academia? @relation(fields: [indicadaPorId], references: [id], onDelete: SetNull)
   id           String    @id @default(uuid())
   academia     String
   nome         String

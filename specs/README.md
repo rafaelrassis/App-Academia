@@ -40,6 +40,7 @@ A ordem é a sugerida para revisar e construir: cada uma depende só das anterio
 | 26 | [Termos de uso e privacidade](26-termos-e-privacidade.md) | LEG | Aprovada |
 | 27 | [Página de venda e painel](27-vendas-e-painel.md) | VEN | Aprovada |
 | 28 | [Nota fiscal](28-nota-fiscal.md) | NOT | Aprovada |
+| 29 | [Indicação](29-indicacao.md) | IND | Aprovada |
 
 As specs 1 a 6 formam o mínimo para uma academia dar aula com o sistema.
 

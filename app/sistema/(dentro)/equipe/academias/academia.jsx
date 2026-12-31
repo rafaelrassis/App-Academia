@@ -12,7 +12,9 @@ import e from "../../../sistema.module.css";
 
 export const GESTAO = { titulo: "Link da gestão", mensagem: "Abra para cuidar da sua academia no Treino na TV:", texto: "Mande para quem vai cuidar da academia. Quem já tem conta entra com ela. Vale 7 dias e uma única vez, e o link anterior deixa de valer." };
 
-export function Abrir({ planos, dias }) {
+const Indicada = ({ academias, atual = "" }) => <label className={e.campo}>Indicada por (opcional)<select className={e.fld} name="indicadaPor" defaultValue={atual}><option value="">Ninguém</option>{academias.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>; // IND-05
+
+export function Abrir({ planos, dias, academias }) {
   const dlg = useRef(null), router = useRouter();
   const [link, setLink] = useState(""), [comeca, setComeca] = useState("teste");
   const { pede, erro, indo } = usePedido();
@@ -26,6 +28,7 @@ export function Abrir({ planos, dias }) {
           <p className={e.mut}>Depois aparece um link para a gestão dela. O dono de uma rede abre o link com a conta que já tem.</p>
           <label className={e.campo}>Nome<input className={e.fld} name="nome" required maxLength={60} autoComplete="off" placeholder="Academia Força, Centro" /></label>
           <label className={e.campo}>WhatsApp de quem contrata (opcional)<input className={e.fld} name="contato" type="tel" maxLength={25} autoComplete="off" placeholder="(11) 99999-8888" /></label>
+          {academias.length > 0 && <Indicada academias={academias} />}
           <div className={e.agendar}>
             <label className={e.campo}>Começa com<select className={e.fld} name="plano" value={comeca} onChange={(ev) => setComeca(ev.target.value)}><option value="teste">Teste grátis</option><option value="isenta">Isenta</option>{planos.filter((p) => !p.reservadoId).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             {comeca === "teste" && <label className={e.campo}>Dias de teste<input className={e.fld} name="dias" type="number" min="1" max="365" required defaultValue={dias} /></label>}
@@ -40,7 +43,7 @@ export function Abrir({ planos, dias }) {
   );
 }
 
-export function Academia({ a, planos, aula, recado }) {
+export function Academia({ a, academias, planos, aula, recado }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const { pede, erro, indo } = usePedido();
@@ -55,7 +58,7 @@ export function Academia({ a, planos, aula, recado }) {
         {a.planoId && <label className={e.campo}>Vence no dia<select className={e.fld} value={a.venceDia} disabled={indo} aria-label={`Vencimento: ${a.nome}`} onChange={(ev) => plano({ plano: a.planoId, dia: ev.target.value })}>{Array.from({ length: 28 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
       </div>
       <button type="button" className={e.btn} disabled={indo} aria-label={`Link da gestão: ${a.nome}`} onClick={() => pede(() => gerarGestao({ id: a.id }), (r) => setLink(r.link))}>Link da gestão</button>
-      <Janela botao="Dados" rotulo={`Dados: ${a.nome}`} titulo={`Dados da ${a.nome}`} mandar={(d) => guardarDadosDa({ ...d, academia: a.id })}><CamposDeDados atual={a.dados} /></Janela>
+      <Janela botao="Dados" rotulo={`Dados: ${a.nome}`} titulo={`Dados da ${a.nome}`} mandar={(d) => guardarDadosDa({ ...d, academia: a.id })}><CamposDeDados atual={a.dados} /><Indicada academias={academias.filter((x) => x.id !== a.id)} atual={a.indicadaPor} /></Janela>
       {recado && <a className={e.pri} href={zap(a.dados.contato, recado)} target="_blank" rel="noreferrer" aria-label={`Chamar no WhatsApp: ${a.nome}`}>Chamar no WhatsApp</a>}
       <p className={e.erro} role="alert">{erro}</p>
       <MostrarLink link={link} {...GESTAO} />

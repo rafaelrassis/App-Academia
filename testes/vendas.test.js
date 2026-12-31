@@ -338,3 +338,70 @@ test("ARE-11: o aluno recupera a senha por e-mail, sem revelar quem tem conta", 
   for (let i = 0; i < 8; i++) await pede("bia@x.com", em(2));
   assert.equal(cartas.length, 5);
 });
+
+// Spec 29. A indicada "Academia Nova" nasce do link da Academia Um.
+async function comIndicada() {
+  const plano = await banco.plano.findFirst(), { publico } = await casa();
+  await ven.salvarPagina(banco, gestao, { noAr: true });
+  assert.equal((await ven.abrirPagina(banco, null, publico)).indicadaPor, (await casa()).nome);
+  assert.equal((await ven.abrirPagina(banco, null, ["x"])).indicadaPor, null);
+  const d = { academia: "Academia Nova", nome: "Ana", telefone: "11977776666" };
+  assert.ok((await ven.pedirTeste(banco, d, em(0))).novo);
+  assert.ok((await ven.pedirTeste(banco, { ...d, de: publico }, em(0))).ok); // o mesmo pedido, agora pelo link
+  const p = await banco.pedidoDeTeste.findFirst();
+  assert.equal(p.indicadaPorId, id);
+  assert.ok((await ven.mudarPedido(banco, gestao, { id: p.id, acao: "abrir" }, em(0))).link);
+  const nova = await banco.academia.findFirst({ where: { nome: "Academia Nova" } });
+  assert.equal(nova.indicadaPorId, id);
+  assert.ok((await escolherPlano(banco, gestao, { academia: nova.id, plano: plano.id, dia: 5 }, em(0))).ok);
+  await banco.academia.update({ where: { id: nova.id }, data: { cobraDesde: "2027-01" } });
+  await lerPlanos(banco, gestao, em(3));
+  return { nova: nova.id, paga: async (n) => { const m = await banco.mensalidade.findFirst({ where: { academiaId: nova.id }, orderBy: { mes: "asc" } }); assert.ok((await marcarPaga(banco, gestao, { id: m.id, paga: true }, em(n))).ok); return m.id; } };
+}
+
+test("IND-01 a 03 e 05: o mês grátis nasce no primeiro pagamento da indicada e entra uma vez só", async () => {
+  await comPlano();
+  const { nova, paga } = await comIndicada();
+  let r = await lerCobranca(banco, gestao, em(4));
+  assert.deepEqual([r.indicacao.indicadas, r.indicacao.guardados, r.mensalidades[0].paga], [1, 0, false]);
+  assert.match(r.indicacao.link, /\/planos\?de=[0-9a-f]{16}$/);
+  // Quem indicou já tinha pago janeiro: o mês espera fevereiro. Devolvido antes do uso, ele some.
+  await marcarPaga(banco, gestao, { id: r.mensalidades[0].id, paga: true }, em(4));
+  const dela = await paga(4);
+  assert.equal((await lerCobranca(banco, gestao, em(4))).indicacao.guardados, 1);
+  await marcarPaga(banco, gestao, { id: dela, paga: false }, em(4));
+  assert.equal((await lerCobranca(banco, gestao, em(4))).indicacao.guardados, 0);
+  await paga(5);
+  await Promise.all([1, 2, 3].map(() => lerCobranca(banco, gestao, em(35))));
+  r = await lerCobranca(banco, gestao, em(65)); // março: só fevereiro saiu grátis
+  assert.deepEqual(r.mensalidades.map((m) => [m.mes, m.gratis, m.centavos]), [["2027-03", false, 10000], ["2027-02", true, 0], ["2027-01", false, 10000]]);
+  assert.deepEqual([r.indicacao.guardados, r.indicacao.usados], [0, 1]);
+  assert.match((await marcarPaga(banco, gestao, { id: r.mensalidades[1].id, paga: false }, em(65))).erro, /grátis/);
+  // IND-05
+  const dados = { academia: nova, contato: "", documento: "", razao: "", emailNota: "" };
+  assert.match((await salvarDados(banco, gestao, { ...dados, indicadaPor: "" })).erro, /já foi usado/);
+  assert.ok((await salvarDados(banco, gestao, { ...dados, indicadaPor: id })).ok);
+  for (const quem of [id, nova, "nada"]) assert.match((await salvarDados(banco, gestao, { ...dados, academia: id, indicadaPor: quem })).erro, /outra academia/);
+});
+
+test("IND-04: com o cartão ligado o mês espera, e usar desliga o cartão e livra a próxima", async () => {
+  await comCartao();
+  const { paga } = await comIndicada();
+  mp.criadas[0].status = "authorized";
+  await conferirCartao(banco, id, em(2));
+  await paga(3);
+  assert.equal((await lerCobranca(banco, gestao, em(3))).mensalidades[0].paga, false);
+  const { usarMesGratis } = await import("../lib/servidor/indicacao.js");
+  assert.match((await usarMesGratis(banco, gestao, em(7))).erro, /sendo cobrada/); // dia 6, janeiro ainda sem confirmação
+  pagou(1, "2027-01-05");
+  mp.cai = true;
+  assert.match((await usarMesGratis(banco, gestao, em(7))).erro, /não respondeu/);
+  mp.cai = false;
+  assert.ok((await usarMesGratis(banco, gestao, em(7))).ok);
+  assert.equal(mp.criadas[0].status, "cancelled");
+  assert.deepEqual((await mensal()).map((m) => [m.mes, m.forma, m.centavos]), [["2027-01", "online", 10000], ["2027-02", "indicacao", 0]]);
+  // O cartão novo só cobra a partir de março.
+  assert.ok((await assinar(banco, gestao, { email: "eu@um.com" }, em(7))).ok);
+  assert.match(mp.criadas[1].auto_recurring.start_date, /^2027-03-05/);
+  assert.match((await usarMesGratis(banco, gestao, em(7))).erro, /Não há/);
+});

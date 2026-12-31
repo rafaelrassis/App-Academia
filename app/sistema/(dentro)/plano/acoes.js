@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { obterBanco } from "../../../../lib/servidor/banco.js";
 import { abrirPagamento, conferirPagamento } from "../../../../lib/servidor/pagamento.js";
 import { assinar, conferirCartao, desligarCartao } from "../../../../lib/servidor/assinatura.js";
+import { usarMesGratis } from "../../../../lib/servidor/indicacao.js";
 import { contratar, salvarDados } from "../../../../lib/servidor/cobranca.js";
 import { avisarTVs } from "../../../../lib/servidor/aviso.js";
 import { contaAtual, exigirGestao } from "../../../../lib/servidor/sessao.js";
@@ -22,9 +23,15 @@ export async function olharCartao() {
   revalidatePath("/sistema/plano");
   return { ok: true };
 }
+// IND-04
+export async function mesGratis() {
+  const r = await usarMesGratis(obterBanco(), await exigirGestao());
+  if (r.ok) revalidatePath("/sistema/plano");
+  return r;
+}
 // COB-18
 export async function guardarDados(dados) {
-  const { academia, ...d } = dados ?? {};
+  const { academia, indicadaPor, ...d } = dados ?? {};
   const r = await salvarDados(obterBanco(), await exigirGestao(), d);
   if (r.ok) revalidatePath("/sistema/plano");
   return r;

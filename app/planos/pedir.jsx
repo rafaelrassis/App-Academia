@@ -4,12 +4,12 @@ import { useState } from "react";
 import { pedir } from "./acoes";
 import p from "./planos.module.css";
 
-export default function Pedir({ noAr, politica }) {
+export default function Pedir({ de, noAr, politica }) {
   const [indo, setIndo] = useState(false), [erro, setErro] = useState(""), [foi, setFoi] = useState(false);
   const mandar = async (ev) => {
     ev.preventDefault();
     if (!noAr) return setErro("Esta é a prévia. O formulário funciona quando a página estiver no ar.");
-    const d = Object.fromEntries(new FormData(ev.currentTarget));
+    const d = { ...Object.fromEntries(new FormData(ev.currentTarget)), de };
     setIndo(true); setErro("");
     let r;
     try { r = await pedir(d); } catch { r = { erro: "Não enviou. Confira a internet e tente de novo." }; }

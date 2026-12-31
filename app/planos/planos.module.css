@@ -48,3 +48,4 @@
   .passos, .tem { grid-template-columns: minmax(0, 1fr); }
   .passos { gap: 22px; }
 }
+.capa .veio { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: #ff8a57; }

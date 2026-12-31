@@ -20,11 +20,11 @@ export default async function Planos() {
   const abertas = r.mensalidades.filter((m) => !m.paga), pagas = r.mensalidades.filter((m) => m.paga).reverse();
   const linha = (m) => (
     <div key={m.id} className={e.linha}>
-      <div className={e.quem}><b>{m.academia}</b><span className={`${e.mut} ${e.peq}`}>{nomeDoMes(m.mes)}, {reais(m.centavos)}, plano {m.plano}{m.forma === "online" && ", pelo Mercado Pago"}{!m.paga && m.cartao === "ligado" && ", no cartão automático"}{!m.paga && m.cartao === "falhou" && <><br /><b className={e.ruim}>O cartão automático não passou</b></>}{m.dobro && <><br /><b className={e.ruim}>Também há um pagamento no Mercado Pago. Confira se pagou duas vezes.</b></>}</span></div>
-      <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.paga ? "Paga" : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
+      <div className={e.quem}><b>{m.academia}</b><span className={`${e.mut} ${e.peq}`}>{nomeDoMes(m.mes)}, {m.gratis ? "grátis por indicação" : reais(m.centavos)}, plano {m.plano}{m.forma === "online" && ", pelo Mercado Pago"}{!m.paga && m.cartao === "ligado" && ", no cartão automático"}{!m.paga && m.cartao === "falhou" && <><br /><b className={e.ruim}>O cartão automático não passou</b></>}{m.dobro && <><br /><b className={e.ruim}>Também há um pagamento no Mercado Pago. Confira se pagou duas vezes.</b></>}</span></div>
+      <span className={m.paga ? e.ok : m.atrasada ? e.ruim : e.selo}>{m.gratis ? "Grátis" : m.paga ? "Paga" : `${m.atrasada ? "Venceu" : "Vence"} em ${dataBR(m.venceEm)}`}</span>
       {!m.paga && m.cartao !== "ligado" && <a className={e.btn} href={cobrar(m)} target="_blank" rel="noreferrer" aria-label={`Cobrar no WhatsApp: ${m.academia}, ${nomeDoMes(m.mes)}`}>Cobrar no WhatsApp</a>}
-      {m.paga && <Nota m={m} nome={`${m.academia}, ${nomeDoMes(m.mes)}`} />}
-      <Marcar id={m.id} paga={m.paga} nome={`${m.academia}, ${nomeDoMes(m.mes)}`} />
+      {m.paga && !m.gratis && <Nota m={m} nome={`${m.academia}, ${nomeDoMes(m.mes)}`} />}
+      {!m.gratis && <Marcar id={m.id} paga={m.paga} nome={`${m.academia}, ${nomeDoMes(m.mes)}`} />}
     </div>
   );
   return (

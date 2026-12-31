@@ -26,14 +26,14 @@ export default async function Academias() {
   const l = await listarAcademias(banco, conta);
   if (!l) notFound();
   const { planos: todos, regra } = await lerPlanos(banco, conta), planos = todos.map(({ id, nome, reservadoId }) => ({ id, nome, reservadoId }));
-  const dominios = await listarDominios(banco, conta);
+  const nomes = l.map(({ id, nome }) => ({ id, nome })), dominios = await listarDominios(banco, conta);
   return (
     <>
-      <div className={`${e.cab} ${e.entre}`}><div><h1>Academias</h1><p>{l.length === 1 ? "1 academia no sistema" : `${l.length} academias no sistema`}</p></div><Abrir planos={planos} dias={regra.dias} /></div>
+      <div className={`${e.cab} ${e.entre}`}><div><h1>Academias</h1><p>{l.length === 1 ? "1 academia no sistema" : `${l.length} academias no sistema`}</p></div><Abrir academias={nomes} planos={planos} dias={regra.dias} /></div>
       <div className={e.pilha}>
         <section className={e.cx}>
           <h2 className={e.sr}>Lista de academias</h2>
-          {l.map(({ ultimaAula, ...a }) => <Academia key={a.id} a={a} recado={recadoDe(a)} planos={planos} aula={ultimaAula ? `Última aula ${quando(ultimaAula)}` : "Nenhuma aula ainda"} />)}
+          {l.map(({ ultimaAula, ...a }) => <Academia key={a.id} a={a} academias={nomes} recado={recadoDe(a)} planos={planos} aula={ultimaAula ? `Última aula ${quando(ultimaAula)}` : "Nenhuma aula ainda"} />)}
         </section>
         {dominios.length > 0 && <Dominios lista={dominios} />}
         <Senha />
