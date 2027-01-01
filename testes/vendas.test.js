@@ -12,6 +12,7 @@ import * as pag from "../lib/servidor/pagamento.js";
 import { salvarAluno } from "../lib/servidor/alunos.js";
 import { conectarTV, sinal } from "../lib/servidor/tvs.js";
 import { avisarIndicacoes, novidadeDeIndicacao } from "../lib/servidor/indicacao.js";
+import { lerPronto, marcarPronto } from "../lib/servidor/pronto.js";
 import * as ven from "../lib/servidor/vendas.js";
 import { limparDocumento } from "../lib/cobranca.js";
 
@@ -439,4 +440,30 @@ test("IND-07: avisa a gestão de quem indicou uma vez só, e só com pagamento q
   assert.equal(await avisa(7), 0);
   assert.deepEqual([await novidadeDeIndicacao(banco, gestao, em(8)), await novidadeDeIndicacao(banco, gestao, em(14))], [{ guardados: 0, ganhou: true }, { guardados: 0, ganhou: false }]);
   assert.deepEqual(await novidadeDeIndicacao(banco, { ...gestao, papel: "PROFESSOR" }, em(8)), { guardados: 0, ganhou: false });
+});
+
+test("VEN-07 e 08: confere sozinho o que dá, e a equipe marca o resto", async () => {
+  await banco.marcaDePronto.deleteMany(); await banco.recebedor.deleteMany(); await banco.backup.deleteMany();
+  const le = async (n = 0) => { const r = await lerPronto(banco, gestao, em(n)); return { faltam: r.faltam, feitos: r.itens.filter((i) => i.feito && i.chave !== "email").map((i) => i.chave) }; };
+  assert.deepEqual(await le(), { faltam: 12, feitos: [] });
+  const plano = await comPlano();
+  await banco.plano.update({ where: { id: plano }, data: { reservadoId: id } }); // reservado não serve para vender
+  assert.deepEqual((await le()).feitos, []);
+  await banco.plano.update({ where: { id: plano }, data: { reservadoId: null } });
+  await pag.contaDaEquipe(banco, gestao, { chave: CHAVE });
+  await ven.salvarPagina(banco, gestao, { noAr: true });
+  await banco.backup.create({ data: { tipo: "dados", caminho: "x", inicio: T0, fim: T0 } });
+  assert.deepEqual(await le(), { faltam: 8, feitos: ["plano", "receber", "backup", "pagina"] });
+  assert.ok(!(await le(2)).feitos.includes("backup"));
+  for (let i = 0; i < 2; i++) assert.ok((await marcarPronto(banco, gestao, { chave: "vercel", feito: true })).ok);
+  assert.deepEqual((await le()).faltam, 7);
+  await marcarPronto(banco, gestao, { chave: "vercel", feito: false });
+  assert.deepEqual((await le()).faltam, 8);
+  for (const chave of ["termos", "nada", null]) assert.ok((await marcarPronto(banco, gestao, { chave, feito: true })).erro);
+  await lerPlanos(banco, gestao, em(3));
+  await banco.mensalidade.updateMany({ data: { forma: "online", pagaEm: T0 } });
+  assert.ok((await le()).feitos.includes("pagamento"));
+  await banco.conta.updateMany({ data: { equipe: false } });
+  assert.equal(await lerPronto(banco, gestao), null);
+  assert.match((await marcarPronto(banco, gestao, { chave: "vercel", feito: true })).erro, /equipe/);
 });

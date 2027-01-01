@@ -494,6 +494,12 @@ model PaginaDeVenda {
   whatsapp String  @default("")
 }
 
+/// O que a equipe marcou em Pronto para vender (VEN-08).
+model MarcaDePronto {
+  chave String   @id
+  em    DateTime
+}
+
 model PedidoDeTeste {
   indicadaPorId String?
   indicadaPor   Academia? @relation(fields: [indicadaPorId], references: [id], onDelete: SetNull)

@@ -13,6 +13,7 @@ import { liberarDocumento } from "../../../../lib/servidor/documentos.js";
 import { contaDaEquipe } from "../../../../lib/servidor/pagamento.js";
 import { ligarDominio } from "../../../../lib/servidor/site.js";
 import { conferirNota, emitirNota, salvarConfigDeNota } from "../../../../lib/servidor/nota.js";
+import { marcarPronto } from "../../../../lib/servidor/pronto.js";
 import { mudarPedido, salvarPagina } from "../../../../lib/servidor/vendas.js";
 import { exigirConta } from "../../../../lib/servidor/sessao.js";
 
@@ -52,6 +53,7 @@ export async function guardarPagina(dados) {
   if (r.ok) revalidatePath("/planos");
   return r;
 }
+export async function marcarItem(dados) { return faz(marcarPronto, dados); } // VEN-08
 export async function pedido(dados) { return faz(mudarPedido, dados); }
 // Specs 25 e 26
 export async function fazerCopia() { return faz(backupAgora); }
